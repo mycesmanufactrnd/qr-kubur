@@ -34,6 +34,7 @@ export class User {
   @Column("varchar", { nullable: true })
   password!: string;
 
+  // "superadmin" | "admin" | "employee" | "user"
   @Column("varchar", { length: 20, nullable: false })
   role!: string;
 

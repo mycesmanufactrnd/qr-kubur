@@ -1,5 +1,25 @@
 # Ahli Kariah module — what's left
 
+## Decision 2026-11-30 (senior, via user) — supersedes the 2026-11-25 `qariahmember` design
+
+- **`qariahmember` is removed**; kariah registration goes back to `deathcharitymember`
+  (`deathCharityMember.registerKariah`). Table backup (3 rows, restore-tested) is outside the repo:
+  `Desktop/Intern/qariahmember_backup_2026-11-30.sql` — PII, never commit.
+- **`googleuser` gains** `icnumber` + `phone` (encrypted, same transformer as `DeathCharityMember`),
+  `icnumberhash` (`hashForSearch`) — same column names as `deathcharitymember`, by request — and
+  **`deathCharityMemberId` FK → `deathcharitymember.id`
+  (ON DELETE SET NULL)**. The FK lives on `googleuser`, so the 2026-11-24 "no `googleUserId` on
+  `deathcharitymember`" rule still holds. A FK can't sit on the IC itself: encryption uses a random
+  IV, and `icnumberhash` is neither unique nor filled for older rows.
+- **Linking**: the user enters IC + phone; the server finds the member by `icnumberhash` and links
+  only if the member's phone also matches (stops claiming someone else's membership by IC alone).
+- **First login**: a "complete registration" popup asks for IC + phone while either is missing.
+  **Settings** gets a profile section to edit name, IC and phone (email/picture come from Google).
+- **Reject** on a kariah registration = delete the pending row only (approved rows can't be
+  rejected). Approve/delete/list on the kariah side get server-side mosque/org scoping.
+- Google users have no backend session: every profile/link call verifies the Firebase ID token,
+  never a client-sent id (see `kariah-saved-membership.md`).
+
 Kariah registration now lives on `qariahmember` (built 2026-11-25) — how it works:
 [[../20-knowledge/frontend-conventions/kariah-saved-membership|kariah-saved-membership.md]].
 User decisions that day: registrations → `qariahmember`; `deathcharitymember` side **on hold**

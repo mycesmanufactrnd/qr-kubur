@@ -1,7 +1,7 @@
-type UserRole = "superadmin" | "admin" | "employee" | "google";
+type UserRole = "superadmin" | "admin" | "employee" | "google" | "user";
 
 export function assertRole(role: string): asserts role is UserRole {
-  if (!["superadmin", "admin", "employee"].includes(role)) {
+  if (!["superadmin", "admin", "employee", "google", "user"].includes(role)) {
     throw new Error(`Invalid role: ${role}`);
   }
 }
