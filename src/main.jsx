@@ -78,6 +78,18 @@ queryClient = new QueryClient({
   },
 });
 
+// The removed "save on this device" Kariah feature (until 2026-11-30) kept the
+// IC number in plain text under kariahRegisteredMember / kariahRegisteredMember:*.
+// Wipe it from every device that still has it.
+try {
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith("kariahRegisteredMember"))
+    .forEach((key) => localStorage.removeItem(key));
+} catch (e) {
+  // storage blocked (private mode) — nothing could have been saved either
+  console.warn("[kariah] could not clear old device records", e);
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <QueryClientProvider client={queryClient}>
     <trpc.Provider client={trpcClient} queryClient={queryClient}>

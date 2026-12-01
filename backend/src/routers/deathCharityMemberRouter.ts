@@ -1,11 +1,18 @@
 // @ts-nocheck
 import z from "zod";
-import { protectedProcedure, publicProcedure, router } from "../trpc.js";
+import { TRPCError } from "@trpc/server";
+import {
+  protectedProcedure,
+  publicProcedure,
+  router,
+  staffProcedure,
+} from "../trpc.js";
 import { AppDataSource } from "../datasource.js";
 import {
   DeathCharityClaim,
   DeathCharityDependent,
   DeathCharityMember,
+  GoogleUser,
   JenazahCase,
   Mosque,
   Organisation,
@@ -19,9 +26,41 @@ import {
 } from "../services/firebase.service.js";
 import { rateLimited } from "../middleware/rateLimit.js";
 import { hashForSearch } from "../helpers/cryptoHelper.js";
+import { resolveScopeOrgIds } from "../helpers/orgScope.js";
+import { resolveGoogleUserFromIdToken } from "../helpers/googleIdToken.js";
 
 const stripIcDashes = (value) =>
   typeof value === "string" ? value.replace(/-/g, "").trim() : value;
+
+// A member the staff user may act on: superadmin = any; otherwise the member's
+// organisation (kariah) or its death charity's organisation is in their scope.
+const findMemberInScope = async (ctx, id: number) => {
+  const orgIds = await resolveScopeOrgIds(ctx);
+  const query = AppDataSource.getRepository(DeathCharityMember)
+    .createQueryBuilder("member")
+    .leftJoinAndSelect("member.mosque", "mosque")
+    .leftJoin("member.deathcharity", "deathcharity")
+    .where("member.id = :id", { id });
+  if (orgIds) {
+    query.andWhere(
+      "(member.organisationId IN (:...orgIds) OR deathcharity.organisationId IN (:...orgIds))",
+      { orgIds },
+    );
+  }
+  const member = await query.getOne();
+  if (!member) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Member not found" });
+  }
+  return member;
+};
+
+// FORBIDDEN, not UNAUTHORIZED, for a missing/invalid Google token: the
+// frontend's global handler treats UNAUTHORIZED as an expired *admin* session.
+const googleSignInRequired = () =>
+  new TRPCError({
+    code: "FORBIDDEN",
+    message: "Please sign in with Google to continue.",
+  });
 
 export const deathCharityMemberRouter = router({
   getPaginated: protectedProcedure
@@ -157,16 +196,13 @@ export const deathCharityMemberRouter = router({
       return await deathCharityMemberRepo.save(deathCharity);
     }),
 
-  delete: protectedProcedure.input(z.number()).mutation(async ({ input }) => {
+  delete: staffProcedure.input(z.number()).mutation(async ({ ctx, input }) => {
     const deathCharityMemberRepo =
       AppDataSource.getRepository(DeathCharityMember);
 
-    const member = await deathCharityMemberRepo.findOne({
-      where: { id: input },
-      relations: ["mosque"],
-    });
+    const member = await findMemberInScope(ctx, input);
 
-    if (member && !member.isapproved) {
+    if (!member.isapproved) {
       // A still-pending registration is being deleted — this is a rejection.
       await sendNotificationToKariahDevices({
         icnumber: member.icnumber,
@@ -250,11 +286,11 @@ export const deathCharityMemberRouter = router({
         .getMany();
     }),
 
-  getKariahPaginated: protectedProcedure
+  getKariahPaginated: staffProcedure
     .input(
       z.object({
         page: z.number().min(1).default(1),
-        pageSize: z.number().min(1).default(20),
+        pageSize: z.number().min(1).max(100).default(20),
         filterFullName: z.string().optional().nullable(),
         filterOrganisationId: z.number().optional().nullable(),
         filterMosqueId: z.number().optional().nullable(),
@@ -262,7 +298,7 @@ export const deathCharityMemberRouter = router({
         filterIsApproved: z.boolean().optional().nullable(),
       }),
     )
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const {
         page,
         pageSize,
@@ -280,6 +316,11 @@ export const deathCharityMemberRouter = router({
         .leftJoinAndSelect("member.deadperson", "deadperson")
         .leftJoinAndSelect("deadperson.grave", "deadpersongrave")
         .where("member.organisationId IS NOT NULL");
+
+      const orgIds = await resolveScopeOrgIds(ctx);
+      if (orgIds) {
+        query.andWhere("member.organisationId IN (:...orgIds)", { orgIds });
+      }
 
       if (filterFullName?.trim()) {
         query.andWhere("member.fullname ILIKE :name", {
@@ -417,19 +458,35 @@ export const deathCharityMemberRouter = router({
         email: z.string().optional().nullable(),
         address: z.string().optional().nullable(),
         mosque: z.object({ id: z.number() }).optional().nullable(),
+        // Registering requires a Google sign-in: the member is linked to the
+        // account behind this verified Firebase ID token.
+        googleIdToken: z.string().min(1),
       }),
     )
     .mutation(async ({ input }) => {
+      const googleUser = await resolveGoogleUserFromIdToken(input.googleIdToken);
+      if (!googleUser) throw googleSignInRequired();
+
       const memberRepo = AppDataSource.getRepository(DeathCharityMember);
 
       const icnumber = stripIcDashes(input.icnumber);
 
       const existing = await memberRepo.findOne({
         where: { icnumberhash: hashForSearch(icnumber) },
+        select: { id: true },
       });
 
       if (existing) {
         throw new Error("IC number is already registered.");
+      }
+
+      // One account = one member (the account holder). A link to a member that
+      // was since deleted is already NULL (FK ON DELETE SET NULL).
+      if (googleUser.deathCharityMemberId) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "This Google account is already registered as a Kariah member.",
+        });
       }
 
       // Auto-derive organisation from mosque
@@ -443,17 +500,32 @@ export const deathCharityMemberRouter = router({
         organisation = mosque?.organisation ?? null;
       }
 
-      const member = memberRepo.create({
-        fullname: input.fullname,
-        icnumber,
-        phone: input.phone ?? null,
-        email: input.email ?? null,
-        address: input.address ?? null,
-        mosque: input.mosque ?? null,
-        organisation,
-        isapproved: false,
+      // member + account link together, so a failure never leaves a
+      // registration the account can't see
+      await AppDataSource.transaction(async (manager) => {
+        const txMemberRepo = manager.getRepository(DeathCharityMember);
+        const savedMember = await txMemberRepo.save(
+          txMemberRepo.create({
+            fullname: input.fullname,
+            icnumber,
+            phone: input.phone ?? null,
+            email: input.email ?? null,
+            address: input.address ?? null,
+            mosque: input.mosque ?? null,
+            organisation,
+            isapproved: false,
+          }),
+        );
+        await manager.getRepository(GoogleUser).update(
+          { id: googleUser.id },
+          {
+            icnumber,
+            icnumberhash: hashForSearch(icnumber),
+            phone: input.phone || null,
+            deathCharityMemberId: savedMember.id,
+          },
+        );
       });
-      const savedMember = await memberRepo.save(member);
 
       if (organisation?.id) {
         await sendNotificationFCMToOrganisation({
@@ -464,7 +536,84 @@ export const deathCharityMemberRouter = router({
         });
       }
 
-      return savedMember;
+      // nothing about the saved record goes back from this public endpoint
+      return { success: true };
+    }),
+
+  // Public status check (registration page): ONLY approval status + mosque,
+  // never name, IC or contact details. Not searchByIcNumber, which returns
+  // full decrypted records.
+  checkKariahStatus: rateLimited(20, 60 * 1000, "Too many requests. Please try again shortly.")
+    .input(
+      z.object({
+        icnumber: z.string().trim().min(1),
+        mosqueId: z.number(),
+      }),
+    )
+    .query(async ({ input }) => {
+      const member = await AppDataSource.getRepository(DeathCharityMember).findOne({
+        where: {
+          icnumberhash: hashForSearch(stripIcDashes(input.icnumber)),
+          mosqueId: input.mosqueId,
+        },
+        // createdat must be selected for the ORDER BY to work with the join
+        select: {
+          id: true,
+          isapproved: true,
+          createdat: true,
+          mosque: { id: true, name: true },
+        },
+        relations: { mosque: true },
+        order: { createdat: "DESC" },
+      });
+      if (!member) return null;
+
+      return {
+        isapproved: member.isapproved,
+        mosque: member.mosque
+          ? { id: member.mosque.id, name: member.mosque.name }
+          : null,
+      };
+    }),
+
+  // The signed-in Google user's own kariah membership (dashboard card,
+  // MyKariahMosques, MosqueDetails), via googleuser.deathCharityMemberId.
+  // A mutation only so the Firebase token travels in the POST body, not in a
+  // GET query string that proxies and access logs keep.
+  getMyKariah: rateLimited(20, 60 * 1000, "Too many requests. Please try again shortly.")
+    .input(z.object({ googleIdToken: z.string().min(1) }))
+    .mutation(async ({ input }) => {
+      const googleUser = await resolveGoogleUserFromIdToken(input.googleIdToken);
+      if (!googleUser) throw googleSignInRequired();
+      if (!googleUser.deathCharityMemberId) return null;
+
+      const member = await AppDataSource.getRepository(DeathCharityMember).findOne({
+        where: { id: googleUser.deathCharityMemberId },
+        select: {
+          id: true,
+          fullname: true,
+          isapproved: true,
+          createdat: true,
+          mosque: { id: true, name: true, state: true, photourl: true },
+        },
+        relations: { mosque: true },
+      });
+      if (!member) return null;
+
+      return {
+        id: member.id,
+        fullname: member.fullname,
+        isapproved: member.isapproved,
+        createdat: member.createdat,
+        mosque: member.mosque
+          ? {
+              id: member.mosque.id,
+              name: member.mosque.name,
+              state: member.mosque.state,
+              photourl: member.mosque.photourl,
+            }
+          : null,
+      };
     }),
 
   createPublic: publicProcedure
@@ -607,15 +756,11 @@ export const deathCharityMemberRouter = router({
       return dependents;
     }),
 
-  approveMember: protectedProcedure
+  approveMember: staffProcedure
     .input(z.number())
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       const repo = AppDataSource.getRepository(DeathCharityMember);
-      const member = await repo.findOne({
-        where: { id: input },
-        relations: ["mosque"],
-      });
-      if (!member) throw new Error("Death charity member not found");
+      const member = await findMemberInScope(ctx, input);
 
       member.isapproved = true;
       const savedMember = await repo.save(member);

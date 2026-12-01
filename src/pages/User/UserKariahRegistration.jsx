@@ -1,11 +1,10 @@
 // @ts-nocheck
-import { useState, useEffect, Fragment } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import { useForm } from "react-hook-form";
 import { useLocation, useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
   Clock,
-  Users,
   Loader2,
   Search,
   RotateCcw,
@@ -13,6 +12,7 @@ import {
   Info,
 } from "lucide-react";
 import BackNavigation from "@/components/BackNavigation";
+import KariahRegistrationIcon from "@/components/icons/KariahRegistrationIcon";
 import { Button } from "@/components/ui/button";
 import TextInputForm from "@/components/forms/TextInputForm";
 import SelectForm from "@/components/forms/SelectForm";
@@ -25,10 +25,11 @@ import { initFCM } from "@/firebase/firebase";
 import { defaultKariahRegistration } from "@/utils/defaultformfields";
 import {
   useCheckKariahStatus,
-  useSavedKariahMembership,
-  useQariahMemberMutations,
-} from "@/mutations/useQariahMemberMutations";
-import { getGoogleIdToken } from "@/utils/auth";
+  useKariahMemberMutations,
+} from "@/mutations/useDeathCharityMemberMutations";
+import { getGoogleIdToken, getStoredGoogleUser } from "@/utils/auth";
+import GoogleSignInDialog from "@/components/GoogleSignInDialog";
+import { showError } from "@/components/ToastrNotification";
 
 const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.myces.qubur&pcampaignid=web_share";
@@ -41,7 +42,7 @@ function QrHeader({ title, subtitle }) {
       <div className="pointer-events-none absolute left-1/2 top-[-90px] -translate-x-1/2 w-72 h-72 rounded-full bg-emerald-200/40 dark:bg-emerald-800/20 blur-3xl" />
       <div className="relative px-4 max-w-lg mx-auto w-full flex flex-col items-center text-center gap-2.5">
         <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-600/25">
-          <Users className="w-6 h-6 text-white" />
+          <KariahRegistrationIcon className="w-6 h-6 text-white" />
         </div>
         <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">
           {title}
@@ -165,16 +166,17 @@ export default function UserKariahRegistration() {
   const [selectedState, setSelectedState] = useState("");
   const { userState } = useLocationContext();
 
-  const {
-    membership: savedRegistration,
-    save: saveMembership,
-    forget: forgetMembership,
-  } = useSavedKariahMembership();
   const [hasSearched, setHasSearched] = useState(false);
   const [searchedIc, setSearchedIc] = useState("");
   const [searchMosqueId, setSearchMosqueId] = useState(null);
   const [foundMember, setFoundMember] = useState(null);
-  const [saveDismissed, setSaveDismissed] = useState(false);
+  // Registering needs a Google sign-in: the form data waits here while the
+  // sign-in dialog is open, then the submit continues.
+  const [signInOpen, setSignInOpen] = useState(false);
+  const pendingSubmitRef = useRef(null);
+  const [isGoogleSignedIn, setIsGoogleSignedIn] = useState(
+    () => !!getStoredGoogleUser(),
+  );
 
   const urlParamType = searchParams.get("type");
   const isQrView = urlParamType === "qr";
@@ -197,7 +199,7 @@ export default function UserKariahRegistration() {
     defaultValues: defaultKariahRegistration,
   });
 
-  const { registerQariahMember: registerMutation } = useQariahMemberMutations();
+  const { registerKariahMember: registerMutation } = useKariahMemberMutations();
 
   const saveKariahDeviceToken = trpc.kariahDevice.saveToken.useMutation();
 
@@ -217,13 +219,11 @@ export default function UserKariahRegistration() {
     setHasSearched(true);
   }, [searchQuery.data, searchQuery.isFetching, searchedIc]);
 
-  const onSubmit = async (data) => {
+  const submitRegistration = async (data, googleIdToken) => {
     const icnumber = data.icnumber.replace(/-/g, "");
     const mosqueId = data.mosqueId ? Number(data.mosqueId) : null;
 
     const token = await initFCM();
-    // links the registration to the signed-in Google account (null if none)
-    const googleIdToken = await getGoogleIdToken();
 
     try {
       await registerMutation.mutateAsync({
@@ -232,7 +232,7 @@ export default function UserKariahRegistration() {
         phone: data.phone || null,
         email: data.email || null,
         address: data.address || null,
-        mosqueId,
+        mosque: mosqueId ? { id: mosqueId } : null,
         googleIdToken,
       });
     } catch {
@@ -247,6 +247,31 @@ export default function UserKariahRegistration() {
         mosqueId,
       });
     }
+  };
+
+  // The member is linked to the Google account behind this token (server-side
+  // verified), so no token = sign in first, then carry on with the same data.
+  const onSubmit = async (data) => {
+    const googleIdToken = await getGoogleIdToken();
+    if (!googleIdToken) {
+      pendingSubmitRef.current = data;
+      setSignInOpen(true);
+      return;
+    }
+    await submitRegistration(data, googleIdToken);
+  };
+
+  const handleGoogleSignedIn = async () => {
+    setIsGoogleSignedIn(true);
+    const data = pendingSubmitRef.current;
+    pendingSubmitRef.current = null;
+    if (!data) return;
+    const googleIdToken = await getGoogleIdToken();
+    if (!googleIdToken) {
+      showError("Google sign-in could not be confirmed. Please try again.");
+      return;
+    }
+    await submitRegistration(data, googleIdToken);
   };
 
   useEffect(() => {
@@ -272,7 +297,6 @@ export default function UserKariahRegistration() {
     const ic = (getValues("icnumber") || "").replace(/-/g, "").trim();
     const mosqueIdVal = getValues("mosqueId");
 
-    setSaveDismissed(false);
     setFoundMember(null);
     setHasSearched(false);
     setSearchMosqueId(mosqueIdVal ? Number(mosqueIdVal) : null);
@@ -284,28 +308,10 @@ export default function UserKariahRegistration() {
     setSearchedIc("");
     setSearchMosqueId(null);
     setFoundMember(null);
-    setSaveDismissed(false);
     setValue("fullname", "");
     setValue("phone", "");
     setValue("email", "");
     setValue("address", "");
-  };
-
-  const handleSaveRegistration = () => {
-    if (!foundMember || !searchMosqueId) return;
-    saveMembership({
-      icnumber: searchedIc,
-      mosqueId: searchMosqueId,
-      mosqueName: foundMember.mosque?.name ?? "",
-      isApproved: !!foundMember.isapproved,
-    });
-  };
-
-  const handleForgetRegistration = () => {
-    forgetMembership();
-    handleReset();
-    reset();
-    setSelectedState("");
   };
 
   if (isSubmitted) {
@@ -344,71 +350,6 @@ export default function UserKariahRegistration() {
             }}
           >
             {translate("Register Another")}
-          </Button>
-        </div>
-
-        {isQrView && <AppDownloadFooter />}
-      </div>
-    );
-  }
-
-  if (savedRegistration) {
-    return (
-      <div
-        className={`min-h-screen flex flex-col ${
-          isQrView
-            ? "bg-gradient-to-b from-emerald-50/40 via-white to-white dark:from-emerald-950/10 dark:via-slate-900 dark:to-slate-900"
-            : ""
-        }`}
-      >
-        {isQrView ? (
-          <QrHeader title={translate("Kariah Registration")} />
-        ) : (
-          <BackNavigation title={translate("Kariah Registration")} />
-        )}
-        <div className="flex-1 flex flex-col items-center justify-center px-6 pb-10 gap-4">
-          <div
-            className={`w-16 h-16 rounded-full flex items-center justify-center ${savedRegistration.isApproved ? "bg-emerald-50 dark:bg-emerald-900/30" : "bg-amber-50 dark:bg-amber-900/30"}`}
-          >
-            {savedRegistration.isApproved ? (
-              <CheckCircle2 className="w-8 h-8 text-emerald-500" />
-            ) : (
-              <Clock className="w-8 h-8 text-amber-500" />
-            )}
-          </div>
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 text-center">
-            {savedRegistration.isApproved
-              ? translate("You're Already Registered")
-              : translate("Registration Pending Approval")}
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 text-center max-w-xs">
-            {savedRegistration.isApproved
-              ? translate(
-                  "This IC number is already registered as a Kariah member.",
-                )
-              : translate(
-                  "Your Kariah registration has been submitted and is pending approval.",
-                )}
-          </p>
-
-          <div className="w-full max-w-xs bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-2">
-            <InfoRow
-              label={translate("IC Number")}
-              value={formatIcDisplay(savedRegistration.icnumber)}
-            />
-            <InfoRow
-              label={translate("Mosque")}
-              value={savedRegistration.mosqueName || "-"}
-            />
-          </div>
-
-          <Button
-            variant="outline"
-            className="mt-2 rounded-xl"
-            onClick={handleForgetRegistration}
-          >
-            <RotateCcw className="w-4 h-4 mr-2" />
-            {translate("Search Again")}
           </Button>
         </div>
 
@@ -605,32 +546,6 @@ export default function UserKariahRegistration() {
               />
             </div>
 
-            {!saveDismissed && (
-              <div className="border-t border-slate-100 dark:border-slate-700 pt-3 space-y-2">
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {translate(
-                    "Save this on your device so you won't need to search again next time you visit.",
-                  )}
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    onClick={handleSaveRegistration}
-                    className="flex-1 h-10 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm"
-                  >
-                    {translate("Save")}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setSaveDismissed(true)}
-                    className="flex-1 h-10 rounded-xl text-sm"
-                  >
-                    {translate("Not Now")}
-                  </Button>
-                </div>
-              </div>
-            )}
           </div>
         )}
 
@@ -698,9 +613,25 @@ export default function UserKariahRegistration() {
               )}
               {translate("Submit Registration")}
             </Button>
+            {!isGoogleSignedIn && (
+              <p className="text-xs text-center text-slate-500 dark:text-slate-400">
+                {translate(
+                  "You will be asked to sign in with Google before your registration is sent.",
+                )}
+              </p>
+            )}
           </form>
         )}
       </div>
+
+      <GoogleSignInDialog
+        open={signInOpen}
+        onOpenChange={setSignInOpen}
+        message={translate(
+          "Please sign in with Google to submit your Kariah registration.",
+        )}
+        onLoginSuccess={handleGoogleSignedIn}
+      />
 
       {isQrView && <AppDownloadFooter />}
     </div>

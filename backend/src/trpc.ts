@@ -56,3 +56,6 @@ const roleGuard = (roles: Array<"superadmin"|"admin"|"employee"|"google">) =>
 
 export const adminProcedure = roleGuard(["superadmin", "admin"]);
 export const superAdminProcedure = roleGuard(["superadmin"]);
+// Staff only. authHelper lets "google"/"user" accounts hold a staff JWT too, so
+// anything returning member PII must use this, never bare protectedProcedure.
+export const staffProcedure = roleGuard(["superadmin", "admin", "employee"]);

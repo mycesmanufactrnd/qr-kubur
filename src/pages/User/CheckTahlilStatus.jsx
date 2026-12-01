@@ -1,6 +1,7 @@
 ﻿// @ts-nocheck
 import { useEffect, useState, useRef } from 'react';
-import { Search, BookOpen, Clock, CheckCircle, XCircle, MapPin, User, Calendar } from 'lucide-react';
+import { Search, Clock, CheckCircle, XCircle, MapPin, User, Calendar } from 'lucide-react';
+import TahlilIcon from '@/components/icons/TahlilIcon';
 import { formatRM } from '@/utils/helpers';
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { showError } from '@/components/ToastrNotification';
@@ -130,7 +131,7 @@ export default function CheckTahlilStatus() {
 
         <div className="flex flex-col items-center text-center gap-2 pb-2">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mb-1">
-            <BookOpen className="w-8 h-8 text-white" />
+            <TahlilIcon className="w-8 h-8 text-white" />
           </div>
           <h2 className="text-base font-bold text-slate-800 dark:text-slate-200">
             {translate('Check Tahlil Application Status')}

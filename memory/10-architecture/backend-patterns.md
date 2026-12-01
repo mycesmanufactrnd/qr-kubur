@@ -23,8 +23,13 @@ Procedure tiers, composed with `.use()` middleware:
 | `protectedProcedure` | `ctx.user` must exist; rejects `type: "refresh"` tokens used as access tokens |
 | `adminProcedure` | `protectedProcedure` + role in `["superadmin", "admin"]` |
 | `superAdminProcedure` | `protectedProcedure` + role === `"superadmin"` |
+| `staffProcedure` | `protectedProcedure` + role in `["superadmin", "admin", "employee"]` (2026-11-30). Use for anything returning member PII: `google`/`user` roles can also hold a JWT. Pair with `helpers/orgScope.ts#resolveScopeOrgIds` (own org + direct children; `null` = superadmin) in the query. |
 
 Roles: `superadmin | admin | employee | google` (the last is a Google-SSO-only user tier).
+
+Google users calling a public endpoint as themselves: send the Firebase ID token and resolve the
+account with `helpers/googleIdToken.ts#resolveGoogleUserFromIdToken` — never trust a client-sent
+`googleUserId`. Throw `FORBIDDEN`, not `UNAUTHORIZED` (the frontend treats that as an admin logout).
 
 **Google SSO** (`googleRouter.ts`, `utils/auth.js#useLoginGoogle`/`handleLoginTRPC`) issues the same
 JWT access/refresh pair after verifying the Google credential — it's a second login path into the

@@ -1,5 +1,6 @@
-import { trpc } from '@/utils/trpc';
-import { useAdminAccess } from '@/utils/auth';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { trpc, trpcClient } from '@/utils/trpc';
+import { useAdminAccess, getStoredGoogleUser, getGoogleIdToken } from '@/utils/auth';
 import { showApiError, showSuccess } from '@/components/ToastrNotification';
 
 type useGetDeathCharityMemberPaginatedParams = {
@@ -178,4 +179,128 @@ export function useSearchDeathCharityMemberByIcNumber(
       ? { refetchOnWindowFocus: options.refetchOnWindowFocus }
       : {}),
   });
+}
+
+// ---------------------------------------------------------------------------
+// Kariah registration (deathcharitymember rows with isapproved pending/true).
+// Registering requires a Google sign-in; the backend links the member to that
+// googleuser. Nothing about the registration is stored on the device.
+// ---------------------------------------------------------------------------
+
+const kariahTitleMessage = 'Kariah Registration';
+
+// "pending" / "approved" — the admin filter and status badge both use these
+export type KariahStatus = 'pending' | 'approved';
+export const kariahStatusOf = (member?: { isapproved?: boolean } | null): KariahStatus =>
+  member?.isapproved ? 'approved' : 'pending';
+
+type useGetKariahMemberPaginatedParams = {
+  page?: number;
+  pageSize?: number;
+  filterFullName?: string | null;
+  filterMosqueId?: number | null;
+  filterStatus?: KariahStatus | null;
+  enabled?: boolean;
+};
+
+// Staff list — scoped server-side to the admin's own organisation (+ its
+// child organisations); superadmin sees all.
+export function useGetKariahMemberPaginated({
+  page = 1,
+  pageSize = 20,
+  filterFullName,
+  filterMosqueId,
+  filterStatus,
+  enabled = true,
+}: useGetKariahMemberPaginatedParams) {
+  const { hasAdminAccess } = useAdminAccess();
+
+  const { data, isLoading, isFetching, refetch, error } =
+    trpc.deathCharityMember.getKariahPaginated.useQuery(
+      {
+        page,
+        pageSize,
+        filterFullName: filterFullName || null,
+        filterMosqueId: filterMosqueId || null,
+        filterIsApproved: filterStatus ? filterStatus === 'approved' : null,
+      },
+      { enabled: hasAdminAccess && enabled },
+    );
+
+  const kariahMemberList = { items: data?.items ?? [], total: data?.total ?? 0 };
+  const totalPages = Math.ceil(kariahMemberList.total / pageSize);
+
+  return { kariahMemberList, totalPages, isLoading, isFetching, refetch, error };
+}
+
+const MY_KARIAH_QUERY_KEY = ['deathCharityMember', 'getMyKariah'];
+
+export function useKariahMemberMutations() {
+  const trpcUtils = trpc.useUtils();
+  const queryClient = useQueryClient();
+
+  const invalidateAll = () => {
+    trpcUtils.deathCharityMember.getKariahPaginated.invalidate();
+    trpcUtils.deathCharityMember.checkKariahStatus.invalidate();
+    queryClient.invalidateQueries({ queryKey: MY_KARIAH_QUERY_KEY });
+  };
+
+  // Public form — the page shows its own success screen, so no toast here.
+  const registerKariahMember = trpc.deathCharityMember.registerKariah.useMutation({
+    onSuccess: () => invalidateAll(),
+    onError: (err) => showApiError(err),
+  });
+
+  const approveKariahMember = trpc.deathCharityMember.approveMember.useMutation({
+    onSuccess: () => {
+      showSuccess(kariahTitleMessage, 'approve');
+      invalidateAll();
+    },
+    onError: (err) => showApiError(err),
+  });
+
+  return { registerKariahMember, approveKariahMember };
+}
+
+// Thrown by useMyKariahMembership when the app has a stored Google user but
+// Firebase can no longer give an ID token (the user must sign in again).
+export const GOOGLE_SESSION_EXPIRED = 'GOOGLE_SESSION_EXPIRED';
+
+// The signed-in Google user's own kariah membership, or null. getMyKariah is a
+// tRPC mutation (token in the POST body, not the URL), wrapped in useQuery for
+// caching/refetch.
+export function useMyKariahMembership() {
+  const googleUserId = getStoredGoogleUser()?.id ?? null;
+  return useQuery({
+    queryKey: [...MY_KARIAH_QUERY_KEY, googleUserId],
+    enabled: !!googleUserId,
+    staleTime: 0,
+    // the app default is refetchOnMount: false — an approval must show up
+    // when the user comes back to the dashboard, not only on a full reload
+    refetchOnMount: true,
+    retry: false,
+    queryFn: async () => {
+      const googleIdToken = await getGoogleIdToken();
+      if (!googleIdToken) throw new Error(GOOGLE_SESSION_EXPIRED);
+      return trpcClient.deathCharityMember.getMyKariah.mutate({ googleIdToken });
+    },
+  });
+}
+
+// Public status check by IC + mosque — returns only { isapproved, mosque }, or
+// null when there is no registration at that mosque.
+export function useCheckKariahStatus(
+  params: { icnumber: string; mosqueId: number | null },
+  options?: { enabled?: boolean },
+) {
+  return trpc.deathCharityMember.checkKariahStatus.useQuery(
+    { icnumber: params.icnumber, mosqueId: params.mosqueId as number },
+    {
+      enabled:
+        (options?.enabled ?? true) && !!params.icnumber && !!params.mosqueId,
+      staleTime: 0,
+      refetchOnMount: true,
+      refetchOnWindowFocus: false,
+    },
+  );
 }

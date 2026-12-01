@@ -11,8 +11,9 @@ lives here once, gets deleted once done).
   mobile (`useIsNarrow`) view, the one misplaced mutations file, and the phased rollout of the
   mutation-hooks pattern to pages still calling `trpc.*` directly (Jenazah Case / Dead Person domain
   done, others outstanding) — existing conventions not yet applied everywhere.
-- **[[ahli-kariah-module|ahli-kariah-module.md]]** -> Ahli Kariah after the 2026-11-25 move to
-  `qariahmember`: the production-deploy check (sync drops/re-adds widened columns), held
-  death-charity leftovers (org scoping, counts), kariah PII gaps, and the other orphan tables.
+- **[[ahli-kariah-module|ahli-kariah-module.md]]** -> Ahli Kariah after the 2026-11-30 move back
+  to `deathcharitymember` (Google-linked registration, `qariahmember` removed): production deploy
+  steps (drop table, hash backfill), the held Reject decision, remaining unguarded
+  death-charity endpoints, kariah PII gaps, and the orphan `qariah*` tables.
 
 Parent: [[../index|memory root]].

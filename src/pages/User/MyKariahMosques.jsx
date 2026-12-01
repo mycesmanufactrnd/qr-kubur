@@ -1,7 +1,7 @@
 // @ts-nocheck
-// "Masjid Berdaftar": the mosques the signed-in Google user registered with as
-// a Kariah member (qariahmember rows linked to their account). Registering
-// itself happens on UserKariahRegistration.
+// "Masjid Berdaftar": the mosque the signed-in Google user is registered with
+// as a Kariah member (the deathcharitymember linked to their googleuser).
+// Registering itself happens on UserKariahRegistration.
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Users, Loader2, MapPin, ChevronRight, UserPlus } from "lucide-react";
@@ -13,16 +13,19 @@ import { createPageUrl } from "@/utils";
 import { translate } from "@/utils/translations";
 import { getStoredGoogleUser } from "@/utils/auth";
 import {
-  useMyQariahRegistrations,
+  useMyKariahMembership,
+  kariahStatusOf,
   GOOGLE_SESSION_EXPIRED,
-} from "@/mutations/useQariahMemberMutations";
+} from "@/mutations/useDeathCharityMemberMutations";
 
 export default function MyKariahMosques() {
   const navigate = useNavigate();
   const [signInOpen, setSignInOpen] = useState(false);
   const isSignedIn = !!getStoredGoogleUser();
-  const { data: registrations = [], isLoading, error, refetch } =
-    useMyQariahRegistrations();
+  const { data: membership, isLoading, error, refetch } =
+    useMyKariahMembership();
+  // one account = one member, so at most one card
+  const registrations = membership ? [membership] : [];
 
   const needsSignIn =
     !isSignedIn ||
@@ -104,7 +107,7 @@ function RegistrationCard({ registration: r }) {
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight">
             {r.mosque?.name ?? "—"}
           </p>
-          <QariahStatusBadge status={r.status} className="shrink-0" />
+          <QariahStatusBadge status={kariahStatusOf(r)} className="shrink-0" />
         </div>
         <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-400">
           {r.mosque?.state && (
@@ -118,9 +121,6 @@ function RegistrationCard({ registration: r }) {
             {new Date(r.createdat).toLocaleDateString("ms-MY")}
           </span>
         </div>
-        {r.notes && (
-          <p className="text-xs text-red-500 dark:text-red-400">{r.notes}</p>
-        )}
       </div>
       {r.mosque?.id && (
         <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 shrink-0 self-center" />

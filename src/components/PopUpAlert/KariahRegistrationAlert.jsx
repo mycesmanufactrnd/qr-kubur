@@ -5,7 +5,7 @@ import { AlertTriangle, ChevronUp, ChevronDown, Users, X } from "lucide-react";
 import { useAdminAccess } from "@/utils/auth";
 import { createPageUrl } from "@/utils";
 import { translate } from "@/utils/translations";
-import { useGetQariahMemberPaginated } from "@/mutations/useQariahMemberMutations";
+import { useGetKariahMemberPaginated } from "@/mutations/useDeathCharityMemberMutations";
 
 export default function KariahRegistrationAlert() {
   const [collapsed, setCollapsed] = useState(false);
@@ -15,14 +15,14 @@ export default function KariahRegistrationAlert() {
   const { currentUser } = useAdminAccess();
 
   // pending kariah registrations, scoped server-side to this admin's organisation
-  const { qariahMemberList } = useGetQariahMemberPaginated({
+  const { kariahMemberList } = useGetKariahMemberPaginated({
     page: 1,
     pageSize: 100,
     filterStatus: "pending",
     enabled: !!currentUser,
   });
 
-  const pendingItems = qariahMemberList.items;
+  const pendingItems = kariahMemberList.items;
 
   const onTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -103,7 +103,7 @@ export default function KariahRegistrationAlert() {
                     {m.fullname || translate("No Name")}
                   </p>
                   <p className="text-xs text-gray-400">
-                    {m.icno || "-"} &bull;{" "}
+                    {m.icnumber || "-"} &bull;{" "}
                     {new Date(m.createdat).toLocaleDateString("ms-MY")}
                   </p>
                 </div>

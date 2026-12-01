@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Building2, ChevronRight } from "lucide-react";
 import { createPageUrl } from "@/utils/index";
 import BackNavigation from "@/components/BackNavigation";
+import GraveServiceIcon from "@/components/icons/GraveServiceIcon";
 import { Badge } from "@/components/ui/badge";
 import SelectForm from "@/components/forms/SelectForm";
 import Select2Form from "@/components/forms/Select2Form";
@@ -95,7 +96,7 @@ export default function GraveService() {
       <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center">
-            <Building2 className="w-5 h-5 text-emerald-600" />
+            <GraveServiceIcon className="w-5 h-5 text-emerald-600" />
           </div>
           <div>
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">

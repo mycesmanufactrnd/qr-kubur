@@ -4,37 +4,48 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Star,
-  Users,
-  Building2,
   MapPin,
   Landmark,
   MoonStar,
   Moon,
   Sun,
-  Globe,
   ChevronRight,
   HelpCircle,
-  Newspaper,
-  Map,
   Calendar,
   BadgeCheck,
   Loader2,
-  AlertTriangle,
-  GitBranch,
 } from "lucide-react";
 import { App as CapacitorApp } from "@capacitor/app";
 import { createPageUrl, resolveFileUrl } from "@/utils";
 import { translate } from "@/utils/translations";
 import { getStoredGoogleUser } from "@/utils/auth";
 import GoogleSignInDialog from "@/components/GoogleSignInDialog";
+import GraveServiceIcon from "@/components/icons/GraveServiceIcon";
+import TahlilIcon from "@/components/icons/TahlilIcon";
+import FamilyTreeIcon from "@/components/icons/FamilyTreeIcon";
+import FoldedMapIcon from "@/components/icons/FoldedMapIcon";
+import KariahRegistrationIcon from "@/components/icons/KariahRegistrationIcon";
+import TahfizIcon from "@/components/icons/TahfizIcon";
+import MosqueIcon from "@/components/icons/MosqueIcon";
+import HeritageHouseIcon from "@/components/icons/HeritageHouseIcon";
+import FuneralGuideIcon from "@/components/icons/FuneralGuideIcon";
+import FuneralRequestIcon from "@/components/icons/FuneralRequestIcon";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { HIJRI_MONTHS } from "@/utils/enums";
 // import { DraggableFloatingButton } from "@/components/mobile/DraggableFloatingButton"; // no longer needed — favorites now live on their own page
 import doaBanners from "./DailyDoaBanner";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useFirstInstallPermissions } from "@/hooks/useFirstInstallPermissions";
-import { useMyQariahRegistrations } from "@/mutations/useQariahMemberMutations";
-import { qariahStatusLabel } from "@/components/QariahStatusBadge";
+import {
+  useMyKariahMembership,
+  kariahStatusOf,
+} from "@/mutations/useDeathCharityMemberMutations";
+import { kariahStatusLabel } from "@/components/QariahStatusBadge";
+
+// The custom icons (components/icons/) are detailed solid shapes; at lucide's 22px they read as
+// small in the 52px quick-action tile (and the 46px list-row box), so they're drawn larger.
+const DETAILED_ICON_SIZE = 34;
+const DETAILED_ROW_ICON_SIZE = 28;
 
 // dashboard-badge colours for a kariah registration's status
 const KARIAH_STATUS_COLORS = {
@@ -363,12 +374,9 @@ export default function UserDashboard() {
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const { pullY, refreshing, threshold } = usePullToRefresh();
   useFirstInstallPermissions();
-  // only enrolled mosques (approved/pending) are shown inline; rejected ones
-  // stay on the full Masjid Berdaftar page
-  const { data: myRegistrations } = useMyQariahRegistrations();
-  const enrolledMosques = (myRegistrations ?? []).filter(
-    (r) => r.mosque && r.status !== "rejected",
-  );
+  // the signed-in Google user's kariah membership (pending or approved)
+  const { data: myKariah } = useMyKariahMembership();
+  const enrolledMosques = myKariah?.mosque ? [myKariah] : [];
   const todayDate = new Date();
   const todayHijri = getHijriDate(todayDate);
 
@@ -467,13 +475,15 @@ export default function UserDashboard() {
         <div className="db-quick-grid">
           {[
             {
-              icon: BookOpen,
+              icon: TahlilIcon,
+              iconSize: DETAILED_ICON_SIZE,
               label: translate("Request Tahlil"),
               page: "SearchTahlil",
               g: G.indigo,
             },
             {
-              icon: Building2,
+              icon: GraveServiceIcon,
+              iconSize: DETAILED_ICON_SIZE,
               label: translate("Grave Service"),
               page: "GraveService",
               g: G.forest,
@@ -485,7 +495,8 @@ export default function UserDashboard() {
               g: G.violet,
             },
             {
-              icon: Users,
+              icon: KariahRegistrationIcon,
+              iconSize: DETAILED_ICON_SIZE,
               label: translate("Kariah Registration"),
               page: "UserKariahRegistration",
               g: G.sunset,
@@ -498,13 +509,15 @@ export default function UserDashboard() {
               requiresGoogleAuth: true,
             },
             {
-              icon: Map,
+              icon: FoldedMapIcon,
+              iconSize: DETAILED_ICON_SIZE,
               label: translate("Map"),
               page: "MapView",
               g: G.sapphire,
             },
             {
-              icon: GitBranch,
+              icon: FamilyTreeIcon,
+              iconSize: DETAILED_ICON_SIZE,
               label: translate("Family Tree"),
               page: "FamilyTree",
               g: G.ocean,
@@ -516,7 +529,7 @@ export default function UserDashboard() {
               page: "StatusCheck",
               g: G.crimson,
             },
-          ].map(({ icon: Icon, label, page, g, requiresGoogleAuth }) =>
+          ].map(({ icon: Icon, iconSize = 22, label, page, g, requiresGoogleAuth }) =>
             requiresGoogleAuth ? (
               <button
                 key={page}
@@ -531,14 +544,14 @@ export default function UserDashboard() {
                 }}
               >
                 <div className="db-qicon" style={{ background: g }}>
-                  <Icon style={{ width: 22, height: 22, color: "#fff" }} />
+                  <Icon style={{ width: iconSize, height: iconSize, color: "#fff" }} />
                 </div>
                 <div className="db-qlabel">{label}</div>
               </button>
             ) : (
               <Link key={page} to={createPageUrl(page)} className="db-qbtn">
                 <div className="db-qicon" style={{ background: g }}>
-                  <Icon style={{ width: 22, height: 22, color: "#fff" }} />
+                  <Icon style={{ width: iconSize, height: iconSize, color: "#fff" }} />
                 </div>
                 <div className="db-qlabel">{label}</div>
               </Link>
@@ -571,31 +584,47 @@ export default function UserDashboard() {
       <div className="mx-4 mt-4">
         <Link
           to={createPageUrl("IslamicCalendar")}
-          className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-[22px] border border-slate-100 dark:border-slate-700 shadow-sm p-4 no-underline"
+          className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-[22px] border border-slate-100 dark:border-slate-700 shadow-sm p-4 sm:p-5 no-underline"
         >
-          {/* One card, two rows: side-by-side halves cut long month names off on phones */}
-          <div className="flex-1 min-w-0 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1.5">
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-              <Calendar className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400 shrink-0" />
-              {translate("Gregorian")}
-            </span>
-            <span className="min-w-0 text-sm font-bold text-slate-900 dark:text-slate-100 break-words">
-              {todayDate.toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-              <Moon className="w-3.5 h-3.5 text-violet-500 dark:text-violet-400 shrink-0" />
-              {translate("Hijri")}
-            </span>
-            <span className="min-w-0 text-sm font-bold text-violet-700 dark:text-violet-300 break-words">
-              {todayHijri.day} {HIJRI_MONTHS[todayHijri.month - 1]}{" "}
-              {todayHijri.year}H
-            </span>
+          {/* Phones: two compact rows (side-by-side halves cut long month names off).
+              sm and up (web/tablet): two halves with an icon badge each and a divider, so the
+              card fills the width instead of being a thin bar. */}
+          <div className="flex-1 min-w-0 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-slate-100 dark:sm:divide-slate-700">
+            <div className="flex items-center gap-3 min-w-0 sm:flex-1 sm:pr-5">
+              <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-sky-50 dark:bg-sky-900/20 items-center justify-center shrink-0">
+                <Calendar className="w-5 h-5 text-sky-500 dark:text-sky-400" />
+              </div>
+              <div className="min-w-0 flex items-baseline gap-3 sm:block">
+                <span className="min-w-[4.75rem] shrink-0 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  <Calendar className="sm:hidden w-3.5 h-3.5 text-sky-500 dark:text-sky-400 shrink-0" />
+                  {translate("Gregorian")}
+                </span>
+                <span className="block min-w-0 text-sm sm:text-lg sm:mt-0.5 font-bold text-slate-900 dark:text-slate-100 break-words">
+                  {todayDate.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 min-w-0 sm:flex-1 sm:pl-5">
+              <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-violet-50 dark:bg-violet-900/20 items-center justify-center shrink-0">
+                <Moon className="w-5 h-5 text-violet-500 dark:text-violet-400" />
+              </div>
+              <div className="min-w-0 flex items-baseline gap-3 sm:block">
+                <span className="min-w-[4.75rem] shrink-0 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  <Moon className="sm:hidden w-3.5 h-3.5 text-violet-500 dark:text-violet-400 shrink-0" />
+                  {translate("Hijri")}
+                </span>
+                <span className="block min-w-0 text-sm sm:text-lg sm:mt-0.5 font-bold text-violet-700 dark:text-violet-300 break-words">
+                  {todayHijri.day} {HIJRI_MONTHS[todayHijri.month - 1]}{" "}
+                  {todayHijri.year}H
+                </span>
+              </div>
+            </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-500 shrink-0" />
+          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-300 dark:text-slate-500 shrink-0" />
         </Link>
       </div>
 
@@ -605,7 +634,7 @@ export default function UserDashboard() {
           className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-[22px] border border-rose-100 dark:border-rose-900/30 shadow-sm p-4 no-underline"
         >
           <div className="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+            <FuneralRequestIcon className="w-7 h-7 text-rose-600 dark:text-rose-400" />
           </div>
           <div className="flex-1">
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -664,7 +693,13 @@ export default function UserDashboard() {
           <Link to={createPageUrl("BurialGuidance")} className="db-row-card">
             <div className="db-row-accent" style={{ background: "#e74c3c" }} />
             <div className="db-row-icon" style={{ background: "#fff0f0" }}>
-              <Newspaper style={{ width: 20, height: 20, color: "#c0392b" }} />
+              <FuneralGuideIcon
+                style={{
+                  width: DETAILED_ROW_ICON_SIZE,
+                  height: DETAILED_ROW_ICON_SIZE,
+                  color: "#c0392b",
+                }}
+              />
             </div>
             <div className="db-row-info">
               <div
@@ -695,7 +730,8 @@ export default function UserDashboard() {
 
           {[
             {
-              icon: MapPin,
+              icon: MosqueIcon,
+              iconSize: DETAILED_ROW_ICON_SIZE,
               name: translate("Search Mosque"),
               desc: translate("Nearby mosque & surau"),
               page: "SearchMosque",
@@ -704,7 +740,8 @@ export default function UserDashboard() {
               accent: "#14a07a",
             },
             {
-              icon: Landmark,
+              icon: TahfizIcon,
+              iconSize: DETAILED_ROW_ICON_SIZE,
               name: translate("Search Tahfiz"),
               desc: translate("Nearby tahfiz centers"),
               page: "SearchTahfiz",
@@ -713,7 +750,8 @@ export default function UserDashboard() {
               accent: "#5e2ced",
             },
             {
-              icon: Globe,
+              icon: HeritageHouseIcon,
+              iconSize: DETAILED_ROW_ICON_SIZE,
               name: translate("Heritage Site"),
               desc: translate("Islamic heritage & history sites"),
               page: "SearchHeritage",
@@ -727,7 +765,8 @@ export default function UserDashboard() {
               ? []
               : [
                   {
-                    icon: Users,
+                    icon: KariahRegistrationIcon,
+                    iconSize: DETAILED_ROW_ICON_SIZE,
                     name: translate("Enrolled Mosques"),
                     desc: translate("Mosques where you are a Kariah member"),
                     page: "MyKariahMosques",
@@ -740,6 +779,7 @@ export default function UserDashboard() {
           ].map(
             ({
               icon: Icon,
+              iconSize = 20,
               name,
               desc,
               page,
@@ -752,7 +792,7 @@ export default function UserDashboard() {
                 <>
                   <div className="db-row-accent" style={{ background: accent }} />
                   <div className="db-row-icon" style={{ background: iconBg }}>
-                    <Icon style={{ width: 20, height: 20, color: iconColor }} />
+                    <Icon style={{ width: iconSize, height: iconSize, color: iconColor }} />
                   </div>
                   <div className="db-row-info">
                     <div className="db-row-title">{name}</div>
@@ -797,7 +837,7 @@ export default function UserDashboard() {
               className={`db-mem-scroll ${enrolledMosques.length > 1 ? "is-multi" : ""}`}
             >
               {enrolledMosques.map((r) => {
-                const status = KARIAH_STATUS_COLORS[r.status];
+                const status = KARIAH_STATUS_COLORS[kariahStatusOf(r)];
                 return (
                   <div key={r.id} className="db-mem-card">
                     <div className="db-mem-banner">
@@ -819,13 +859,13 @@ export default function UserDashboard() {
                         className="db-mem-badge"
                         style={{ background: status.bg, color: status.color }}
                       >
-                        {qariahStatusLabel(r.status)}
+                        {kariahStatusLabel(kariahStatusOf(r))}
                       </span>
                       <div className="db-mem-name">{r.mosque.name}</div>
                     </div>
                     <div className="db-mem-body">
                       <div className="db-mem-avatar">
-                        <Users style={{ width: 18, height: 18, color: "#0d7a58" }} />
+                        <KariahRegistrationIcon style={{ width: 24, height: 24, color: "#0d7a58" }} />
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <div className="db-mem-label">

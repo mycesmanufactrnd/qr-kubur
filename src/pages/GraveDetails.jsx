@@ -23,6 +23,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import GraveServiceIcon from "@/components/icons/GraveServiceIcon";
 import { Badge } from "@/components/ui/badge";
 import {
   Collapsible,
@@ -280,7 +281,7 @@ export default function GraveDetails() {
                     className="w-full flex items-center justify-between gap-2 py-3 px-4 text-left"
                   >
                     <CardTitle className="text-base flex items-center gap-2 text-slate-800 dark:text-slate-100">
-                      <Building2 className="w-4 h-4 text-violet-600" />
+                      <GraveServiceIcon className="w-4 h-4 text-violet-600" />
                       {translate("Grave Service")}
                     </CardTitle>
                     <ChevronDown

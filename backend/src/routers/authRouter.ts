@@ -232,8 +232,16 @@ export const authRouter = router({
        * No tokens returned for public Google users
        * Public access only - no auth needed for viewing content
        */
+      // Only profile fields: the client keeps this object in localStorage,
+      // and googleuser also holds the (decrypted-on-read) kariah IC and phone.
       return {
-        user,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          picture: user.picture,
+          createdat: user.createdat,
+        },
         message: "Public login successful - no token required",
       };
     }),

@@ -50,7 +50,7 @@ import QuotationOverdueAlert from "@/components/PopUpAlert/QuotationOverdueAlert
 import JenazahCaseAlert from "@/components/PopUpAlert/JenazahCaseAlert";
 import JenazahCaseOngoingAlert from "@/components/PopUpAlert/JenazahCaseOngoingAlert";
 import KariahRegistrationAlert from "@/components/PopUpAlert/KariahRegistrationAlert";
-import { useGetQariahMemberPaginated } from "@/mutations/useQariahMemberMutations";
+import { useGetKariahMemberPaginated } from "@/mutations/useDeathCharityMemberMutations";
 import MobileAdminDashboard from "@/pages/Mobile/AdminDashboard";
 
 const QUICK_ACTION_COLOR_MAP = {
@@ -181,9 +181,9 @@ function AdminDashboardDesktop() {
   const kariahNotificationCount = CQNStats?.kariahNotificationCount ?? 0;
   const jenazahCaseCount = CQNStats?.jenazahCaseCount ?? 0;
   const jenazahCasePendingCount = CQNStats?.jenazahCasePendingCount ?? 0;
-  // kariah approvals now come from qariahmember registrations (scoped server-side)
-  const { qariahMemberList: pendingQariah, isLoading: isPendingQariahLoading } =
-    useGetQariahMemberPaginated({
+  // pending kariah registrations (deathcharitymember, scoped server-side)
+  const { kariahMemberList: pendingQariah, isLoading: isPendingQariahLoading } =
+    useGetKariahMemberPaginated({
       page: 1,
       pageSize: 1,
       filterStatus: "pending",

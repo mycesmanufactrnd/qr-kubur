@@ -36,8 +36,9 @@ named-as-such PDPA remediation effort, not incidental.
 
 **Currently encrypted**: `DeadPerson.icnumber`/`causeofdeath`,
 `DeathCharityMember.icnumber`/`phone`/`email`/`address`,
-`QariahMember.icno`/`phoneno`/`email`/`address`/`spouseicno` (2026-11-25; its `fullname`,
-`gender`, `spousename`, `postcode`/`city`/`state` stay plaintext), `Quotation.payerphone`/`payeremail`,
+`GoogleUser.icnumber`/`phone` (2026-11-30, copied from the account's kariah registration; plus
+`icnumberhash` and `deathCharityMemberId` FK; `auth.loginGoogle` returns only profile fields so
+they never reach the client's stored Google user), `Quotation.payerphone`/`payeremail`,
 `TahlilRequest.requestorphoneno`/`requestoremail`, `Donation.donorphoneno`/`donoremail`.
 
 **Not yet encrypted** (full list + reasoning per field in

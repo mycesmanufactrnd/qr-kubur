@@ -1,5 +1,4 @@
 // @ts-nocheck
-import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   MapPin,
@@ -36,7 +35,7 @@ import PaymentQrDisplay from '@/components/PaymentQrDisplay';
 // The membership UserKariahRegistration saved for this user — used here only
 // to decide whether the button says "Register" or "Check Status", since that
 // page already shows the saved status screen on its own.
-import { getSavedKariahMembership } from "@/utils/kariahMembership";
+import { useMyKariahMembership } from "@/mutations/useDeathCharityMemberMutations";
 
 export default function MosqueDetailsPage() {
   const navigate = useNavigate();
@@ -56,13 +55,10 @@ export default function MosqueDetailsPage() {
     tahfizId: null,
   });
 
-  const [hasKariahRecord, setHasKariahRecord] = useState(false);
+  const { data: myKariah } = useMyKariahMembership();
+  const hasKariahRecord = !!mosque?.id && myKariah?.mosque?.id === mosque.id;
   const { data: paymentMethods = [] } = usePublicPaymentMethods('organisation', mosque?.organisation?.id);
   const qrMethod = paymentMethods.find(method => method.kind === 'qr');
-  useEffect(() => {
-    if (!mosque?.id) return;
-    setHasKariahRecord(getSavedKariahMembership()?.mosqueId === mosque.id);
-  }, [mosque?.id]);
 
   if (isMosqueLoading) return <PageLoadingComponent />;
   if (isMosqueError || !mosque)

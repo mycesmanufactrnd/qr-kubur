@@ -1,10 +1,12 @@
 // @ts-nocheck
-// Kariah registrations from the public form (qariahmember), approved or
-// rejected by the mosque's organisation admin. The list is scoped server-side
-// to the admin's own organisation (superadmin sees all).
+// Kariah registrations from the public form (deathcharitymember, isapproved
+// false = pending), approved by the mosque's organisation admin. The list is
+// scoped server-side to the admin's organisation (superadmin sees all).
+// No Reject: deathcharitymember has nowhere to store a rejection — held until
+// the senior decides (memory/50-todo/ahli-kariah-module.md).
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Users, CheckCircle, XCircle } from "lucide-react";
+import { Users, CheckCircle } from "lucide-react";
 import { useIsNarrow } from "@/hooks/useIsNarrow";
 import MobileManageQariahRegistration from "@/pages/Mobile/ManageQariahRegistration";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,16 +32,14 @@ import { createPageUrl } from "@/utils";
 import { useCrudPermissions } from "@/components/PermissionsContext";
 import { translate } from "@/utils/translations";
 import QariahStatusBadge, {
-  QARIAH_STATUSES,
-  qariahStatusLabel,
-  qariahGenderLabel,
-  formatQariahAddress,
-  formatQariahFamily,
+  KARIAH_STATUSES,
+  kariahStatusLabel,
 } from "@/components/QariahStatusBadge";
 import {
-  useGetQariahMemberPaginated,
-  useQariahMemberMutations,
-} from "@/mutations/useQariahMemberMutations";
+  useGetKariahMemberPaginated,
+  useKariahMemberMutations,
+  kariahStatusOf,
+} from "@/mutations/useDeathCharityMemberMutations";
 
 export default function ManageQariahRegistration() {
   const isNarrow = useIsNarrow();
@@ -70,20 +70,18 @@ function ManageQariahRegistrationDesktop() {
   const [tempStatus, setTempStatus] = useState(urlStatus);
   const [itemsPerPage, setItemsPerPage] = useState(20);
   const [memberToApprove, setMemberToApprove] = useState(null);
-  const [memberToReject, setMemberToReject] = useState(null);
 
-  const { qariahMemberList, totalPages, isLoading } =
-    useGetQariahMemberPaginated({
+  const { kariahMemberList, totalPages, isLoading } =
+    useGetKariahMemberPaginated({
       page: urlPage,
       pageSize: itemsPerPage,
       filterFullName: urlFullName,
-      filterStatus: QARIAH_STATUSES.includes(urlStatus) ? urlStatus : null,
+      filterStatus: KARIAH_STATUSES.includes(urlStatus) ? urlStatus : null,
       enabled: canView,
     });
-  const { items, total } = qariahMemberList;
+  const { items, total } = kariahMemberList;
 
-  const { approveQariahMember, rejectQariahMember } =
-    useQariahMemberMutations();
+  const { approveKariahMember } = useKariahMemberMutations();
 
   const handleSearch = () => {
     const params = { page: "1", status: tempStatus ?? "" };
@@ -130,8 +128,7 @@ function ManageQariahRegistrationDesktop() {
       </div>
     );
 
-  const isMutating =
-    approveQariahMember.isPending || rejectQariahMember.isPending;
+  const isMutating = approveKariahMember.isPending;
 
   return (
     <div className="space-y-6">
@@ -159,9 +156,9 @@ function ManageQariahRegistrationDesktop() {
             value: String(tempStatus),
             onChange: (v) => setTempStatus(v || null),
             label: translate("Status"),
-            options: QARIAH_STATUSES.map((s) => ({
+            options: KARIAH_STATUSES.map((s) => ({
               value: s,
-              label: qariahStatusLabel(s),
+              label: kariahStatusLabel(s),
             })),
           },
         ]}
@@ -176,7 +173,6 @@ function ManageQariahRegistrationDesktop() {
                 <TableHead>{translate("IC No")}</TableHead>
                 <TableHead>{translate("Contact")}</TableHead>
                 <TableHead>{translate("Address")}</TableHead>
-                <TableHead>{translate("Family Information")}</TableHead>
                 <TableHead>{translate("Mosque")}</TableHead>
                 <TableHead>{translate("Registered")}</TableHead>
                 <TableHead className="text-center">
@@ -191,30 +187,25 @@ function ManageQariahRegistrationDesktop() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <InlineLoadingComponent isTable colSpan={9} />
+                <InlineLoadingComponent isTable colSpan={8} />
               ) : items.length === 0 ? (
-                <NoDataTableComponent colSpan={9} />
+                <NoDataTableComponent colSpan={8} />
               ) : (
                 items.map((member) => (
                   <TableRow
                     key={member.id}
                     className={
-                      member.status === "pending"
+                      !member.isapproved
                         ? "bg-amber-50 dark:bg-amber-900/10"
                         : ""
                     }
                   >
                     <TableCell className="font-medium">
-                      <div>{member.fullname}</div>
-                      {member.gender && (
-                        <div className="text-xs font-normal text-slate-500">
-                          {qariahGenderLabel(member.gender)}
-                        </div>
-                      )}
+                      {member.fullname}
                     </TableCell>
-                    <TableCell>{member.icno}</TableCell>
+                    <TableCell>{member.icnumber}</TableCell>
                     <TableCell className="text-sm">
-                      <div>{member.phoneno || "—"}</div>
+                      <div>{member.phone || "—"}</div>
                       {member.email && (
                         <div className="text-xs text-slate-500">
                           {member.email}
@@ -222,10 +213,7 @@ function ManageQariahRegistrationDesktop() {
                       )}
                     </TableCell>
                     <TableCell className="text-sm max-w-[260px]">
-                      {formatQariahAddress(member) || "—"}
-                    </TableCell>
-                    <TableCell className="text-sm max-w-[220px]">
-                      {formatQariahFamily(member) || "—"}
+                      {member.address || "—"}
                     </TableCell>
                     <TableCell>{member.mosque?.name ?? "—"}</TableCell>
                     <TableCell className="text-sm text-slate-500">
@@ -234,34 +222,21 @@ function ManageQariahRegistrationDesktop() {
                         : "—"}
                     </TableCell>
                     <TableCell className="text-center">
-                      <QariahStatusBadge
-                        status={member.status}
-                        notes={member.notes}
-                      />
+                      <QariahStatusBadge status={kariahStatusOf(member)} />
                     </TableCell>
                     {canApprove && (
                       <TableCell className="text-center">
-                        {member.status === "pending" && (
-                          <div className="flex justify-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setMemberToApprove(member)}
-                              title={translate("Approve")}
-                              disabled={isMutating}
-                            >
-                              <CheckCircle className="w-4 h-4 text-emerald-500" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setMemberToReject(member)}
-                              title={translate("Reject")}
-                              disabled={isMutating}
-                            >
-                              <XCircle className="w-4 h-4 text-red-500" />
-                            </Button>
-                          </div>
+                        {!member.isapproved && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setMemberToApprove(member)}
+                            title={translate("Approve")}
+                            aria-label={translate("Approve")}
+                            disabled={isMutating}
+                          >
+                            <CheckCircle className="w-4 h-4 text-emerald-500" />
+                          </Button>
                         )}
                       </TableCell>
                     )}
@@ -302,25 +277,9 @@ function ManageQariahRegistrationDesktop() {
         description={`${translate("Approve")} "${memberToApprove?.fullname}" ${translate("as a Kariah member of")} ${memberToApprove?.mosque?.name ?? ""}?`}
         confirmText={translate("Approve")}
         onConfirm={() =>
-          approveQariahMember.mutate(
-            { id: memberToApprove.id },
-            { onSettled: () => setMemberToApprove(null) },
-          )
-        }
-      />
-
-      <ConfirmDialog
-        open={!!memberToReject}
-        onOpenChange={(open) => !open && setMemberToReject(null)}
-        title={translate("Reject Registration")}
-        description={`${translate("Reject")} "${memberToReject?.fullname}"? ${translate("They can register again later.")}`}
-        confirmText={translate("Reject")}
-        showReasonInput
-        onConfirm={(reason) =>
-          rejectQariahMember.mutate(
-            { id: memberToReject.id, notes: reason },
-            { onSettled: () => setMemberToReject(null) },
-          )
+          approveKariahMember.mutate(memberToApprove.id, {
+            onSettled: () => setMemberToApprove(null),
+          })
         }
       />
     </div>
