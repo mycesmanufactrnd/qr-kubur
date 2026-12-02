@@ -1,35 +1,47 @@
 // @ts-nocheck
 import { useState, useEffect, useRef, Fragment } from "react";
-import { useForm } from "react-hook-form";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useForm, Controller } from "react-hook-form";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
   Clock,
+  Download,
   Loader2,
   Search,
   RotateCcw,
   MapPin,
   Info,
+  Users,
+  Building2,
 } from "lucide-react";
 import BackNavigation from "@/components/BackNavigation";
 import KariahRegistrationIcon from "@/components/icons/KariahRegistrationIcon";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import TextInputForm from "@/components/forms/TextInputForm";
 import SelectForm from "@/components/forms/SelectForm";
 import Select2Form from "@/components/forms/Select2Form";
 import { trpc } from "@/utils/trpc";
 import { translate } from "@/utils/translations";
-import { STATES_MY } from "@/utils/enums";
+import { STATES_MY, FAMILY_RELATION_LABEL_KEYS } from "@/utils/enums";
+import { createPageUrl } from "@/utils";
 import { useLocationContext } from "@/providers/LocationProvider";
 import { initFCM } from "@/firebase/firebase";
 import { defaultKariahRegistration } from "@/utils/defaultformfields";
 import {
   useCheckKariahStatus,
   useKariahMemberMutations,
+  useMyKariahMembership,
+  fetchMyKariahForIc,
+  GOOGLE_SESSION_EXPIRED,
 } from "@/mutations/useDeathCharityMemberMutations";
 import { getGoogleIdToken, getStoredGoogleUser } from "@/utils/auth";
 import GoogleSignInDialog from "@/components/GoogleSignInDialog";
 import { showError } from "@/components/ToastrNotification";
+import { generateKariahSlipPdf } from "@/components/PDF/KariahSlip";
+
+// same cap the server enforces in registerKariah
+const MAX_FAMILY_MEMBERS = 10;
 
 const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.myces.qubur&pcampaignid=web_share";
@@ -149,6 +161,59 @@ const formatIcDisplay = (icnumber) => {
   return `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`;
 };
 
+// Who is being registered. An option with a hint is unavailable (the hint
+// says why) unless it is the one already selected.
+function RegisterForToggle({ isFamilyMode, onChange, hints }) {
+  const options = [
+    { family: false, label: translate("Myself"), hint: hints.self },
+    { family: true, label: translate("Family Member"), hint: hints.family },
+  ];
+  const shownHint = options.find(
+    (o) => o.hint && o.family !== isFamilyMode,
+  )?.hint;
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          {translate("Register For")}
+        </span>
+        <div
+          role="radiogroup"
+          aria-label={translate("Register For")}
+          className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-700"
+        >
+          {options.map((o) => {
+            const selected = o.family === isFamilyMode;
+            return (
+              <button
+                key={String(o.family)}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                disabled={!selected && !!o.hint}
+                onClick={() => !selected && onChange(o.family)}
+                className={`h-7 px-3 rounded-md text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                  selected
+                    ? "bg-white dark:bg-slate-600 text-emerald-700 dark:text-emerald-300 shadow-sm"
+                    : "text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-white"
+                }`}
+              >
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {shownHint && (
+        <p className="text-[11px] text-slate-400 dark:text-slate-500 text-right">
+          {shownHint}
+        </p>
+      )}
+    </div>
+  );
+}
+
 const InfoRow = ({ label, value }) => (
   <div className="flex justify-between gap-3 text-sm">
     <span className="text-slate-400">{label}</span>
@@ -161,7 +226,7 @@ const InfoRow = ({ label, value }) => (
 export default function UserKariahRegistration() {
   const location = useLocation();
   const preselectedMosque = location.state?.mosque;
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [selectedState, setSelectedState] = useState("");
   const { userState } = useLocationContext();
@@ -180,6 +245,17 @@ export default function UserKariahRegistration() {
 
   const urlParamType = searchParams.get("type");
   const isQrView = urlParamType === "qr";
+  // ?mode=family: the signed-in main member registers a family member
+  // (relationship + consent; the account's own details are not touched).
+  const isFamilyMode = searchParams.get("mode") === "family";
+  const navigate = useNavigate();
+  // signed-in users only (the hook checks); the "Daftar untuk" toggle needs to
+  // know whether the account already has its main member
+  const myKariah = useMyKariahMembership();
+  const hasMainMember = !!myKariah.data;
+  const isFamilyFull =
+    (myKariah.data?.family?.length ?? 0) >= MAX_FAMILY_MEMBERS;
+  const pageTitle = translate("Kariah Registration");
 
   const { data: mosques = [], isLoading: mosqueLoading } =
     trpc.deathCharityMember.getMosquesByState.useQuery({
@@ -196,7 +272,7 @@ export default function UserKariahRegistration() {
     trigger,
     formState: { errors, isSubmitting },
   } = useForm({
-    defaultValues: defaultKariahRegistration,
+    defaultValues: { ...defaultKariahRegistration, relationship: "", consent: false },
   });
 
   const { registerKariahMember: registerMutation } = useKariahMemberMutations();
@@ -219,6 +295,27 @@ export default function UserKariahRegistration() {
     setHasSearched(true);
   }, [searchQuery.data, searchQuery.isFetching, searchedIc]);
 
+  const [isGeneratingSlip, setIsGeneratingSlip] = useState(false);
+  const handleDownloadSlip = async () => {
+    setIsGeneratingSlip(true);
+    try {
+      // Full slip when this IC is the signed-in account's own member; if that
+      // lookup fails (signed out, expired, rate limit) the short public slip
+      // still downloads.
+      const myMember = await fetchMyKariahForIc(searchedIc).catch(() => null);
+      await generateKariahSlipPdf({
+        ...(myMember ?? foundMember),
+        icnumber: searchedIc,
+      });
+    } catch {
+      showError(
+        translate("Could not create the registration slip. Please try again."),
+      );
+    } finally {
+      setIsGeneratingSlip(false);
+    }
+  };
+
   const submitRegistration = async (data, googleIdToken) => {
     const icnumber = data.icnumber.replace(/-/g, "");
     const mosqueId = data.mosqueId ? Number(data.mosqueId) : null;
@@ -234,6 +331,7 @@ export default function UserKariahRegistration() {
         address: data.address || null,
         mosque: mosqueId ? { id: mosqueId } : null,
         googleIdToken,
+        ...(isFamilyMode ? { relationship: data.relationship } : {}),
       });
     } catch {
       return; // error toast comes from the hook
@@ -312,7 +410,54 @@ export default function UserKariahRegistration() {
     setValue("phone", "");
     setValue("email", "");
     setValue("address", "");
+    setValue("relationship", "");
+    setValue("consent", false);
   };
+
+  // "Daftar untuk" switch inside the form: the IC and mosque already searched
+  // are the person being registered, so they stay; only the family-only fields
+  // reset. The mode lives in ?mode=family so links into family mode keep
+  // working; other params (?type=qr) and the preselected mosque in
+  // location.state are kept. Family needs a sign-in first (to know the main
+  // member), so signed-out users get the sign-in dialog and the form stays.
+  const switchMode = (toFamily) => {
+    if (toFamily && !isGoogleSignedIn) {
+      setSignInOpen(true);
+      return;
+    }
+    const next = new URLSearchParams(searchParams);
+    if (toFamily) next.set("mode", "family");
+    else next.delete("mode");
+    setValue("relationship", "");
+    setValue("consent", false);
+    setSearchParams(next, { replace: true, state: location.state });
+  };
+
+  // an account that is already registered can only add family here. Not while
+  // the "submitted" screen shows: registering yourself makes hasMainMember
+  // true, and switching then would swap its message to the family one.
+  useEffect(() => {
+    if (hasMainMember && !isFamilyMode && !isSubmitted) switchMode(true);
+  }, [hasMainMember, isSubmitted]);
+
+  const toggleHints = {
+    self: hasMainMember ? translate("You're already registered.") : null,
+    // while loading, switching would swap the form for the page-level loader
+    family: isGoogleSignedIn && myKariah.isLoading
+      ? translate("Loading...")
+      : isGoogleSignedIn && myKariah.isSuccess && !hasMainMember
+        ? translate("Register yourself first.")
+        : isFamilyFull
+          ? translate("Family member limit reached.")
+          : null,
+  };
+  const registerForToggle = (
+    <RegisterForToggle
+      isFamilyMode={isFamilyMode}
+      onChange={switchMode}
+      hints={toggleHints}
+    />
+  );
 
   if (isSubmitted) {
     return (
@@ -324,9 +469,9 @@ export default function UserKariahRegistration() {
         }`}
       >
         {isQrView ? (
-          <QrHeader title={translate("Kariah Registration")} />
+          <QrHeader title={pageTitle} />
         ) : (
-          <BackNavigation title={translate("Kariah Registration")} />
+          <BackNavigation title={pageTitle} />
         )}
         <div className="flex-1 flex flex-col items-center justify-center px-6 pb-10 gap-4">
           <div className="relative w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center ring-8 ring-emerald-50/60 dark:ring-emerald-900/10">
@@ -336,9 +481,13 @@ export default function UserKariahRegistration() {
             {translate("Registration Submitted")}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 text-center max-w-xs">
-            {translate(
-              "Your Kariah registration has been submitted and is pending approval.",
-            )}
+            {isFamilyMode
+              ? translate(
+                  "The family member's registration has been submitted and is pending approval.",
+                )
+              : translate(
+                  "Your Kariah registration has been submitted and is pending approval.",
+                )}
           </p>
           <Button
             className="mt-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl"
@@ -351,9 +500,102 @@ export default function UserKariahRegistration() {
           >
             {translate("Register Another")}
           </Button>
+          <Button
+            variant="outline"
+            className="rounded-xl"
+            onClick={() => navigate(createPageUrl("MyKariahMosques"))}
+          >
+            {translate("Enrolled Mosques")}
+          </Button>
         </div>
 
         {isQrView && <AppDownloadFooter />}
+      </div>
+    );
+  }
+
+  // Family mode needs the account's own (main) registration first, and room
+  // under the 10-member cap; the server enforces both, this just says so early.
+  const familyGate = !isFamilyMode
+    ? null
+    : !isGoogleSignedIn ||
+        myKariah.error?.message === GOOGLE_SESSION_EXPIRED ||
+        myKariah.error?.data?.code === "FORBIDDEN"
+      ? "signin"
+      : myKariah.isLoading
+        ? "loading"
+        : myKariah.isSuccess && !myKariah.data
+          ? "nomain"
+          : (myKariah.data?.family?.length ?? 0) >= MAX_FAMILY_MEMBERS
+            ? "full"
+            : null;
+
+  if (familyGate) {
+    const gateContent = {
+      signin: {
+        message: translate("Please sign in with Google to continue."),
+        action: (
+          <Button
+            onClick={() => setSignInOpen(true)}
+            className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl"
+          >
+            {translate("Sign in with Google")}
+          </Button>
+        ),
+      },
+      nomain: {
+        message: translate(
+          "Please register yourself as a Kariah member before adding family members.",
+        ),
+        action: (
+          <Button
+            onClick={() => navigate(createPageUrl("UserKariahRegistration"))}
+            className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl"
+          >
+            {translate("Register as Kariah Member")}
+          </Button>
+        ),
+      },
+      full: {
+        message: translate(
+          "You can register up to {max} family members.",
+        ).replace("{max}", String(MAX_FAMILY_MEMBERS)),
+        action: (
+          <Button
+            variant="outline"
+            className="rounded-xl"
+            onClick={() => navigate(createPageUrl("MyKariahMosques"))}
+          >
+            {translate("Enrolled Mosques")}
+          </Button>
+        ),
+      },
+    }[familyGate];
+
+    return (
+      <div className="min-h-screen flex flex-col">
+        <BackNavigation title={pageTitle} />
+        {familyGate === "loading" ? (
+          <div className="flex justify-center py-16">
+            <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
+          </div>
+        ) : (
+          <div className="flex flex-col items-center text-center gap-4 py-14 px-6">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">
+              <Users className="w-8 h-8 text-emerald-500" aria-hidden="true" />
+            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs">
+              {gateContent.message}
+            </p>
+            {gateContent.action}
+          </div>
+        )}
+        <GoogleSignInDialog
+          open={signInOpen}
+          onOpenChange={setSignInOpen}
+          message={translate("Please sign in with Google to continue.")}
+          onLoginSuccess={() => setIsGoogleSignedIn(true)}
+        />
       </div>
     );
   }
@@ -374,13 +616,31 @@ export default function UserKariahRegistration() {
           )}
         />
       ) : (
-        <BackNavigation title={translate("Kariah Registration")} />
+        <BackNavigation
+          title={pageTitle}
+          rightAction={
+            // registered accounts: their own + family statuses live there
+            hasMainMember && (
+              <button
+                type="button"
+                onClick={() => navigate(createPageUrl("MyKariahMosques"))}
+                aria-label={translate("Enrolled Mosques")}
+                title={translate("Enrolled Mosques")}
+                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border border-emerald-100 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 active:opacity-80"
+              >
+                <Building2 className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )
+          }
+        />
       )}
 
       <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-6">
         {!isQrView && (
           <p className="text-xs text-slate-500 dark:text-slate-400 -mb-2">
-            {translate("Register as a member of your local mosque Kariah")}
+            {isFamilyMode
+              ? translate("Register a family member under your Kariah membership.")
+              : translate("Register as a member of your local mosque Kariah")}
           </p>
         )}
 
@@ -437,9 +697,13 @@ export default function UserKariahRegistration() {
           {/* kept mounted (only hidden) after a search so the form keeps state/mosque/IC */}
           <div className={hasSearched ? "hidden" : "space-y-4"}>
           <p className="text-xs text-slate-400 -mt-2">
-            {translate(
-              "Select your state and mosque, then enter your IC number to check if you're already registered.",
-            )}
+            {isFamilyMode
+              ? translate(
+                  "Select the family member's state and mosque, then enter their IC number to check if they're already registered.",
+                )
+              : translate(
+                  "Select your state and mosque, then enter your IC number to check if you're already registered.",
+                )}
           </p>
 
           <SelectForm
@@ -521,7 +785,7 @@ export default function UserKariahRegistration() {
               )}
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {foundMember.isapproved
-                  ? translate("You're Already Registered")
+                  ? translate(isFamilyMode ? "Already Registered" : "You're Already Registered")
                   : translate("Registration Pending Approval")}
               </p>
             </div>
@@ -531,7 +795,9 @@ export default function UserKariahRegistration() {
                     "This IC number is already registered as a Kariah member.",
                   )
                 : translate(
-                    "Your Kariah registration has been submitted and is pending approval.",
+                    isFamilyMode
+                      ? "A Kariah registration for this IC number is pending approval."
+                      : "Your Kariah registration has been submitted and is pending approval.",
                   )}
             </p>
 
@@ -546,6 +812,20 @@ export default function UserKariahRegistration() {
               />
             </div>
 
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleDownloadSlip}
+              disabled={isGeneratingSlip}
+              className="w-full h-11 rounded-xl"
+            >
+              {isGeneratingSlip ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+              )}
+              {translate("Download Registration Slip")}
+            </Button>
           </div>
         )}
 
@@ -554,7 +834,13 @@ export default function UserKariahRegistration() {
             onSubmit={handleSubmit(onSubmit)}
             className={`bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4 space-y-4 ${REVEAL}`}
           >
-              <SectionTitle>{translate("Personal Information")}</SectionTitle>
+              <SectionTitle>
+                {translate(
+                  isFamilyMode ? "Family Member Information" : "Personal Information",
+                )}
+              </SectionTitle>
+
+              {registerForToggle}
 
               <div className="flex items-start gap-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 rounded-xl px-3 py-2.5">
                 <Info className="w-4 h-4 mt-px shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -564,6 +850,20 @@ export default function UserKariahRegistration() {
                   )}
                 </p>
               </div>
+
+              {isFamilyMode && (
+                <SelectForm
+                  name="relationship"
+                  control={control}
+                  label={translate("Relationship")}
+                  placeholder={translate("Select relation")}
+                  options={Object.entries(FAMILY_RELATION_LABEL_KEYS).map(
+                    ([value, labelKey]) => ({ value, label: translate(labelKey) }),
+                  )}
+                  required
+                  errors={errors}
+                />
+              )}
 
               <TextInputForm
                 name="fullname"
@@ -602,6 +902,52 @@ export default function UserKariahRegistration() {
                 rows={3}
                 placeholder={translate("Street, Area, City")}
               />
+
+              {/* PDPA: someone else's personal data, so their permission is confirmed */}
+              {isFamilyMode && (
+                <Controller
+                  name="consent"
+                  control={control}
+                  rules={{
+                    validate: (v) =>
+                      v === true ||
+                      translate("Please confirm you have this person's permission."),
+                  }}
+                  render={({ field }) => (
+                    <div className="space-y-1">
+                      <div className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-600 px-3 py-3">
+                        <Checkbox
+                          id="kariah-family-consent"
+                          checked={!!field.value}
+                          onCheckedChange={(val) => field.onChange(val === true)}
+                          aria-invalid={!!errors.consent}
+                          aria-describedby={
+                            errors.consent ? "kariah-family-consent-error" : undefined
+                          }
+                          className="mt-0.5"
+                        />
+                        <label
+                          htmlFor="kariah-family-consent"
+                          className="text-sm text-slate-700 dark:text-slate-200 leading-snug"
+                        >
+                          {translate(
+                            "I confirm I have this person's permission to register them.",
+                          )}
+                          <span className="text-red-500 ml-1">*</span>
+                        </label>
+                      </div>
+                      {errors.consent && (
+                        <p
+                          id="kariah-family-consent-error"
+                          className="text-sm text-red-500"
+                        >
+                          {errors.consent.message}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                />
+              )}
 
             <Button
               type="submit"

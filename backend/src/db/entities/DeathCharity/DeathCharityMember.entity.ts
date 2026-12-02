@@ -11,6 +11,7 @@ import {
   JoinColumn,
   BeforeInsert,
   BeforeUpdate,
+  Index,
 } from "typeorm";
 import { DeathCharity } from "./DeathCharity.entity.js";
 import { DeathCharityPayment } from "./DeathCharityPayment.entity.js";
@@ -115,6 +116,28 @@ export class DeathCharityMember extends AuditableEntity {
 
   @Column("boolean", { default: false })
   isapproved!: boolean;
+
+  // Set once when the member is approved; updatedat can't stand in for it
+  // because any later edit moves it. NULL for members approved before 2026-12-01.
+  @Column("timestamp", { nullable: true })
+  approvedat?: Date | null;
+
+  // Kariah family registration: a family member points at the main member
+  // ("Ahli Utama", the one linked to the Google account). NULL = a main or
+  // standalone member. One level only — the router rejects a parent that has
+  // a parent of its own.
+  @Index()
+  @Column("integer", { nullable: true })
+  parentId?: number | null;
+
+  @ManyToOne(() => DeathCharityMember, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "parentId" })
+  parent?: DeathCharityMember | null;
+
+  // FamilyRelation value (enums.ts) of this member to the main member;
+  // NULL for main members. Validated by the router's zod schema.
+  @Column("varchar", { length: 20, nullable: true })
+  relationship?: string | null;
 
   @Column("integer", { nullable: true })
   deadpersonId?: number | null;

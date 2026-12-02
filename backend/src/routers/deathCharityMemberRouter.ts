@@ -28,6 +28,10 @@ import { rateLimited } from "../middleware/rateLimit.js";
 import { hashForSearch } from "../helpers/cryptoHelper.js";
 import { resolveScopeOrgIds } from "../helpers/orgScope.js";
 import { resolveGoogleUserFromIdToken } from "../helpers/googleIdToken.js";
+import { FamilyRelation } from "../db/enums.js";
+
+// Family members one main member ("Ahli Utama") may register (decision 2026-12-01).
+const MAX_KARIAH_FAMILY_MEMBERS = 10;
 
 const stripIcDashes = (value) =>
   typeof value === "string" ? value.replace(/-/g, "").trim() : value;
@@ -61,6 +65,25 @@ const googleSignInRequired = () =>
     code: "FORBIDDEN",
     message: "Please sign in with Google to continue.",
   });
+
+// What getMyKariah returns per person — status, name, dates, mosque; no IC or
+// contact details.
+const toMyKariahSummary = (member) => ({
+  id: member.id,
+  fullname: member.fullname,
+  isapproved: member.isapproved,
+  approvedat: member.approvedat ?? null,
+  createdat: member.createdat,
+  relationship: member.relationship ?? null,
+  mosque: member.mosque
+    ? {
+        id: member.mosque.id,
+        name: member.mosque.name,
+        state: member.mosque.state,
+        photourl: member.mosque.photourl,
+      }
+    : null,
+});
 
 export const deathCharityMemberRouter = router({
   getPaginated: protectedProcedure
@@ -156,6 +179,7 @@ export const deathCharityMemberRouter = router({
         ...memberInput,
         icnumber,
         isapproved: true,
+        approvedat: new Date(),
       });
 
       return await deathCharityMemberRepo.save(deathCharity);
@@ -315,6 +339,9 @@ export const deathCharityMemberRouter = router({
         .leftJoinAndSelect("member.mosque", "mosque")
         .leftJoinAndSelect("member.deadperson", "deadperson")
         .leftJoinAndSelect("deadperson.grave", "deadpersongrave")
+        // family registrations: only the main member's id + name
+        .leftJoin("member.parent", "parent")
+        .addSelect(["parent.id", "parent.fullname"])
         .where("member.organisationId IS NOT NULL");
 
       const orgIds = await resolveScopeOrgIds(ctx);
@@ -461,11 +488,15 @@ export const deathCharityMemberRouter = router({
         // Registering requires a Google sign-in: the member is linked to the
         // account behind this verified Firebase ID token.
         googleIdToken: z.string().min(1),
+        // Set = the account's main member registers a family member with
+        // this relationship to them. Absent = the account holder registers.
+        relationship: z.nativeEnum(FamilyRelation).optional(),
       }),
     )
     .mutation(async ({ input }) => {
       const googleUser = await resolveGoogleUserFromIdToken(input.googleIdToken);
       if (!googleUser) throw googleSignInRequired();
+      const isFamily = !!input.relationship;
 
       const memberRepo = AppDataSource.getRepository(DeathCharityMember);
 
@@ -480,13 +511,44 @@ export const deathCharityMemberRouter = router({
         throw new Error("IC number is already registered.");
       }
 
-      // One account = one member (the account holder). A link to a member that
-      // was since deleted is already NULL (FK ON DELETE SET NULL).
-      if (googleUser.deathCharityMemberId) {
+      // One account = one main member (the account holder). A link to a member
+      // that was since deleted is already NULL (FK ON DELETE SET NULL).
+      if (!isFamily && googleUser.deathCharityMemberId) {
         throw new TRPCError({
           code: "CONFLICT",
           message: "This Google account is already registered as a Kariah member.",
         });
+      }
+
+      // Family members hang off the account's main member, one level deep.
+      let parentId = null;
+      if (isFamily) {
+        const main = googleUser.deathCharityMemberId
+          ? await memberRepo.findOne({
+              where: { id: googleUser.deathCharityMemberId },
+              select: { id: true, parentId: true },
+            })
+          : null;
+        if (!main) {
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: "Please register yourself as a Kariah member before adding family members.",
+          });
+        }
+        if (main.parentId) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Family members cannot register further family members.",
+          });
+        }
+        const familyCount = await memberRepo.count({ where: { parentId: main.id } });
+        if (familyCount >= MAX_KARIAH_FAMILY_MEMBERS) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: `You can register up to ${MAX_KARIAH_FAMILY_MEMBERS} family members.`,
+          });
+        }
+        parentId = main.id;
       }
 
       // Auto-derive organisation from mosque
@@ -514,8 +576,13 @@ export const deathCharityMemberRouter = router({
             mosque: input.mosque ?? null,
             organisation,
             isapproved: false,
+            parentId,
+            relationship: input.relationship ?? null,
           }),
         );
+        // the account's own IC/phone/link are the main member's, never a
+        // family member's
+        if (isFamily) return;
         await manager.getRepository(GoogleUser).update(
           { id: googleUser.id },
           {
@@ -577,43 +644,111 @@ export const deathCharityMemberRouter = router({
     }),
 
   // The signed-in Google user's own kariah membership (dashboard card,
-  // MyKariahMosques, MosqueDetails), via googleuser.deathCharityMemberId.
+  // MyKariahMosques, MosqueDetails), via googleuser.deathCharityMemberId: the
+  // main member plus the family members it registered (`family`).
   // A mutation only so the Firebase token travels in the POST body, not in a
   // GET query string that proxies and access logs keep.
   getMyKariah: rateLimited(20, 60 * 1000, "Too many requests. Please try again shortly.")
-    .input(z.object({ googleIdToken: z.string().min(1) }))
+    .input(
+      z.object({
+        googleIdToken: z.string().min(1),
+        // Optional: the IC search card asks "is this IC my own member or one
+        // of my family members?" and gets that one person (no `family`), or
+        // null — never the account's records for someone else's IC.
+        icnumber: z.string().trim().min(1).optional(),
+      }),
+    )
     .mutation(async ({ input }) => {
       const googleUser = await resolveGoogleUserFromIdToken(input.googleIdToken);
       if (!googleUser) throw googleSignInRequired();
-      if (!googleUser.deathCharityMemberId) return null;
+      const mainId = googleUser.deathCharityMemberId;
+      if (!mainId) return null;
 
-      const member = await AppDataSource.getRepository(DeathCharityMember).findOne({
-        where: { id: googleUser.deathCharityMemberId },
-        select: {
-          id: true,
-          fullname: true,
-          isapproved: true,
-          createdat: true,
-          mosque: { id: true, name: true, state: true, photourl: true },
-        },
-        relations: { mosque: true },
-      });
-      if (!member) return null;
+      const repo = AppDataSource.getRepository(DeathCharityMember);
+      // every row here is the account's main member or its child — the owner
+      // filter is in the query
+      const ownQuery = () =>
+        repo
+          .createQueryBuilder("member")
+          .leftJoin("member.mosque", "mosque")
+          .select([
+            "member.id",
+            "member.fullname",
+            "member.isapproved",
+            "member.approvedat",
+            "member.createdat",
+            "member.relationship",
+            "mosque.id",
+            "mosque.name",
+            "mosque.state",
+            "mosque.photourl",
+          ]);
+
+      if (input.icnumber) {
+        const person = await ownQuery()
+          .addSelect("member.parentId")
+          .where("(member.id = :mainId OR member.parentId = :mainId)", { mainId })
+          .andWhere("member.icnumberhash = :hash", {
+            hash: hashForSearch(stripIcDashes(input.icnumber)),
+          })
+          .getOne();
+        if (!person) return null;
+        const parentName = person.parentId
+          ? (await repo.findOne({ where: { id: mainId }, select: { id: true, fullname: true } }))
+              ?.fullname ?? null
+          : null;
+        return { ...toMyKariahSummary(person), parentName };
+      }
+
+      const main = await ownQuery().where("member.id = :mainId", { mainId }).getOne();
+      if (!main) return null;
+      const family = await ownQuery()
+        .where("member.parentId = :mainId", { mainId })
+        .orderBy("member.createdat", "ASC")
+        .getMany();
 
       return {
-        id: member.id,
-        fullname: member.fullname,
-        isapproved: member.isapproved,
-        createdat: member.createdat,
-        mosque: member.mosque
-          ? {
-              id: member.mosque.id,
-              name: member.mosque.name,
-              state: member.mosque.state,
-              photourl: member.mosque.photourl,
-            }
-          : null,
+        ...toMyKariahSummary(main),
+        family: family.map(toMyKariahSummary),
       };
+    }),
+
+  // The main account removes a family member it registered — only while the
+  // registration is still pending; approved members are the mosque admin's.
+  deleteMyKariahFamilyMember: rateLimited(10, 60 * 1000, "Too many requests. Please try again shortly.")
+    .input(z.object({ googleIdToken: z.string().min(1), id: z.number().int().positive() }))
+    .mutation(async ({ input }) => {
+      const googleUser = await resolveGoogleUserFromIdToken(input.googleIdToken);
+      if (!googleUser) throw googleSignInRequired();
+      const mainId = googleUser.deathCharityMemberId;
+
+      // ownership + pending in the WHERE itself; FORBIDDEN (not UNAUTHORIZED,
+      // see googleSignInRequired) whether it is someone else's or approved
+      const member = mainId
+        ? await AppDataSource.getRepository(DeathCharityMember).findOne({
+            where: { id: input.id, parentId: mainId, isapproved: false },
+            select: { id: true, icnumber: true },
+          })
+        : null;
+      if (!member) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Only your own family members that are still pending approval can be removed.",
+        });
+      }
+
+      await AppDataSource.transaction(async (manager) => {
+        // same clean-up as the staff delete: no approval push for a removed IC
+        if (member.icnumber) {
+          await manager.getRepository(KariahDevice).delete({ icnumber: member.icnumber });
+        }
+        await manager.getRepository(DeathCharityMember).delete({
+          id: member.id,
+          parentId: mainId,
+          isapproved: false,
+        });
+      });
+      return { success: true };
     }),
 
   createPublic: publicProcedure
@@ -763,6 +898,8 @@ export const deathCharityMemberRouter = router({
       const member = await findMemberInScope(ctx, input);
 
       member.isapproved = true;
+      // keep the first approval time if approve is pressed again
+      member.approvedat ??= new Date();
       const savedMember = await repo.save(member);
 
       await AppDataSource.getRepository(KariahDevice).update(

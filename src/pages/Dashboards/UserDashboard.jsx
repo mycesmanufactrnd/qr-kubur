@@ -31,7 +31,7 @@ import HeritageHouseIcon from "@/components/icons/HeritageHouseIcon";
 import FuneralGuideIcon from "@/components/icons/FuneralGuideIcon";
 import FuneralRequestIcon from "@/components/icons/FuneralRequestIcon";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { HIJRI_MONTHS } from "@/utils/enums";
+import { HIJRI_MONTHS, FAMILY_RELATION_LABEL_KEYS } from "@/utils/enums";
 // import { DraggableFloatingButton } from "@/components/mobile/DraggableFloatingButton"; // no longer needed — favorites now live on their own page
 import doaBanners from "./DailyDoaBanner";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -308,7 +308,7 @@ const css = `
   .dark .db-row-sub { color: #64748b; }
   .dark .db-row-arrow { color: #475569; }
 
-  /* Masjid Berdaftar: non-clickable membership cards (mosque photo banner) */
+  /* Masjid Berdaftar: one card per mosque (banner links to mosque, one row per member) */
   .db-mem-scroll {
     display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
     scrollbar-width: none; padding-bottom: 2px;
@@ -320,21 +320,25 @@ const css = `
   }
   .db-mem-scroll.is-multi .db-mem-card { flex-basis: 86%; }
   .db-mem-banner {
-    position: relative; height: 112px;
+    position: relative; height: 112px; text-decoration: none;
     background: linear-gradient(135deg, #063d2e 0%, #0d7a58 55%, #10956a 100%);
     display: flex; align-items: center; justify-content: center;
   }
   .db-mem-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .db-mem-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.05) 65%); }
-  .db-mem-badge {
-    position: absolute; top: 10px; right: 10px; font-size: 9px; font-weight: 700;
-    letter-spacing: 0.5px; text-transform: uppercase; padding: 3px 9px; border-radius: 8px;
+  .db-mem-pill {
+    flex-shrink: 0; font-size: 9px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; padding: 3px 9px; border-radius: 8px;
   }
   .db-mem-name {
     position: absolute; left: 14px; right: 14px; bottom: 10px;
     color: #fff; font-size: 16px; font-weight: 700; line-height: 1.25;
   }
-  .db-mem-body { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .db-mem-body {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    text-decoration: none; color: inherit;
+  }
+  .db-mem-body + .db-mem-body { border-top: 1px solid rgba(0,0,0,0.06); }
   .db-mem-avatar {
     width: 36px; height: 36px; border-radius: 12px; background: #e7f6ef;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -343,6 +347,7 @@ const css = `
   .db-mem-who { font-size: 14px; font-weight: 700; color: #111827; line-height: 1.3; }
   .db-mem-meta { font-size: 11px; color: #9ca3af; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 2px 10px; }
   .dark .db-mem-card { background: #1e293b; border-color: #334155; box-shadow: 0 2px 14px rgba(0,0,0,0.3); }
+  .dark .db-mem-body + .db-mem-body { border-top-color: #334155; }
   .dark .db-mem-avatar { background: #334155; }
   .dark .db-mem-label { color: #34d399; }
   .dark .db-mem-who { color: #f1f5f9; }
@@ -376,7 +381,17 @@ export default function UserDashboard() {
   useFirstInstallPermissions();
   // the signed-in Google user's kariah membership (pending or approved)
   const { data: myKariah } = useMyKariahMembership();
-  const enrolledMosques = myKariah?.mosque ? [myKariah] : [];
+  // main member + family, one card per mosque (members can sit at different mosques)
+  const enrolledMosques = [];
+  [myKariah, ...(myKariah?.family ?? [])].forEach((m, i) => {
+    if (!m?.mosque?.id) return;
+    let group = enrolledMosques.find((g) => g.mosque.id === m.mosque.id);
+    if (!group) {
+      group = { mosque: m.mosque, members: [] };
+      enrolledMosques.push(group);
+    }
+    group.members.push({ ...m, isMain: i === 0 });
+  });
   const todayDate = new Date();
   const todayHijri = getHijriDate(todayDate);
 
@@ -830,65 +845,77 @@ export default function UserDashboard() {
           <div className="db-sec">
             <div className="db-ns-head">
               <div className="db-ns-dot" style={{ background: "#0d7a58" }} />
-              <div className="db-ns-label">{translate("Enrolled Mosques")}</div>
+              <div className="db-ns-label">{translate("My Kariah Members")}</div>
             </div>
 
             <div
               className={`db-mem-scroll ${enrolledMosques.length > 1 ? "is-multi" : ""}`}
             >
-              {enrolledMosques.map((r) => {
-                const status = KARIAH_STATUS_COLORS[kariahStatusOf(r)];
-                return (
-                  <div key={r.id} className="db-mem-card">
-                    <div className="db-mem-banner">
-                      <Landmark
-                        style={{ width: 36, height: 36, color: "rgba(255,255,255,0.25)" }}
+              {enrolledMosques.map((g) => (
+                <div key={g.mosque.id} className="db-mem-card">
+                  <Link
+                    to={`${createPageUrl("MosqueDetailsPage")}?id=${g.mosque.id}`}
+                    className="db-mem-banner"
+                  >
+                    <Landmark
+                      style={{ width: 36, height: 36, color: "rgba(255,255,255,0.25)" }}
+                    />
+                    {g.mosque.photourl && (
+                      <img
+                        src={resolveFileUrl(g.mosque.photourl, "bucket-mosque")}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
                       />
-                      {r.mosque.photourl && (
-                        <img
-                          src={resolveFileUrl(r.mosque.photourl, "bucket-mosque")}
-                          alt=""
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                        />
-                      )}
-                      <div className="db-mem-shade" />
-                      <span
-                        className="db-mem-badge"
-                        style={{ background: status.bg, color: status.color }}
+                    )}
+                    <div className="db-mem-shade" />
+                    <div className="db-mem-name">{g.mosque.name}</div>
+                  </Link>
+                  {g.members.map((m) => {
+                    const statusKey = kariahStatusOf(m);
+                    const status = KARIAH_STATUS_COLORS[statusKey];
+                    return (
+                      <Link
+                        key={m.id}
+                        to={createPageUrl("MyKariahMosques")}
+                        className="db-mem-body"
                       >
-                        {kariahStatusLabel(kariahStatusOf(r))}
-                      </span>
-                      <div className="db-mem-name">{r.mosque.name}</div>
-                    </div>
-                    <div className="db-mem-body">
-                      <div className="db-mem-avatar">
-                        <KariahRegistrationIcon style={{ width: 24, height: 24, color: "#0d7a58" }} />
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="db-mem-label">
-                          {translate("Kariah Member")}
+                        <div className="db-mem-avatar">
+                          <KariahRegistrationIcon style={{ width: 24, height: 24, color: "#0d7a58" }} />
                         </div>
-                        <div className="db-mem-who">{r.fullname}</div>
-                        <div className="db-mem-meta">
-                          {r.mosque.state && (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                              <MapPin style={{ width: 11, height: 11 }} />
-                              {r.mosque.state}
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div className="db-mem-label">
+                            {m.isMain
+                              ? translate("Kariah Member")
+                              : translate(FAMILY_RELATION_LABEL_KEYS[m.relationship] ?? "Other")}
+                          </div>
+                          <div className="db-mem-who">{m.fullname}</div>
+                          <div className="db-mem-meta">
+                            {g.mosque.state && (
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                                <MapPin style={{ width: 11, height: 11 }} />
+                                {g.mosque.state}
+                              </span>
+                            )}
+                            <span>
+                              {translate("Registered")}{" "}
+                              {new Date(m.createdat).toLocaleDateString("ms-MY")}
                             </span>
-                          )}
-                          <span>
-                            {translate("Registered")}{" "}
-                            {new Date(r.createdat).toLocaleDateString("ms-MY")}
-                          </span>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+                        <span
+                          className="db-mem-pill"
+                          style={{ background: status.bg, color: status.color }}
+                        >
+                          {kariahStatusLabel(statusKey)}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         )}

@@ -23,6 +23,11 @@ TahfizPaymentConfig · TahlilRequest · TempOrganisation · User · VisitLog · 
 | `CollectionTree/` | Backing `collectionTreeRouter` — not individually enumerated in this pass, see the folder directly |
 | `ExtendsEntity/` | `AuditableEntity` — base class with audit columns, extended by e.g. `DeathCharityMember` |
 
+`DeathCharityMember` kariah family columns (2026-12-01): `parentId` (int, nullable, indexed,
+self-FK → `deathcharitymember.id` ON DELETE SET NULL; NULL = main/standalone member) and
+`relationship` (varchar(20), nullable, a `FamilyRelation` value from `db/enums.ts`). Design:
+[[../50-todo/ahli-kariah-module|50-todo/ahli-kariah-module.md]].
+
 ## PII-bearing entities (cross-reference)
 
 For which of these store personal data and which columns are encrypted, see

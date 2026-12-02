@@ -28,4 +28,17 @@ decrypts on read regardless of caller). See the confirmed finding in
 [[../60-compliance/pdpa-malaysia|60-compliance/pdpa-malaysia.md]] before changing or extending any
 `publicProcedure` on a PII-bearing router.
 
+`billplz.getReceipt({ orderNo })` (added 2026-12-01) is public and rate-limited (30/min/IP): receipt
+fields only, never payer data, `null` unless the payment succeeded. Frontend hook:
+`src/mutations/useBillplzMutations.ts`. Details in
+[[../20-knowledge/payments/billplz|20-knowledge/payments/billplz.md]].
+
+`deathCharityMember` Google-account kariah procedures (rate-limited, Firebase ID token in the body,
+`FORBIDDEN` on a bad token): `registerKariah` (optional `relationship` = register a family member
+under the account's main member), `getMyKariah` (main member + `family`), and
+`deleteMyKariahFamilyMember({ googleIdToken, id })` (added 2026-12-01 — only the account's own
+family member, only while pending). Hooks: kariah section of
+`src/mutations/useDeathCharityMemberMutations.ts`. Details in
+[[../20-knowledge/frontend-conventions/kariah-saved-membership|kariah-saved-membership.md]].
+
 Parent: [[index|90-reference/]].

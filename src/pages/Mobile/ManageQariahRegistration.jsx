@@ -16,6 +16,7 @@ import QariahStatusBadge, {
 } from "@/components/QariahStatusBadge";
 import { translate } from "@/utils/translations";
 import { useAdminAccess } from "@/utils/auth";
+import { FAMILY_RELATION_LABEL_KEYS } from "@/utils/enums";
 import { createPageUrl } from "@/utils";
 import { useCrudPermissions } from "@/components/PermissionsContext";
 import {
@@ -39,6 +40,14 @@ function RegistrationCard({ member, canApprove, disabled, onApprove }) {
             className="shrink-0"
           />
         </div>
+
+        {member.relationship && (
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {translate(FAMILY_RELATION_LABEL_KEYS[member.relationship] ?? "Other")}
+            {member.parent?.fullname &&
+              ` · ${translate("Main Member")}: ${member.parent.fullname}`}
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
           {member.icnumber && <span>{member.icnumber}</span>}

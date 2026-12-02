@@ -91,6 +91,7 @@ export default function TahlilRequestPage() {
   const [loadingPayment, setLoadingPayment] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submittedDeceasedNames, setSubmittedDeceasedNames] = useState([]);
+  const [paidOrderNo, setPaidOrderNo] = useState(null);
   const [showSavePhoneDialog, setShowSavePhoneDialog] = useState(false);
   const [pendingPayload, setPendingPayload] = useState(null);
   const [pendingPhone, setPendingPhone] = useState("");
@@ -274,6 +275,7 @@ export default function TahlilRequestPage() {
 
     if (statusText === "Success") {
       setSubmittedDeceasedNames(formData.deceasednames);
+      setPaidOrderNo(orderId || null);
       showSuccess(translate("Payment successful!"));
 
       const storedUser =
@@ -560,6 +562,7 @@ export default function TahlilRequestPage() {
     return (
       <PaymentSuccessfulComponent
         shouldRedirect={false}
+        receiptOrderNo={paidOrderNo}
         extraContent={
           <p className="text-gray-600 mb-6">
             {translate("Tahlil application for the deceased")}{" "}

@@ -19,23 +19,9 @@ import {
   useFamilyTreeMutations,
 } from "@/mutations/useFamilyTreeMutations";
 import { translate } from "@/utils/translations";
-import { FamilyRelation } from "@/utils/enums";
+import { FamilyRelation, FAMILY_RELATION_LABEL_KEYS } from "@/utils/enums";
 import { showSuccess } from "@/components/ToastrNotification";
 import { getStoredGoogleUser } from "@/utils/auth";
-
-const RELATION_LABEL_KEYS = {
-  [FamilyRelation.FATHER]: "Father",
-  [FamilyRelation.MOTHER]: "Mother",
-  [FamilyRelation.GRANDFATHER]: "Grandfather",
-  [FamilyRelation.GRANDMOTHER]: "Grandmother",
-  [FamilyRelation.SPOUSE]: "Spouse",
-  [FamilyRelation.SIBLING]: "Sibling",
-  [FamilyRelation.SON]: "Son",
-  [FamilyRelation.DAUGHTER]: "Daughter",
-  [FamilyRelation.UNCLE]: "Uncle",
-  [FamilyRelation.AUNT]: "Aunt",
-  [FamilyRelation.OTHER]: "Other",
-};
 
 export default function AddFamilyMemberButton({
   deadPersonId,
@@ -62,7 +48,7 @@ export default function AddFamilyMemberButton({
 
   const watchRelation = watch("relation");
 
-  const relationOptions = Object.entries(RELATION_LABEL_KEYS).map(
+  const relationOptions = Object.entries(FAMILY_RELATION_LABEL_KEYS).map(
     ([value, labelKey]) => ({ value, label: translate(labelKey) }),
   );
 

@@ -97,4 +97,16 @@ Tracked in detail in [[../50-todo/pdpa-gaps|50-todo/pdpa-gaps.md]]:
 4. **Log changes to the field-inventory table above in the same edit** that adds/removes/encrypts a
    PII column — this file drifts fast otherwise.
 
+## Registering someone else's data (kariah family members, 2026-12-01)
+
+A main kariah member's Google account can register up to 10 family members
+(`deathcharitymember.parentId`/`relationship`) — so one person submits another person's name, IC,
+phone, email and address. Mitigations in place: a **required consent checkbox** in family mode
+("I confirm I have this person's permission to register them." — enforced in the UI only, the
+consent is **not stored** server-side); the same encrypted columns as any member; the account sees
+only status, name, dates and mosque of its family members (never IC/contact back from
+`getMyKariah`); it can delete them only while pending. Not done: a stored consent record
+(who/when), notifying the family member, and a way for that person to see or remove their own
+record. Design: [[../50-todo/ahli-kariah-module|50-todo/ahli-kariah-module.md]].
+
 Parent: [[index|60-compliance/]].

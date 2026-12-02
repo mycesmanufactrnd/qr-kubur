@@ -6,7 +6,14 @@ import {
   upsertTransactionAccountByOrderNo,
 } from "../services/billplz.service.js";
 import { AppDataSource } from "../datasource.js";
-import { OnlineTransaction } from "../db/entities.js";
+import {
+  DeathCharityPayment,
+  Donation,
+  OnlineTransaction,
+  Quotation,
+  TahlilRequest,
+} from "../db/entities.js";
+import { rateLimited } from "../middleware/rateLimit.js";
 
 // Gateway-neutral DB lookup by order no (native status polling).
 const getTransactionStatusByOrderNo = publicProcedure
@@ -16,6 +23,94 @@ const getTransactionStatusByOrderNo = publicProcedure
       where: { orderno: input.orderNo },
       order: { createdat: "DESC" },
     });
+  });
+
+const toSen = (rm: unknown) => Math.round(Number(rm || 0) * 100);
+
+// The page that started the payment picks the order-no prefix and saves its own
+// record with referenceno = that order no (= OnlineTransaction.orderno).
+const RECEIPT_PURPOSES = {
+  "DON-": "donation",
+  "THL-": "tahlil",
+  "DCP-": "deathcharity",
+  "QUO-": "quotation",
+} as const;
+
+async function findReceiptRecipientName(purpose: string, orderNo: string) {
+  const where = { referenceno: orderNo };
+  if (purpose === "donation") {
+    const donation = await AppDataSource.getRepository(Donation).findOne({
+      where,
+      relations: { organisation: true, tahfizcenter: true },
+      select: {
+        id: true,
+        organisation: { id: true, name: true },
+        tahfizcenter: { id: true, name: true },
+      },
+    });
+    return donation?.organisation?.name ?? donation?.tahfizcenter?.name ?? null;
+  }
+  if (purpose === "tahlil") {
+    const tahlil = await AppDataSource.getRepository(TahlilRequest).findOne({
+      where,
+      relations: { tahfizcenter: true },
+      select: { id: true, tahfizcenter: { id: true, name: true } },
+    });
+    return tahlil?.tahfizcenter?.name ?? null;
+  }
+  if (purpose === "deathcharity") {
+    const payment = await AppDataSource.getRepository(DeathCharityPayment).findOne({
+      where,
+      relations: { member: { deathcharity: true } },
+      select: {
+        id: true,
+        member: { id: true, deathcharity: { id: true, name: true } },
+      },
+    });
+    return payment?.member?.deathcharity?.name ?? null;
+  }
+  if (purpose === "quotation") {
+    const quotation = await AppDataSource.getRepository(Quotation).findOne({
+      where,
+      relations: { organisation: true },
+      select: { id: true, organisation: { id: true, name: true } },
+    });
+    return quotation?.organisation?.name ?? null;
+  }
+  return null;
+}
+
+// Public on purpose (guest payers have no session): the order no is the only
+// key, so this returns receipt fields only — never payer name/IC/phone/email
+// (PDPA). Null unless the payment succeeded.
+const getReceipt = rateLimited(30, 60 * 1000, "Too many requests. Please try again shortly.")
+  .input(z.object({ orderNo: z.string().trim().min(1).max(50) }))
+  .query(async ({ input }) => {
+    const transaction = await AppDataSource.getRepository(OnlineTransaction).findOne({
+      where: { orderno: input.orderNo, gatewaystatus: "success" },
+      order: { createdat: "DESC" },
+    });
+    if (!transaction) return null;
+
+    const prefix = Object.keys(RECEIPT_PURPOSES).find((p) =>
+      transaction.orderno.startsWith(p),
+    );
+    const purpose = prefix ? RECEIPT_PURPOSES[prefix] : null;
+    const recipientName = purpose
+      ? await findReceiptRecipientName(purpose, transaction.orderno)
+      : null;
+    const paidAt = transaction.ordertime ?? transaction.createdat;
+
+    return {
+      orderNo: transaction.orderno,
+      billId: transaction.billcode ?? null,
+      transactionId: transaction.transactionid ?? null,
+      paidAt: paidAt ? new Date(paidAt).toISOString() : null,
+      amountSen: toSen(transaction.originalamount),
+      maintenanceFeeSen: toSen(transaction.maintenancefee),
+      purpose,
+      recipientName,
+    };
   });
 
 const saveTransactionAccount = publicProcedure
@@ -38,6 +133,7 @@ const saveTransactionAccount = publicProcedure
 
 export const billplzRouter = router({
   getTransactionStatusByOrderNo,
+  getReceipt,
   saveTransactionAccount,
   createBill: publicProcedure
     .input(

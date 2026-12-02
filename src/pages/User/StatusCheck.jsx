@@ -26,6 +26,7 @@ import BackNavigation from "@/components/BackNavigation";
 import JoinLiveButton from "@/components/jitsi/JoinLiveButton";
 import { trpc } from "@/utils/trpc";
 import { translate } from "@/utils/translations";
+import PaymentReceiptButton from "@/components/PaymentReceiptButton";
 import { showError } from "@/components/ToastrNotification";
 import { skipToken } from "@tanstack/react-query";
 import { formatRM } from "@/utils/helpers";
@@ -682,6 +683,8 @@ export default function StatusCheck() {
               </div>
             )}
 
+            <PaymentReceiptButton orderNo={tahlilRequest.referenceno} />
+
             <Button
               onClick={handleTahlilClose}
               variant="outline"
@@ -820,6 +823,8 @@ export default function StatusCheck() {
                   />
                 </div>
               )}
+
+              <PaymentReceiptButton orderNo={quotation.referenceno} />
 
               <Button
                 onClick={handleServiceClose}

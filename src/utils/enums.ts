@@ -351,6 +351,21 @@ export enum FamilyRelation {
   OTHER = "other",
 }
 
+// translate() keys for each FamilyRelation (family tree + kariah family members)
+export const FAMILY_RELATION_LABEL_KEYS: Record<FamilyRelation, string> = {
+  [FamilyRelation.FATHER]: "Father",
+  [FamilyRelation.MOTHER]: "Mother",
+  [FamilyRelation.GRANDFATHER]: "Grandfather",
+  [FamilyRelation.GRANDMOTHER]: "Grandmother",
+  [FamilyRelation.SPOUSE]: "Spouse",
+  [FamilyRelation.SIBLING]: "Sibling",
+  [FamilyRelation.SON]: "Son",
+  [FamilyRelation.DAUGHTER]: "Daughter",
+  [FamilyRelation.UNCLE]: "Uncle",
+  [FamilyRelation.AUNT]: "Aunt",
+  [FamilyRelation.OTHER]: "Other",
+};
+
 export const QUOTATION_OVERDUE_DAYS = 7;
 
 // ─── Inventory Module ─────────────────────────────────────────────────────────

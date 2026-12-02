@@ -91,6 +91,7 @@ export default function DonationPage() {
 
   const [loadingPayment, setLoadingPayment] = useState(false);
   const [paymentSucceeded, setPaymentSucceeded] = useState(false);
+  const [paidOrderNo, setPaidOrderNo] = useState(null);
   const [showSavePhoneDialog, setShowSavePhoneDialog] = useState(false);
   const [pendingPayload, setPendingPayload] = useState(null);
   const [pendingPhone, setPendingPhone] = useState("");
@@ -175,6 +176,7 @@ export default function DonationPage() {
     if (statusText === "Success") {
       setLoadingPayment(true);
       setPaymentSucceeded(true);
+      setPaidOrderNo(orderId || null);
       showSuccess(translate("Payment successful!"));
 
       const storedUser =
@@ -471,7 +473,14 @@ export default function DonationPage() {
   };
 
   if (loadingPayment) return <PageLoadingComponent />;
-  if (status_id || paymentSucceeded) return <PaymentSuccessfulComponent />;
+  if (status_id || paymentSucceeded)
+    return (
+      <PaymentSuccessfulComponent
+        receiptOrderNo={
+          paidOrderNo || (paymentStatus[status_id] === "Success" ? order_id : null)
+        }
+      />
+    );
 
   const clearDonorInfo = () => {
     setValue("donorname", "");
@@ -595,7 +604,12 @@ export default function DonationPage() {
                 })}
 
                 {selectedPlatform?.kind === 'qr' ? (
-                  <PaymentQrDisplay key={`${recipientType}-${selectedRecipient}-${selectedPlatform.qrUrl}`} name={selectedRecipientObj?.name} src={selectedPlatform.qrUrl} location={selectedRecipientObj?.state} recipientLabel={translate(recipientType === 'tahfiz' ? 'Tahfiz Center' : 'Organisation')} />
+                  <>
+                    <PaymentQrDisplay key={`${recipientType}-${selectedRecipient}-${selectedPlatform.qrUrl}`} name={selectedRecipientObj?.name} src={selectedPlatform.qrUrl} location={selectedRecipientObj?.state} recipientLabel={translate(recipientType === 'tahfiz' ? 'Tahfiz Center' : 'Organisation')} />
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                      {translate("No receipt is issued for QR payments. Keep the transaction slip from your banking app as proof of payment.")}
+                    </p>
+                  </>
                 ) : selectedPlatform && (
                   <div className="mt-2 p-3 bg-slate-50 dark:bg-slate-700 rounded-xl border border-slate-100 dark:border-slate-600 space-y-2">
                     {selectedPlatform.fields.map((f) =>

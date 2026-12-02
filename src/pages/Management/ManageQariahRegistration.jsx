@@ -28,6 +28,7 @@ import AccessDeniedComponent from "@/components/AccessDeniedComponent";
 import InlineLoadingComponent from "@/components/InlineLoadingComponent";
 import NoDataTableComponent from "@/components/NoDataTableComponent";
 import { useAdminAccess } from "@/utils/auth";
+import { FAMILY_RELATION_LABEL_KEYS } from "@/utils/enums";
 import { createPageUrl } from "@/utils";
 import { useCrudPermissions } from "@/components/PermissionsContext";
 import { translate } from "@/utils/translations";
@@ -40,6 +41,19 @@ import {
   useKariahMemberMutations,
   kariahStatusOf,
 } from "@/mutations/useDeathCharityMemberMutations";
+
+// Family registrations (registered by a main member's Google account): the
+// relationship and the main member's name, under the person's name.
+function FamilyRegistrationNote({ member }) {
+  if (!member.relationship) return null;
+  return (
+    <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
+      {translate(FAMILY_RELATION_LABEL_KEYS[member.relationship] ?? "Other")}
+      {member.parent?.fullname &&
+        ` · ${translate("Main Member")}: ${member.parent.fullname}`}
+    </div>
+  );
+}
 
 export default function ManageQariahRegistration() {
   const isNarrow = useIsNarrow();
@@ -202,6 +216,7 @@ function ManageQariahRegistrationDesktop() {
                   >
                     <TableCell className="font-medium">
                       {member.fullname}
+                      <FamilyRegistrationNote member={member} />
                     </TableCell>
                     <TableCell>{member.icnumber}</TableCell>
                     <TableCell className="text-sm">

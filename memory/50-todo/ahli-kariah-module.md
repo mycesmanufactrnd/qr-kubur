@@ -25,6 +25,32 @@
 - Dropped by the user: first-login "complete registration" popup, Settings profile, kariah PDF.
 - Linking members created by an admin (e.g. the 6 local ones) to a Google account: not built.
 
+## Decision 2026-12-01 (senior + user) — family members, built the same day
+
+One Google account (the "Ahli Utama", main member) registers family members as kariah members.
+
+- **Same table**: two nullable columns on `deathcharitymember` — `parentId` (self-FK, ON DELETE SET
+  NULL, indexed) and `relationship` (a `FamilyRelation` value). Main member = `parentId` NULL. One
+  level only (the main member must have no parent). No new table; `googleuser.deathCharityMemberId`
+  still points at the main member only.
+- `registerKariah` with `relationship` = family registration: needs the account's main member
+  (else `PRECONDITION_FAILED`), max **10** per main member (`FORBIDDEN`), sets
+  `parentId`/`relationship`, never touches the `googleuser` columns, skips the one-account `CONFLICT`.
+  IC stays unique system-wide (someone registered elsewhere gets "IC number is already
+  registered."). Family members may be at another mosque; organisation comes from that mosque and
+  its admin approves.
+- `getMyKariah` returns the main member + `family` (ordered by `createdat`); with `icnumber`, the one
+  matching person (main or family) + `relationship` + `parentName`, else null.
+- `deleteMyKariahFamilyMember`: own family member (`parentId` = account's main member) and still
+  pending only, else `FORBIDDEN`; also removes that IC's `kariahdevice` rows like the staff delete.
+  Approved ones are admin-only.
+- Consent checkbox required in family mode (PDPA) — see
+  [[../60-compliance/pdpa-malaysia|60-compliance/pdpa-malaysia.md]]. Not stored server-side.
+- Count-then-insert for the 10 cap is not locked: two simultaneous requests could make 11
+  (registerKariah is rate-limited to 5/min/IP).
+- The relationship label map is shared: `FAMILY_RELATION_LABEL_KEYS` in `src/utils/enums.ts` (also
+  used by `AddFamilyMemberButton`). The PDF slip takes the Malay text from `ms.json`.
+
 ## Held — Reject (for the user/senior to decide)
 
 `deathcharitymember` only has `isapproved`, so a rejection has nowhere to live. Options: (a) Reject

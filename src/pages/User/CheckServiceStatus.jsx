@@ -19,6 +19,7 @@ import { QuotationStatus } from "@/utils/enums";
 import BackNavigation from "@/components/BackNavigation";
 import { trpc } from "@/utils/trpc";
 import { translate } from "@/utils/translations";
+import PaymentReceiptButton from "@/components/PaymentReceiptButton";
 import { skipToken } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -315,6 +316,8 @@ export default function CheckServiceStatus() {
                   />
                 </div>
               )}
+
+              <PaymentReceiptButton orderNo={quotation.referenceno} />
 
               <Button
                 onClick={handleClose}

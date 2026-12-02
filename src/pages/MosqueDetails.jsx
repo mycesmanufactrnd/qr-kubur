@@ -12,6 +12,7 @@ import {
   ChevronRight,
   ListChecks,
   Users,
+  UserPlus,
   ClipboardPlus,
   QrCode,
 } from "lucide-react";
@@ -173,6 +174,23 @@ export default function MosqueDetailsPage() {
             {hasKariahRecord
               ? translate("Check Kariah Member Status")
               : translate("Register as Kariah Member")}
+          </Button>
+        )}
+
+        {/* already a main member (any mosque): family members can be at this one */}
+        {mosque.haskariahregistration && myKariah && (
+          <Button
+            variant="outline"
+            className="w-full border-emerald-600 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-900/30 font-semibold"
+            size="sm"
+            onClick={() =>
+              navigate(`${createPageUrl("UserKariahRegistration")}?mode=family`, {
+                state: { mosque },
+              })
+            }
+          >
+            <UserPlus className="w-4 h-4 mr-2" />
+            {translate("Register Family Member")}
           </Button>
         )}
 
@@ -354,6 +372,9 @@ export default function MosqueDetailsPage() {
                   location={mosque.state}
                   recipientLabel={translate("Mosque")}
                 />
+                <p className="px-4 pb-4 text-xs text-slate-500 dark:text-slate-400">
+                  {translate("No receipt is issued for QR payments. Keep the transaction slip from your banking app as proof of payment.")}
+                </p>
               </div>
             )}
 

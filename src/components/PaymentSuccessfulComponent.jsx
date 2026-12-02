@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { translate } from "@/utils/translations";
+import PaymentReceiptButton from "@/components/PaymentReceiptButton";
 
 // On native, payment gateways redirect back inside the Capacitor in-app
 // browser overlay (@capacitor/browser) — a separate native browser (Safari
@@ -19,14 +20,17 @@ export default function PaymentSuccessfulComponent({
   redirectUrl = "/",
   actionButton = null,
   extraContent = null, // ✅ new prop
+  receiptOrderNo = null, // Billplz order no → shows "Download Receipt"
 }) {
+  // No countdown while a receipt can be downloaded — the user leaves with Continue.
+  const autoRedirect = shouldRedirect && !receiptOrderNo;
   const [count, setCount] = useState(5);
   const [animateIn, setAnimateIn] = useState(false);
 
   useEffect(() => {
     setTimeout(() => setAnimateIn(true), 100);
 
-    if (!shouldRedirect) return;
+    if (!autoRedirect) return;
 
     const interval = setInterval(() => {
       setCount((c) => {
@@ -40,7 +44,7 @@ export default function PaymentSuccessfulComponent({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [shouldRedirect, redirectUrl]);
+  }, [autoRedirect, redirectUrl]);
 
   const circumference = 2 * Math.PI * 22;
   const progress = (count / 5) * circumference;
@@ -152,7 +156,13 @@ export default function PaymentSuccessfulComponent({
           transition: "opacity 0.5s ease 0.7s",
         }} />
 
-        {shouldRedirect && (
+        {receiptOrderNo && (
+          <div style={{ marginBottom: "1.25rem" }}>
+            <PaymentReceiptButton orderNo={receiptOrderNo} showUnavailable />
+          </div>
+        )}
+
+        {autoRedirect && (
           <div style={{
             display: "flex",
             alignItems: "center",

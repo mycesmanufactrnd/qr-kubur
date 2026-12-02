@@ -1,10 +1,19 @@
 // @ts-nocheck
 // "Masjid Berdaftar": the mosque the signed-in Google user is registered with
-// as a Kariah member (the deathcharitymember linked to their googleuser).
-// Registering itself happens on UserKariahRegistration.
+// as a Kariah member (the deathcharitymember linked to their googleuser), plus
+// the family members that main member registered (deathcharitymember.parentId).
+// Registering itself happens on UserKariahRegistration (?mode=family for family).
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Users, Loader2, MapPin, ChevronRight, UserPlus } from "lucide-react";
+import {
+  Users,
+  Loader2,
+  MapPin,
+  ChevronRight,
+  UserPlus,
+  Download,
+  Trash2,
+} from "lucide-react";
 import BackNavigation from "@/components/BackNavigation";
 import { Button } from "@/components/ui/button";
 import GoogleSignInDialog from "@/components/GoogleSignInDialog";
@@ -12,11 +21,19 @@ import QariahStatusBadge from "@/components/QariahStatusBadge";
 import { createPageUrl } from "@/utils";
 import { translate } from "@/utils/translations";
 import { getStoredGoogleUser } from "@/utils/auth";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { showError } from "@/components/ToastrNotification";
+import { generateKariahSlipPdf } from "@/components/PDF/KariahSlip";
+import { FAMILY_RELATION_LABEL_KEYS } from "@/utils/enums";
 import {
   useMyKariahMembership,
+  useKariahMemberMutations,
   kariahStatusOf,
   GOOGLE_SESSION_EXPIRED,
 } from "@/mutations/useDeathCharityMemberMutations";
+
+// same cap the server enforces in registerKariah
+const MAX_FAMILY_MEMBERS = 10;
 
 export default function MyKariahMosques() {
   const navigate = useNavigate();
@@ -24,8 +41,8 @@ export default function MyKariahMosques() {
   const isSignedIn = !!getStoredGoogleUser();
   const { data: membership, isLoading, error, refetch } =
     useMyKariahMembership();
-  // one account = one member, so at most one card
-  const registrations = membership ? [membership] : [];
+  const { deleteMyKariahFamilyMember } = useKariahMemberMutations();
+  const [memberToRemove, setMemberToRemove] = useState(null);
 
   const needsSignIn =
     !isSignedIn ||
@@ -33,6 +50,11 @@ export default function MyKariahMosques() {
     error?.data?.code === "FORBIDDEN";
 
   const goRegister = () => navigate(createPageUrl("UserKariahRegistration"));
+  const goAddFamily = () =>
+    navigate(`${createPageUrl("UserKariahRegistration")}?mode=family`);
+
+  const family = membership?.family ?? [];
+  const familyFull = family.length >= MAX_FAMILY_MEMBERS;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -66,7 +88,7 @@ export default function MyKariahMosques() {
               </Button>
             }
           />
-        ) : registrations.length === 0 ? (
+        ) : !membership ? (
           <EmptyState
             message={translate("You have not registered with any mosque yet.")}
             action={
@@ -80,11 +102,79 @@ export default function MyKariahMosques() {
             }
           />
         ) : (
-          registrations.map((r) => (
-            <RegistrationCard key={r.id} registration={r} />
-          ))
+          <>
+            <div className="space-y-2">
+              <RegistrationCard registration={membership} />
+              <KariahSlipButton registration={membership} />
+            </div>
+
+            <section
+              aria-labelledby="family-members-heading"
+              className="pt-4 space-y-3"
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <h2
+                  id="family-members-heading"
+                  className="text-sm font-semibold text-slate-800 dark:text-slate-100"
+                >
+                  {translate("Family Members")}
+                </h2>
+                <span className="text-xs text-slate-400">
+                  {family.length}/{MAX_FAMILY_MEMBERS}
+                </span>
+              </div>
+
+              {family.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {translate("No family members registered yet.")}
+                </p>
+              ) : (
+                family.map((f) => (
+                  <FamilyMemberCard
+                    key={f.id}
+                    member={f}
+                    parentName={membership.fullname}
+                    onRemove={() => setMemberToRemove(f)}
+                    isRemoving={
+                      deleteMyKariahFamilyMember.isPending &&
+                      deleteMyKariahFamilyMember.variables === f.id
+                    }
+                  />
+                ))
+              )}
+
+              <Button
+                type="button"
+                onClick={goAddFamily}
+                disabled={familyFull}
+                className="w-full h-11 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl"
+              >
+                <UserPlus className="w-4 h-4 mr-2" aria-hidden="true" />
+                {translate("Add Family Member")}
+              </Button>
+              {familyFull && (
+                <p className="text-xs text-center text-slate-500 dark:text-slate-400">
+                  {translate(
+                    "You can register up to {max} family members.",
+                  ).replace("{max}", String(MAX_FAMILY_MEMBERS))}
+                </p>
+              )}
+            </section>
+          </>
         )}
       </div>
+
+      <ConfirmDialog
+        open={!!memberToRemove}
+        onOpenChange={(open) => !open && setMemberToRemove(null)}
+        title={translate("Remove Family Member")}
+        isDelete
+        itemToDelete={memberToRemove?.fullname}
+        onConfirm={() => {
+          deleteMyKariahFamilyMember.mutate(memberToRemove.id);
+          setMemberToRemove(null);
+        }}
+      />
 
       <GoogleSignInDialog
         open={signInOpen}
@@ -140,6 +230,97 @@ function RegistrationCard({ registration: r }) {
     </Link>
   ) : (
     <div className={className}>{body}</div>
+  );
+}
+
+// Not a link (unlike RegistrationCard), so its buttons can sit inside it.
+// Remove only while pending: approved family members are the mosque admin's.
+function FamilyMemberCard({ member: m, parentName, onRemove, isRemoving }) {
+  const isPending = !m.isapproved;
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 shadow-sm space-y-3">
+      <div className="space-y-1">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight break-words min-w-0">
+            {m.fullname}
+          </p>
+          <QariahStatusBadge status={kariahStatusOf(m)} className="shrink-0" />
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+          {m.relationship && (
+            <span className="inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+              {translate(FAMILY_RELATION_LABEL_KEYS[m.relationship] ?? "Other")}
+            </span>
+          )}
+          {m.mosque?.name && (
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="w-3 h-3" aria-hidden="true" />
+              {m.mosque.name}
+            </span>
+          )}
+          <span>{new Date(m.createdat).toLocaleDateString("ms-MY")}</span>
+        </div>
+      </div>
+
+      {/* stacked on phones: the slip label is too long to share a row */}
+      <div className="flex flex-col sm:flex-row gap-2">
+        <KariahSlipButton
+          registration={{ ...m, parentName }}
+          className="w-full sm:flex-1 h-11 rounded-xl"
+        />
+        {isPending && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onRemove}
+            disabled={isRemoving}
+            className="w-full sm:w-auto h-11 rounded-xl text-red-600 hover:text-red-700 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-900 dark:hover:bg-red-900/20"
+          >
+            {isRemoving ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+            ) : (
+              <Trash2 className="w-4 h-4 mr-2" aria-hidden="true" />
+            )}
+            {translate("Remove")}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Outside the main card: that card is a link, and a button can't sit inside one.
+function KariahSlipButton({ registration, className = "w-full h-11 rounded-xl" }) {
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const handleDownload = async () => {
+    setIsGenerating(true);
+    try {
+      await generateKariahSlipPdf(registration);
+    } catch {
+      showError(
+        translate("Could not create the registration slip. Please try again."),
+      );
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={handleDownload}
+      disabled={isGenerating}
+      className={className}
+    >
+      {isGenerating ? (
+        <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+      ) : (
+        <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+      )}
+      {translate("Download Registration Slip")}
+    </Button>
   );
 }
 

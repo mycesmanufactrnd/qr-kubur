@@ -22,6 +22,26 @@ accounts. `db/seeder/gateway/billplzSeeder.ts`
    upsert `OnlineTransaction` by `billcode` (= Billplz bill id). Native polling
    (`src/utils/payment.ts`) uses `billplz.getTransactionStatusByOrderNo`, a DB lookup by order no.
 
+## Receipts (added 2026-12-01)
+
+- `billplz.getReceipt({ orderNo })` — public (guest payers have no session), rate-limited. Returns
+  only receipt fields (order no, bill id, transaction id, paid at, amounts in **sen**, purpose,
+  recipient name); never payer name/IC/phone/email, so it stays PDPA-safe as a public endpoint.
+  `null` unless an `OnlineTransaction` with that order no has `gatewaystatus = "success"`.
+- **Order no → record**: the paying page builds the order no (`DON-` DonationPage/QuickDonation,
+  `THL-` TahlilRequestPage/QuickTahlil, `DCP-` DeathCharityUserPayment, `QUO-` OrganisationDetails),
+  sends it as Billplz `reference_1` (→ `OnlineTransaction.orderno`), and after success saves its own
+  row with `referenceno` = the same value. No FK; the prefix picks the table. The record is written
+  client-side after the redirect, so the recipient can be briefly missing.
+- `OnlineTransactionAccount.bankname` is the **recipient's** payout bank, not the payer's FPX bank;
+  Billplz does not give us the payer's bank, and `fpxtransactionid` is never written. Neither is on
+  the receipt.
+- PDF: `src/components/PDF/PaymentReceipt.ts` (shared layout in `ReceiptTemplate.ts`); button
+  `src/components/PaymentReceiptButton.jsx`, on the success screen (`receiptOrderNo` prop of
+  `PaymentSuccessfulComponent`, which turns off the auto-redirect) and the status/records dialogs.
+- **QR payments get no receipt**: payer → mosque bank directly, never recorded. The QR display shows a
+  note telling the payer to keep their banking-app slip.
+
 ## Pitfalls
 
 - **X-Signature**: every callback/redirect is HMAC-SHA256 verified (`isValidXSignature`). Redirect

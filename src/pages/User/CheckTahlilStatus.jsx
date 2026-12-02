@@ -10,6 +10,7 @@ import BackNavigation from '@/components/BackNavigation';
 import JoinLiveButton from '@/components/jitsi/JoinLiveButton';
 import { trpc } from '@/utils/trpc';
 import { translate } from '@/utils/translations';
+import PaymentReceiptButton from '@/components/PaymentReceiptButton';
 import { defaultTahlilStatus } from '@/utils/defaultformfields';
 import { skipToken } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -299,6 +300,8 @@ export default function CheckTahlilStatus() {
                   </div>
                 </div>
               )}
+
+              <PaymentReceiptButton orderNo={request.referenceno} />
 
               <Button
                 onClick={handleClose}

@@ -1,7 +1,7 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { trpc, trpcClient } from '@/utils/trpc';
 import { useAdminAccess, getStoredGoogleUser, getGoogleIdToken } from '@/utils/auth';
-import { showApiError, showSuccess } from '@/components/ToastrNotification';
+import { showApiError, showError, showSuccess } from '@/components/ToastrNotification';
 
 type useGetDeathCharityMemberPaginatedParams = {
   page?: number;
@@ -259,21 +259,42 @@ export function useKariahMemberMutations() {
     onError: (err) => showApiError(err),
   });
 
-  return { registerKariahMember, approveKariahMember };
+  // The main account removes one of its own family members — the server only
+  // allows it while that registration is still pending.
+  const deleteMyKariahFamilyMember = useMutation({
+    mutationFn: async (id: number) => {
+      const googleIdToken = await getGoogleIdToken();
+      if (!googleIdToken) throw new Error(GOOGLE_SESSION_EXPIRED);
+      return trpcClient.deathCharityMember.deleteMyKariahFamilyMember.mutate({
+        googleIdToken,
+        id,
+      });
+    },
+    onSuccess: () => {
+      showSuccess('Family member removed.');
+      invalidateAll();
+    },
+    onError: (err) =>
+      err?.message === GOOGLE_SESSION_EXPIRED
+        ? showError('Please sign in with Google to continue.')
+        : showApiError(err),
+  });
+
+  return { registerKariahMember, approveKariahMember, deleteMyKariahFamilyMember };
 }
 
 // Thrown by useMyKariahMembership when the app has a stored Google user but
 // Firebase can no longer give an ID token (the user must sign in again).
 export const GOOGLE_SESSION_EXPIRED = 'GOOGLE_SESSION_EXPIRED';
 
-// The signed-in Google user's own kariah membership, or null. getMyKariah is a
-// tRPC mutation (token in the POST body, not the URL), wrapped in useQuery for
-// caching/refetch.
-export function useMyKariahMembership() {
+// The signed-in Google user's own kariah membership (main member + `family`),
+// or null. getMyKariah is a tRPC mutation (token in the POST body, not the
+// URL), wrapped in useQuery for caching/refetch.
+export function useMyKariahMembership(options?: { enabled?: boolean }) {
   const googleUserId = getStoredGoogleUser()?.id ?? null;
   return useQuery({
     queryKey: [...MY_KARIAH_QUERY_KEY, googleUserId],
-    enabled: !!googleUserId,
+    enabled: (options?.enabled ?? true) && !!googleUserId,
     staleTime: 0,
     // the app default is refetchOnMount: false — an approval must show up
     // when the user comes back to the dashboard, not only on a full reload
@@ -285,6 +306,17 @@ export function useMyKariahMembership() {
       return trpcClient.deathCharityMember.getMyKariah.mutate({ googleIdToken });
     },
   });
+}
+
+// The person with this IC when it is the signed-in account's own main member
+// or one of its family members (the server compares; family members come with
+// relationship + parentName) — the IC search card uses it for the full slip.
+// Null when not signed in or the IC isn't one of the account's members.
+export async function fetchMyKariahForIc(icnumber: string) {
+  if (!getStoredGoogleUser()) return null;
+  const googleIdToken = await getGoogleIdToken();
+  if (!googleIdToken) return null;
+  return trpcClient.deathCharityMember.getMyKariah.mutate({ googleIdToken, icnumber });
 }
 
 // Public status check by IC + mosque — returns only { isapproved, mosque }, or

@@ -92,6 +92,7 @@ export default function DeathCharityUserPayment() {
 
   const [loadingPayment, setLoadingPayment] = useState(false);
   const [paymentSucceeded, setPaymentSucceeded] = useState(false);
+  const [paidOrderNo, setPaidOrderNo] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [searchKeyword, setSearchKeyword] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
@@ -326,6 +327,7 @@ export default function DeathCharityUserPayment() {
     if (statusText === "Success") {
       setLoadingPayment(true);
       setPaymentSucceeded(true);
+      setPaidOrderNo(orderId || null);
       showSuccess(translate("Payment successful!"));
 
       const storedUser =
@@ -785,7 +787,13 @@ export default function DeathCharityUserPayment() {
   }
 
   if (status_id || paymentSucceeded) {
-    return <PaymentSuccessfulComponent />;
+    return (
+      <PaymentSuccessfulComponent
+        receiptOrderNo={
+          paidOrderNo || (paymentStatus[status_id] === "Success" ? order_id : null)
+        }
+      />
+    );
   }
 
   if (!mosqueId) {

@@ -44,6 +44,7 @@ export default function OrganisationDetails() {
   const navigate = useNavigate();
   const [loadingPayment, setLoadingPayment] = useState(false);
   const [paymentSucceeded, setPaymentSucceeded] = useState(false);
+  const [paidOrderNo, setPaidOrderNo] = useState(null);
   const { userLocation } = useLocationContext();
   const [searchParams] = useSearchParams();
   const organisationId = searchParams.get("id")
@@ -248,6 +249,7 @@ export default function OrganisationDetails() {
     if (statusText === "Success") {
       setLoadingPayment(true);
       setPaymentSucceeded(true);
+      setPaidOrderNo(orderId || null);
       showSuccess(translate("Payment successful!"));
       const storedUser =
         localStorage.getItem("googleAuth") ||
@@ -419,7 +421,14 @@ export default function OrganisationDetails() {
   };
 
   if (isLoading || loadingPayment) return <PageLoadingComponent />;
-  if (status_id || paymentSucceeded) return <PaymentSuccessfulComponent />;
+  if (status_id || paymentSucceeded)
+    return (
+      <PaymentSuccessfulComponent
+        receiptOrderNo={
+          paidOrderNo || (paymentStatus[status_id] === "Success" ? order_id : null)
+        }
+      />
+    );
   if (isError || !organisation)
     return (
       <NoDataCardComponent isPage={true} description={translate("Organisation Not Found")} />

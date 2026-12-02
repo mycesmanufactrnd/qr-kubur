@@ -22,6 +22,7 @@ import {
 import BackNavigation from "@/components/BackNavigation";
 import { trpc } from "@/utils/trpc";
 import { translate } from "@/utils/translations";
+import PaymentReceiptButton from "@/components/PaymentReceiptButton";
 import { skipToken } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { formatRM } from "@/utils/helpers";
@@ -560,8 +561,11 @@ export default function UserTransactionRecords() {
             </p>
           </div>
 
-          <div className="px-5 py-4">
+          <div className="px-5 py-4 space-y-4">
             {renderDetail()}
+            {entityName !== "jenazahcase" && (
+              <PaymentReceiptButton orderNo={selectedRecord?.referenceno} />
+            )}
           </div>
         </DialogContent>
       </Dialog>

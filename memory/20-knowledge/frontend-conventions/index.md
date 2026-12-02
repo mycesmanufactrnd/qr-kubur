@@ -10,7 +10,7 @@
   animation with a grow-from-origin Web Animation (QR modal), and the ref re-attach flash pitfall.
 - **[[kariah-saved-membership|kariah-saved-membership.md]]** -> Ahli Kariah registration on
   `deathcharitymember` (2026-11-30): Google sign-in gate on submit, the narrow public status lookup,
-  `getMyKariah` for the user's own card, no device save, the org-scoped admin approve page (Reject
+  `getMyKariah` for the user's own card + family members (`?mode=family`), no device save, the org-scoped admin approve page (Reject
   hidden), and the `refetchOnMount` / `UNAUTHORIZED` pitfalls.
 
 Parent: [[../index|20-knowledge/]].

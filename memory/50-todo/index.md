@@ -13,7 +13,8 @@ lives here once, gets deleted once done).
   done, others outstanding) — existing conventions not yet applied everywhere.
 - **[[ahli-kariah-module|ahli-kariah-module.md]]** -> Ahli Kariah after the 2026-11-30 move back
   to `deathcharitymember` (Google-linked registration, `qariahmember` removed): production deploy
-  steps (drop table, hash backfill), the held Reject decision, remaining unguarded
+  steps (drop table, hash backfill), the 2026-12-01 family-member design (`parentId` /
+  `relationship`, max 10, pending-only self-delete), the held Reject decision, remaining unguarded
   death-charity endpoints, kariah PII gaps, and the orphan `qariah*` tables.
 
 Parent: [[../index|memory root]].

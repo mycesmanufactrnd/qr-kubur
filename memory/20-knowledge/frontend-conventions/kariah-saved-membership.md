@@ -15,17 +15,27 @@ Masjid · Negeri · IC summary after Cari (inputs stay mounted but hidden so the
 - **Hantar Pendaftaran needs Google**: no Firebase ID token → `GoogleSignInDialog` opens, the form
   data waits in a ref, and the submit continues in `onLoginSuccess`. `registerKariah` requires the
   token, verifies it, and links the account (`googleuser.deathCharityMemberId`).
+- **Family mode** (`?mode=family`, 2026-12-01): the "Tambah Ahli Keluarga" button on
+  `MyKariahMosques` opens the same page with a Hubungan select + a required consent checkbox, and
+  sends `relationship` to `registerKariah`. The page first checks `useMyKariahMembership` and shows
+  sign-in / "register yourself first" / "10 reached" instead of the form when needed.
 - **"My" membership** (dashboard "Masjid Berdaftar" card, `User/MyKariahMosques.jsx`, the
   Register/Check-Status button in `MosqueDetails.jsx`): `deathCharityMember.getMyKariah` — a
-  mutation so the token is in the POST body, wrapped in `useQuery`. Returns one membership or null
-  (one account = one member). Not signed in → nothing shown.
+  mutation so the token is in the POST body, wrapped in `useQuery`. Returns the main membership
+  (one account = one main member) with a `family` array, or null. Not signed in → nothing shown.
+  Optional `icnumber` input: returns that one person (main or family member, plus `relationship`
+  and `parentName`) or null — the IC search card's slip button uses it (`fetchMyKariahForIc`) to
+  give the full slip only for the account's own people. `MyKariahMosques` lists the family below
+  the main card (slip each; Remove → `deleteMyKariahFamilyMember`, pending only).
 - **Nothing is saved on the device** any more. The old "Simpan" feature stored the IC in plain
   text (`kariahRegisteredMember*`); `src/main.jsx` deletes those keys on every app load.
 - **`loginGoogle` returns only id/name/email/picture/createdat** — the client stores that object in
   localStorage, and `googleuser` now also holds the (decrypted-on-read) IC and phone. Never return
   the whole `GoogleUser` entity.
 - **Admin**: `ManageQariahRegistration` (desktop + `Mobile/`) lists `getKariahPaginated`
-  (pending first), Approve → `approveMember`. **Reject hidden** (held decision). Scoped
+  (pending first), Approve → `approveMember`, which sets `approvedat` once (added 2026-12-01; NULL
+  for members approved earlier — `updatedat` is not an approval date, any edit moves it; admin
+  `create` sets it too). **Reject hidden** (held decision). Scoped
   server-side (`staffProcedure` + `resolveScopeOrgIds`). The admin dashboard tile and
   `KariahRegistrationAlert` read the same list.
 - **Pitfall**: the app's global query default is `refetchOnMount: false`; the status hooks set
