@@ -2,8 +2,17 @@
 import * as XLSX from "xlsx";
 import { In } from "typeorm";
 import { AppDataSource } from "../datasource.js";
-import { DeadPerson, Grave, Mosque, Organisation, TahfizCenter, User } from "../db/entities.js";
+import {
+  DeadPerson,
+  DeathCharityMember,
+  Grave,
+  Mosque,
+  Organisation,
+  TahfizCenter,
+  User,
+} from "../db/entities.js";
 import { GraveStatus } from "../db/enums.js";
+import { hashForSearch } from "../helpers/cryptoHelper.js";
 
 /**
  * Parses a CSV or XLSX buffer into an array of row objects.
@@ -311,4 +320,167 @@ export async function bulkImportDeadPersons(
   }
 
   return { count: people.length, errors };
+}
+
+// One upload may not add more than this many kariah members.
+export const MAX_KARIAH_IMPORT_ROWS = 1000;
+
+/** A whole kariah file rejected before any row is saved (the route answers 422). */
+export class KariahImportRejectedError extends Error {}
+
+// IC numbers and phone numbers start with 0, so CSV cells must stay text:
+// `raw: true` stops XLSX turning "010203101234" into the number 10203101234.
+// Excel files can still hold them as numbers — see the cell helpers below.
+function parseSpreadsheetAsText(buffer: Buffer): Record<string, any>[] {
+  const workbook = XLSX.read(buffer, { type: "buffer", raw: true });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  return XLSX.utils.sheet_to_json<Record<string, any>>(sheet, { defval: "" });
+}
+
+function textCell(val: any): string {
+  return val == null ? "" : String(val).trim();
+}
+
+// A numeric Excel cell has lost the IC's leading zeros; an IC is always 12 digits.
+function icCell(val: any): string {
+  if (typeof val === "number") return String(val).padStart(12, "0");
+  return textCell(val).replace(/[-\s]/g, "");
+}
+
+// A numeric Excel cell has lost a local number's leading 0 ("0123456789").
+function phoneCell(val: any): string {
+  if (typeof val === "number") {
+    const digits = String(val);
+    return digits.startsWith("60") ? digits : `0${digits}`;
+  }
+  return textCell(val);
+}
+
+const IC_PATTERN = /^\d{12}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Imports main kariah members for one mosque, already approved (decision
+ * 2026-12-02). The caller has checked the mosque is in the uploader's scope.
+ * Saved through repo.create/save so the entity encrypts IC/phone/email/address
+ * and sets icnumberhash — a query-builder insert would skip both.
+ * Skips rows whose IC is already a member of this mosque or repeats in the file.
+ */
+export async function bulkImportKariahMembers(
+  buffer: Buffer,
+  mosque: Mosque,
+  createdbyId: number,
+): Promise<BulkImportResult> {
+  const rows = parseSpreadsheetAsText(buffer);
+  if (rows.length === 0) {
+    throw new KariahImportRejectedError("The file has no rows");
+  }
+  if (rows.length > MAX_KARIAH_IMPORT_ROWS) {
+    throw new KariahImportRejectedError(
+      `A file may hold at most ${MAX_KARIAH_IMPORT_ROWS} rows`,
+    );
+  }
+
+  const memberRepo = AppDataSource.getRepository(DeathCharityMember);
+  const errors: string[] = [];
+  const valid: { rowNum: number; hash: string; data: Record<string, any> }[] = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const rowNum = i + 2; // row 1 is the header
+    const fullname = textCell(row.fullname);
+    const icnumber = icCell(row.icnumber);
+    const phone = phoneCell(row.phone);
+    const email = textCell(row.email);
+    const address = textCell(row.address);
+
+    if (!fullname) {
+      errors.push(`Row ${rowNum}: missing required field "fullname"`);
+      continue;
+    }
+    if (fullname.length > 255) {
+      errors.push(`Row ${rowNum}: "fullname" is longer than 255 characters`);
+      continue;
+    }
+    if (!IC_PATTERN.test(icnumber)) {
+      errors.push(`Row ${rowNum}: "icnumber" must be 12 digits`);
+      continue;
+    }
+    // phone/email are varchar(255) holding ciphertext, so the plaintext must stay short
+    if (phone.length > 20) {
+      errors.push(`Row ${rowNum}: "phone" is longer than 20 characters`);
+      continue;
+    }
+    if (email && (email.length > 100 || !EMAIL_PATTERN.test(email))) {
+      errors.push(`Row ${rowNum}: "email" is not a valid email address`);
+      continue;
+    }
+    if (address.length > 500) {
+      errors.push(`Row ${rowNum}: "address" is longer than 500 characters`);
+      continue;
+    }
+
+    valid.push({
+      rowNum,
+      hash: hashForSearch(icnumber),
+      data: {
+        fullname,
+        icnumber,
+        phone: phone || null,
+        email: email || null,
+        address: address || null,
+      },
+    });
+  }
+
+  const existingHashes = new Set<string>();
+  if (valid.length > 0) {
+    const existing = await memberRepo
+      .createQueryBuilder("member")
+      .select("member.icnumberhash", "icnumberhash")
+      .where("member.mosqueId = :mosqueId", { mosqueId: mosque.id })
+      .andWhere("member.icnumberhash IN (:...hashes)", {
+        hashes: [...new Set(valid.map((v) => v.hash))],
+      })
+      .getRawMany<{ icnumberhash: string }>();
+    existing.forEach((e) => existingHashes.add(e.icnumberhash));
+  }
+
+  const seenInFile = new Set<string>();
+  const members: DeathCharityMember[] = [];
+  const approvedat = new Date();
+
+  for (const { rowNum, hash, data } of valid) {
+    if (existingHashes.has(hash)) {
+      errors.push(`Row ${rowNum}: IC number is already a member of this mosque`);
+      continue;
+    }
+    if (seenInFile.has(hash)) {
+      errors.push(`Row ${rowNum}: IC number repeats an earlier row`);
+      continue;
+    }
+    seenInFile.add(hash);
+    members.push(
+      memberRepo.create({
+        ...data,
+        mosque: { id: mosque.id },
+        organisation: mosque.organisation,
+        isapproved: true,
+        approvedat,
+        parentId: null,
+        relationship: null,
+        createdby: createdbyId,
+        updatedby: createdbyId,
+      }),
+    );
+  }
+
+  if (members.length > 0) {
+    // one transaction: a failure saves none of the file
+    await AppDataSource.transaction((manager) =>
+      manager.getRepository(DeathCharityMember).save(members, { chunk: 100 }),
+    );
+  }
+
+  return { count: members.length, errors };
 }

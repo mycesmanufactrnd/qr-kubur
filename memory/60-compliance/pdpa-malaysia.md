@@ -109,4 +109,23 @@ only status, name, dates and mosque of its family members (never IC/contact back
 (who/when), notifying the family member, and a way for that person to see or remove their own
 record. Design: [[../50-todo/ahli-kariah-module|50-todo/ahli-kariah-module.md]].
 
+## Kariah bulk import and export (2026-12-02)
+
+- **Import**: staff upload a CSV/Excel of other people's name, IC, phone, email and address
+  (`POST /api/upload/kariah/bulk`, see [[../90-reference/trpc-routers|90-reference/trpc-routers.md]]);
+  saved through the entity so the same columns are encrypted. No consent is recorded per row.
+- **Export**: Urus Ahli Kariah (`ManageKariahMember.jsx`, desktop + mobile) exports decrypted IC, phone, email and address to
+  Excel/PDF on the admin's device (scoped by `getKariahPaginated`); the file is outside any control
+  once downloaded.
+
+## Death charity and claim export (2026-12-03) — unscoped claim list
+
+- Urus Khairat Kematian and Urus Tuntutan Khairat Kematian (desktop) export to Excel/PDF through
+  the same `getPaginated` the table uses (`fetchAllDeathCharities`, `fetchAllDeathCharityClaims`).
+  Claim export holds deceased names and payout amounts.
+- **Unfixed, pre-existing**: `deathCharityClaim.getPaginated` is a plain `protectedProcedure` with
+  **no organisation filter and no role check** — any signed-in user can list every org's claims.
+  `deathCharity.getPaginated` scopes by a client-sent `organisationId`/`isSuperAdmin`, so a caller
+  can send `isSuperAdmin: true`. The export adds no new access; the API already allowed it.
+
 Parent: [[index|60-compliance/]].

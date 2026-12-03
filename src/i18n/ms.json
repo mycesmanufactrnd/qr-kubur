@@ -2452,5 +2452,15 @@
   "You're already registered.": "Anda sudah berdaftar.",
   "Family member limit reached.": "Had ahli keluarga telah dicapai.",
   "Register Family Member": "Daftar Ahli Keluarga",
-  "My Kariah Members": "Ahli-Ahli Kariah"
+  "My Kariah Members": "Ahli-Ahli Kariah",
+  "Upload Kariah Members via CSV / Excel": "Muat Naik Ahli Kariah melalui CSV / Excel",
+  "Imported members are approved immediately as main members of the selected mosque.": "Ahli yang dimuat naik terus diluluskan sebagai ahli utama masjid yang dipilih.",
+  "kariah members imported successfully": "ahli kariah berjaya dimuat naik",
+  "Late Family Members": "Arwah Keluarga",
+  "Select from Late Family Members": "Pilih daripada Arwah Keluarga",
+  "Please sign in with Google to save your late family members": "Sila log masuk dengan Google untuk menyimpan senarai arwah keluarga anda",
+  "Please sign in with Google to add this person to your late family members.": "Sila log masuk dengan Google untuk menambah arwah ini ke senarai Arwah Keluarga anda.",
+  "Remove from Late Family Members": "Keluarkan daripada Arwah Keluarga",
+  "Remove this person from your late family members?": "Keluarkan arwah ini daripada senarai Arwah Keluarga anda?",
+  "Removed from late family members": "Dikeluarkan daripada Arwah Keluarga"
 }

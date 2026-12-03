@@ -47,7 +47,9 @@ import NoDataTableComponent from "@/components/NoDataTableComponent";
 import {
   useGetDeathCharityPaginated,
   useDeathCharityMutations,
+  fetchAllDeathCharities,
 } from "@/mutations/useDeathCharityMutations";
+import TableExportButtons from "@/components/TableExportButtons";
 import { defaultDeathCharityField } from "@/utils/defaultformfields";
 import TextInputForm from "@/components/forms/TextInputForm.jsx";
 import SelectForm from "@/components/forms/SelectForm";
@@ -61,6 +63,34 @@ export default function ManageDeathCharity() {
   if (isNarrow) return <MobileManageDeathCharity />;
   return <ManageDeathCharityDesktop />;
 }
+
+const deathCharityExportColumns = [
+  {
+    key: "name",
+    label: translate("Death Charity"),
+    value: (d) => d.name || "-",
+  },
+  {
+    key: "state",
+    label: translate("State"),
+    value: (d) => d.state || "-",
+  },
+  {
+    key: "contactperson",
+    label: translate("Contact Person"),
+    value: (d) => d.contactperson || "-",
+  },
+  {
+    key: "organisation",
+    label: translate("Organisation"),
+    value: (d) => d.organisation?.name || "-",
+  },
+  {
+    key: "isactive",
+    label: translate("Status"),
+    value: (d) => (d.isactive ? translate("Active") : translate("Inactive")),
+  },
+];
 
 function ManageDeathCharityDesktop() {
   const {
@@ -105,6 +135,17 @@ function ManageDeathCharityDesktop() {
         urlSortOrder === "ASC" || urlSortOrder === "DESC"
           ? urlSortOrder
           : undefined,
+    });
+
+  // every row matching the applied (URL) filters, not just this page
+  const fetchDeathCharitiesForExport = () =>
+    fetchAllDeathCharities({
+      filterName: urlName,
+      filterState: urlState || undefined,
+      sortField: urlSortField || undefined,
+      sortOrder: urlSortOrder,
+      organisationId: currentUser?.organisation?.id ?? null,
+      isSuperAdmin,
     });
 
   const { createDeathCharity, updateDeathCharity, deleteDeathCharity } =
@@ -263,7 +304,18 @@ function ManageDeathCharityDesktop() {
           <MapPin className="w-6 h-6 text-emerald-600" />
           {translate("Manage Death Charity")}
         </h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <TableExportButtons
+            fetchRows={fetchDeathCharitiesForExport}
+            columns={deathCharityExportColumns}
+            filename="death-charities"
+            pdfTitle={translate("Manage Death Charity")}
+            pdfSubtitle={
+              currentUser?.organisation?.name
+                ? `${translate("Organisation")}: ${currentUser.organisation.name}`
+                : undefined
+            }
+          />
           {canCreate && (
             <Button
               onClick={openAddDialog}

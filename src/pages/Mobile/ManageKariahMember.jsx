@@ -15,6 +15,9 @@ import {
   XCircle,
   Info,
   RefreshCw,
+  FileSpreadsheet,
+  FileText,
+  Upload,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -36,10 +39,58 @@ import { createPageUrl } from "@/utils";
 import { useCrudPermissions } from "@/components/PermissionsContext";
 import { trpc } from "@/utils/trpc";
 import { useGetGravePaginated } from "@/mutations/useGraveMutations";
-import { showApiError, showSuccess } from "@/components/ToastrNotification";
-import { STATES_MY } from "@/utils/enums";
+import {
+  showApiError,
+  showError,
+  showSuccess,
+} from "@/components/ToastrNotification";
+import { STATES_MY, FAMILY_RELATION_LABEL_KEYS } from "@/utils/enums";
 import MobileEmptyList from "@/components/mobile/MobileEmptyList";
 import { parseDobFromIcNumber } from "@/utils/helpers";
+import KariahBulkUploadDialog from "@/components/KariahBulkUploadDialog";
+import { kariahStatusLabel } from "@/components/QariahStatusBadge";
+import { exportRowsToExcel, exportRowsToPdf } from "@/utils/exportTable";
+import {
+  fetchAllKariahMembers,
+  kariahStatusOf,
+} from "@/mutations/useDeathCharityMemberMutations";
+
+// Excel/PDF columns, shared with the desktop page (same fields as the Khairat
+// member export plus mosque, relationship and registration date).
+export const kariahMemberExportColumns = [
+  { key: "fullname", label: translate("Full Name"), value: (m) => m.fullname || "-" },
+  { key: "icnumber", label: translate("IC No."), value: (m) => m.icnumber || "-" },
+  { key: "phone", label: translate("Phone"), value: (m) => m.phone || "-" },
+  { key: "email", label: translate("Email"), value: (m) => m.email || "-" },
+  { key: "address", label: translate("Address"), value: (m) => m.address || "-" },
+  { key: "mosque", label: translate("Mosque"), value: (m) => m.mosque?.name || "-" },
+  {
+    key: "relationship",
+    label: translate("Relationship"),
+    value: (m) =>
+      m.relationship
+        ? translate(FAMILY_RELATION_LABEL_KEYS[m.relationship] ?? "Other")
+        : translate("Main Member"),
+  },
+  {
+    key: "parent",
+    label: translate("Main Member"),
+    value: (m) => (m.relationship ? m.parent?.fullname || "-" : "-"),
+  },
+  {
+    key: "status",
+    label: translate("Status"),
+    value: (m) => kariahStatusLabel(kariahStatusOf(m)),
+  },
+  {
+    key: "createdat",
+    label: translate("Registered"),
+    value: (m) =>
+      m.createdat ? new Date(m.createdat).toLocaleDateString("ms-MY") : "-",
+  },
+];
+
+const KARIAH_EXPORT_FILENAME = "kariah-members";
 
 const DEFAULT_FORM = {
   fullname: "",
@@ -839,6 +890,45 @@ export default function MobileManageKariahMember() {
   const [pendingSubmitData, setPendingSubmitData] = useState(null);
   const [notifyReminderMember, setNotifyReminderMember] = useState(null);
   const [unmarkConfirmOpen, setUnmarkConfirmOpen] = useState(false);
+  const [exporting, setExporting] = useState(null);
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+
+  // exports every row matching the applied filters, not just this page
+  const handleExport = async (type) => {
+    setExporting(type);
+    try {
+      const rows = await fetchAllKariahMembers({
+        filterFullName: appliedFilters.fullname,
+        filterIsApproved:
+          appliedFilters.isApproved === ""
+            ? null
+            : appliedFilters.isApproved === "true",
+        filterIsDeceased:
+          appliedFilters.isDeceased === ""
+            ? null
+            : appliedFilters.isDeceased === "true",
+      });
+      const columns = kariahMemberExportColumns;
+      if (type === "xlsx") {
+        await exportRowsToExcel({ filename: KARIAH_EXPORT_FILENAME, columns, rows });
+      } else {
+        await exportRowsToPdf({
+          filename: KARIAH_EXPORT_FILENAME,
+          title: translate("Manage Kariah Members"),
+          subtitle: currentUser?.organisation?.name
+            ? `${translate("Organisation")}: ${currentUser.organisation.name}`
+            : undefined,
+          columns,
+          rows,
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      showError(translate("Failed to export data"));
+    } finally {
+      setExporting(null);
+    }
+  };
 
   const { data, isLoading, isFetching, refetch } =
     trpc.deathCharityMember.getKariahPaginated.useQuery({
@@ -1152,6 +1242,42 @@ export default function MobileManageKariahMember() {
               className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`}
             />
           </button>
+          <button
+            onClick={() => handleExport("xlsx")}
+            disabled={!!exporting}
+            title={translate("Export Excel")}
+            aria-label={translate("Export Excel")}
+            className="shrink-0 h-9 w-9 flex items-center justify-center rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:border-emerald-600 dark:text-emerald-400 active:opacity-70 disabled:opacity-50"
+          >
+            {exporting === "xlsx" ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+            )}
+          </button>
+          <button
+            onClick={() => handleExport("pdf")}
+            disabled={!!exporting}
+            title={translate("Export PDF")}
+            aria-label={translate("Export PDF")}
+            className="shrink-0 h-9 w-9 flex items-center justify-center rounded-xl border border-red-400 bg-red-50 text-red-700 dark:bg-red-900/20 dark:border-red-600 dark:text-red-400 active:opacity-70 disabled:opacity-50"
+          >
+            {exporting === "pdf" ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <FileText className="w-3.5 h-3.5" />
+            )}
+          </button>
+          {canCreate && (
+            <button
+              onClick={() => setUploadDialogOpen(true)}
+              title={translate("Upload New")}
+              aria-label={translate("Upload New")}
+              className="shrink-0 h-9 w-9 flex items-center justify-center rounded-xl border border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:border-amber-600 dark:text-amber-400 active:opacity-70"
+            >
+              <Upload className="w-3.5 h-3.5" />
+            </button>
+          )}
           {canCreate && (
             <button
               onClick={() => setIcCheckOpen(true)}
@@ -1243,6 +1369,13 @@ export default function MobileManageKariahMember() {
           onClose={() => setMemberToApprove(null)}
           onApprove={handleApproveConfirm}
           isApproving={approveMutation.isPending}
+        />
+      )}
+
+      {canCreate && (
+        <KariahBulkUploadDialog
+          open={uploadDialogOpen}
+          onOpenChange={setUploadDialogOpen}
         />
       )}
 

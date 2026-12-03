@@ -702,7 +702,7 @@ export default function TahlilRequestPage() {
                     onClick={() => setFamilyPickerOpen(true)}
                     className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800 active:opacity-70 transition-opacity"
                   >
-                    <Users className="w-3 h-3" /> {translate("Family Tree")}
+                    <Users className="w-3 h-3" /> {translate("Late Family Members")}
                   </button>
                 )}
                 <button
@@ -1001,7 +1001,7 @@ export default function TahlilRequestPage() {
       >
         <DialogContent className="max-w-sm dark:bg-slate-800">
           <DialogHeader>
-            <DialogTitle>{translate("Select from Family Tree")}</DialogTitle>
+            <DialogTitle>{translate("Select from Late Family Members")}</DialogTitle>
           </DialogHeader>
           {familyMembers.length === 0 ? (
             <p className="text-sm text-slate-400 dark:text-slate-500 text-center py-4">

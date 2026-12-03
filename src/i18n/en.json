@@ -2570,5 +2570,15 @@
   "You're already registered.": "You're already registered.",
   "Family member limit reached.": "Family member limit reached.",
   "Register Family Member": "Register Family Member",
-  "My Kariah Members": "My Kariah Members"
+  "My Kariah Members": "My Kariah Members",
+  "Upload Kariah Members via CSV / Excel": "Upload Kariah Members via CSV / Excel",
+  "Imported members are approved immediately as main members of the selected mosque.": "Imported members are approved immediately as main members of the selected mosque.",
+  "kariah members imported successfully": "kariah members imported successfully",
+  "Late Family Members": "Late Family Members",
+  "Select from Late Family Members": "Select from Late Family Members",
+  "Please sign in with Google to save your late family members": "Please sign in with Google to save your late family members",
+  "Please sign in with Google to add this person to your late family members.": "Please sign in with Google to add this person to your late family members.",
+  "Remove from Late Family Members": "Remove from Late Family Members",
+  "Remove this person from your late family members?": "Remove this person from your late family members?",
+  "Removed from late family members": "Removed from late family members"
 }

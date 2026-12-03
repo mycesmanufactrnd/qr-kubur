@@ -282,7 +282,7 @@ export default function FamilyTree() {
 
   return (
     <div className="min-h-screen pb-12 dark:bg-slate-900">
-      <BackNavigation title={translate("Family Tree")} />
+      <BackNavigation title={translate("Late Family Members")} />
 
       <div className="max-w-2xl mx-auto px-3 space-y-4">
         <div className="flex items-center justify-between">
@@ -311,7 +311,7 @@ export default function FamilyTree() {
               <UserIcon className="w-6 h-6 text-slate-300 dark:text-slate-500" />
             </div>
             <p className="text-sm text-slate-500 dark:text-slate-400 max-w-[260px] leading-relaxed">
-              {translate("Please sign in with Google to build your family tree")}
+              {translate("Please sign in with Google to save your late family members")}
             </p>
             <button
               type="button"

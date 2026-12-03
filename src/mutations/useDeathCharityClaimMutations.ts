@@ -1,4 +1,4 @@
-import { trpc } from '@/utils/trpc';
+import { trpc, trpcClient } from '@/utils/trpc';
 import { useAdminAccess } from '@/utils/auth';
 import { showApiError, showSuccess } from '@/components/ToastrNotification';
 
@@ -35,6 +35,22 @@ export function useGetDeathCharityClaimPaginated({
   const totalPages = Math.ceil(deathCharityClaimList.total / (pageSize ?? 10));
 
   return { deathCharityClaimList, totalPages, isLoading, refetch, error };
+}
+
+// Every claim matching the page's filters, for the Excel/PDF export.
+export async function fetchAllDeathCharityClaims({
+  filterDeceasedName,
+  sortField,
+  sortOrder,
+}: Omit<useGetDeathCharityClaimPaginatedParams, 'page' | 'pageSize'>) {
+  const data = await trpcClient.deathCharityClaim.getPaginated.query({
+    page: 1,
+    pageSize: 100000,
+    filterDeceasedName,
+    sortField,
+    sortOrder: sortOrder === 'ASC' || sortOrder === 'DESC' ? sortOrder : undefined,
+  });
+  return data?.items ?? [];
 }
 
 export function useDeathCharityClaimMutations() {

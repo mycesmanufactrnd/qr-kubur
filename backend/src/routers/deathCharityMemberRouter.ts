@@ -377,6 +377,9 @@ export const deathCharityMemberRouter = router({
 
       query
         .orderBy("member.createdat", "DESC")
+        // a bulk import saves many rows with the same createdat; without a
+        // tie-breaker, pages (and the paged export) can repeat or skip rows
+        .addOrderBy("member.id", "DESC")
         .skip((page - 1) * pageSize)
         .take(pageSize);
       const [items, total] = await query.getManyAndCount();

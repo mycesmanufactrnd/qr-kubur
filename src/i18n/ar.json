@@ -2444,5 +2444,15 @@
   "You're already registered.": "أنت مسجل بالفعل.",
   "Family member limit reached.": "تم بلوغ الحد الأقصى لأفراد العائلة.",
   "Register Family Member": "تسجيل فرد من العائلة",
-  "My Kariah Members": "أعضاء الكارية"
+  "My Kariah Members": "أعضاء الكارية",
+  "Upload Kariah Members via CSV / Excel": "رفع أعضاء الكارية عبر CSV / Excel",
+  "Imported members are approved immediately as main members of the selected mosque.": "يُعتمد الأعضاء المستوردون فورًا كأعضاء رئيسيين في المسجد المحدد.",
+  "kariah members imported successfully": "تم استيراد أعضاء الكارية بنجاح",
+  "Late Family Members": "الأقارب المرحومون",
+  "Select from Late Family Members": "اختر من الأقارب المرحومين",
+  "Please sign in with Google to save your late family members": "يرجى تسجيل الدخول باستخدام Google لحفظ أقاربك المرحومين",
+  "Please sign in with Google to add this person to your late family members.": "يرجى تسجيل الدخول باستخدام Google لإضافة هذا الشخص إلى أقاربك المرحومين.",
+  "Remove from Late Family Members": "إزالة من الأقارب المرحومين",
+  "Remove this person from your late family members?": "هل تريد إزالة هذا الشخص من أقاربك المرحومين؟",
+  "Removed from late family members": "تمت الإزالة من الأقارب المرحومين"
 }

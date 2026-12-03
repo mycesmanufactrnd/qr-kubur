@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { trpc, trpcClient } from '@/utils/trpc';
 import { useAdminAccess, getStoredGoogleUser, getGoogleIdToken } from '@/utils/auth';
+import { apiUrl, getAuthHeaders } from '@/utils';
 import { showApiError, showError, showSuccess } from '@/components/ToastrNotification';
+import { useGetAccessibleOrgIds } from '@/mutations/useOrganisationMutations';
 
 type useGetDeathCharityMemberPaginatedParams = {
   page?: number;
@@ -231,6 +233,89 @@ export function useGetKariahMemberPaginated({
   const totalPages = Math.ceil(kariahMemberList.total / pageSize);
 
   return { kariahMemberList, totalPages, isLoading, isFetching, refetch, error };
+}
+
+// getKariahPaginated's maximum page size
+const KARIAH_EXPORT_PAGE_SIZE = 100;
+
+// Every kariah member matching the admin page's filters, for Excel/PDF export.
+// Pages through getKariahPaginated, so the same server-side org scope applies.
+export async function fetchAllKariahMembers({
+  filterFullName,
+  filterMosqueId,
+  filterStatus,
+  filterIsApproved,
+  filterIsDeceased,
+}: Omit<useGetKariahMemberPaginatedParams, 'page' | 'pageSize' | 'enabled'> & {
+  // Urus Ahli Kariah filters by these booleans directly, not by filterStatus
+  filterIsApproved?: boolean | null;
+  filterIsDeceased?: boolean | null;
+}) {
+  const rows: any[] = [];
+  for (let page = 1; ; page++) {
+    const data = await trpcClient.deathCharityMember.getKariahPaginated.query({
+      page,
+      pageSize: KARIAH_EXPORT_PAGE_SIZE,
+      filterFullName: filterFullName || null,
+      filterMosqueId: filterMosqueId || null,
+      filterIsApproved: filterIsApproved ?? (filterStatus ? filterStatus === 'approved' : null),
+      filterIsDeceased: filterIsDeceased ?? null,
+    });
+    const items = data?.items ?? [];
+    rows.push(...items);
+    if (items.length < KARIAH_EXPORT_PAGE_SIZE || rows.length >= (data?.total ?? 0)) {
+      return rows;
+    }
+  }
+}
+
+// Mosques the admin may import kariah members into: those of their own
+// organisation and its child organisations (superadmin: every mosque). The
+// import endpoint re-checks this scope server-side.
+export function useGetKariahImportMosques(options?: { enabled?: boolean }) {
+  const { currentUser, isSuperAdmin } = useAdminAccess();
+  // isIdOnly query: plain ids
+  const accessibleOrgIds = useGetAccessibleOrgIds() as number[];
+  const enabled = options?.enabled ?? true;
+  const ownOrgId = currentUser?.organisation?.id;
+  const orgIds = accessibleOrgIds.length > 0 ? accessibleOrgIds : ownOrgId ? [ownOrgId] : [];
+  const inputs = isSuperAdmin ? [{}] : orgIds.map((organisationId) => ({ organisationId }));
+
+  const results = trpc.useQueries((t) =>
+    inputs.map((input) => t.deathCharityMember.getMosquesByState(input, { enabled })),
+  );
+
+  const byId = new Map<number, { id: number; name: string; state?: string | null }>();
+  results.forEach((r) => (r.data ?? []).forEach((m: any) => byId.set(m.id, m)));
+  const mosques = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+  return {
+    mosques,
+    isLoading: enabled && results.some((r) => r.isLoading),
+    isError: results.some((r) => r.isError),
+  };
+}
+
+export type KariahImportResult = { count: number; errors: string[] };
+
+// Bulk CSV/Excel import of approved main members into one mosque. A REST
+// route (multipart), not tRPC; the server answers { error } on failure.
+export function useImportKariahMembers() {
+  const trpcUtils = trpc.useUtils();
+  return useMutation({
+    mutationFn: async ({ file, mosqueId }: { file: File; mosqueId: number }) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch(
+        apiUrl(`/api/upload/kariah/bulk?mosqueId=${encodeURIComponent(mosqueId)}`),
+        { method: 'POST', headers: getAuthHeaders(), credentials: 'include', body: formData },
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || 'Import failed');
+      return data as KariahImportResult;
+    },
+    onSuccess: () => trpcUtils.deathCharityMember.getKariahPaginated.invalidate(),
+  });
 }
 
 const MY_KARIAH_QUERY_KEY = ['deathCharityMember', 'getMyKariah'];

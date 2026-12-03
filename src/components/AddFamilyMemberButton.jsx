@@ -105,7 +105,7 @@ export default function AddFamilyMemberButton({
         open={loginDialogOpen}
         onOpenChange={setLoginDialogOpen}
         message={translate(
-          "Please sign in with Google to add this person to your family tree.",
+          "Please sign in with Google to add this person to your late family members.",
         )}
         onLoginSuccess={() => window.location.reload()}
       />
@@ -166,9 +166,9 @@ export default function AddFamilyMemberButton({
       <ConfirmDialog
         open={removeConfirmOpen}
         onOpenChange={setRemoveConfirmOpen}
-        title={translate("Remove from Family Tree")}
+        title={translate("Remove from Late Family Members")}
         description={translate(
-          "Remove this person from your saved family tree?",
+          "Remove this person from your late family members?",
         )}
         confirmText={translate("Remove")}
         variant="destructive"
@@ -176,7 +176,7 @@ export default function AddFamilyMemberButton({
           if (existingEntry) {
             deleteFamilyMember.mutate(existingEntry.id, {
               onSuccess: () =>
-                showSuccess(translate("Removed from family tree"), "success"),
+                showSuccess(translate("Removed from late family members"), "success"),
             });
           }
         }}

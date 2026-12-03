@@ -41,4 +41,10 @@ family member, only while pending). Hooks: kariah section of
 `src/mutations/useDeathCharityMemberMutations.ts`. Details in
 [[../20-knowledge/frontend-conventions/kariah-saved-membership|kariah-saved-membership.md]].
 
+Not tRPC but kariah PII (added 2026-12-02): `POST /api/upload/kariah/bulk?mosqueId=` in
+`backend/src/api/upload.ts` — CSV/Excel import of approved main members, superadmin or staff with an
+enabled `kariah_create` permission, mosque must be in `resolveScopeOrgIds`; rows parsed as text
+(`raw: true`) because the shared `parseSpreadsheet` turns `010203…` ICs into numbers. Hook:
+`useImportKariahMembers`; export pages `getKariahPaginated` via `fetchAllKariahMembers`.
+
 Parent: [[index|90-reference/]].

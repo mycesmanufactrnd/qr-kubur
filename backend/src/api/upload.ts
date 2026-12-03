@@ -1,14 +1,20 @@
 import { randomUUID } from "crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import path from "path";
+import { In } from "typeorm";
+import z from "zod";
+import { TRPCError } from "@trpc/server";
 import type { TokenPayload } from "../auth.js";
 import { AppDataSource } from "../datasource.js";
-import { User } from "../db/entities.js";
+import { Mosque, Permission, User } from "../db/entities.js";
+import { resolveScopeOrgIds } from "../helpers/orgScope.js";
 import {
   bulkImportDeadPersons,
   bulkImportGraves,
+  bulkImportKariahMembers,
   bulkImportMosques,
   bulkImportTahfiz,
+  KariahImportRejectedError,
 } from "../services/upload.service.js";
 import { getStorage } from "../storage/storage.js";
 import {
@@ -96,6 +102,22 @@ const parseUploadedBy = (
     return null;
   }
 };
+
+// Same rule as the admin page's useCrudPermissions("kariah").canCreate, on top
+// of staffProcedure's roles: superadmin, or a staff user holding an enabled
+// kariah_create permission. Anyone else is refused.
+const canImportKariahMembers = async (user: TokenPayload): Promise<boolean> => {
+  if (user.role === "superadmin") return true;
+  if (user.role !== "admin" && user.role !== "employee") return false;
+  const granted = await AppDataSource.getRepository(Permission).count({
+    where: { user: { id: Number(user.id) }, slug: "kariah_create", enabled: true },
+  });
+  return granted > 0;
+};
+
+const kariahImportQuerySchema = z.object({
+  mosqueId: z.coerce.number().int().positive(),
+});
 
 const ALLOWED_UPLOAD_MIME_TYPES = new Set([
   "image/jpeg",
@@ -379,6 +401,73 @@ export const registerUploadRoutes = (app: FastifyInstance) => {
     } catch (err: any) {
       console.error("Bulk dead person import failed:", err);
       return reply.status(500).send({ error: err.message || "Import failed" });
+    }
+  });
+
+  // Main kariah members for one mosque, imported as approved. The mosque must
+  // belong to an organisation in the caller's scope (resolveScopeOrgIds, same
+  // as getKariahPaginated); the member gets that organisation.
+  app.post("/api/upload/kariah/bulk", async (request, reply) => {
+    try {
+      const user = getAuthenticatedUser(request);
+      if (!user) return reply.status(401).send({ error: "Unauthorized" });
+      if (!(await canImportKariahMembers(user))) {
+        return reply.status(403).send({ error: "Forbidden" });
+      }
+
+      const query = kariahImportQuerySchema.safeParse(request.query);
+      if (!query.success) {
+        return reply.status(400).send({ error: "A valid mosqueId is required" });
+      }
+
+      const orgIds = await resolveScopeOrgIds({ user });
+      const mosque = await AppDataSource.getRepository(Mosque).findOne({
+        where: orgIds
+          ? { id: query.data.mosqueId, organisation: { id: In(orgIds) } }
+          : { id: query.data.mosqueId },
+        relations: ["organisation"],
+      });
+      // a mosque without an organisation would hide its members from the admin list
+      if (!mosque?.organisation) {
+        return reply.status(404).send({ error: "Mosque not found" });
+      }
+
+      const file = await request.file();
+      if (!file) return reply.status(400).send({ error: "No file uploaded" });
+
+      const allowed = [
+        "text/csv",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+      ];
+      if (
+        !allowed.includes(file.mimetype) &&
+        !file.filename.match(/\.(csv|xlsx|xls)$/i)
+      ) {
+        return reply
+          .status(400)
+          .send({ error: "Only CSV and Excel files are accepted" });
+      }
+
+      const chunks: Buffer[] = [];
+      for await (const chunk of file.file) chunks.push(chunk);
+      const buffer = Buffer.concat(chunks);
+      const result = await bulkImportKariahMembers(
+        buffer,
+        mosque,
+        Number(user.id),
+      );
+      return reply.send(result);
+    } catch (err: any) {
+      if (err instanceof KariahImportRejectedError) {
+        return reply.status(422).send({ error: err.message });
+      }
+      if (err instanceof TRPCError && err.code === "FORBIDDEN") {
+        return reply.status(403).send({ error: "Forbidden" });
+      }
+      // no err.message to the client: a DB error could quote a row's data
+      console.error("Bulk kariah import failed:", err?.message);
+      return reply.status(500).send({ error: "Import failed" });
     }
   });
 

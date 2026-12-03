@@ -1,6 +1,11 @@
 // @ts-nocheck
 import { useIsNarrow } from "@/hooks/useIsNarrow";
-import MobileManageKariahMember from "@/pages/Mobile/ManageKariahMember";
+import MobileManageKariahMember, {
+  kariahMemberExportColumns,
+} from "@/pages/Mobile/ManageKariahMember";
+import TableExportButtons from "@/components/TableExportButtons";
+import KariahBulkUploadDialog from "@/components/KariahBulkUploadDialog";
+import { fetchAllKariahMembers } from "@/mutations/useDeathCharityMemberMutations";
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -18,6 +23,7 @@ import {
   Loader2,
   XCircle,
   Info,
+  Upload,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -121,6 +127,17 @@ function ManageKariahMemberDesktop() {
       : searchParams.get("isDeceased") === "false"
         ? false
         : null;
+
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+
+  // every row matching the applied (URL) filters, not just this page
+  const fetchKariahMembersForExport = () =>
+    fetchAllKariahMembers({
+      filterFullName: urlFullName,
+      filterMosqueId: urlMosqueId,
+      filterIsApproved: urlIsApproved,
+      filterIsDeceased: urlIsDeceased,
+    });
 
   const [tempFullName, setTempFullName] = useState(urlFullName);
   const [filterMosqueId, setFilterMosqueId] = useState(urlMosqueId ?? null);
@@ -661,7 +678,27 @@ function ManageKariahMemberDesktop() {
           <Users className="w-6 h-6 text-emerald-600" />
           {translate("Manage Kariah Members")}
         </h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <TableExportButtons
+            fetchRows={fetchKariahMembersForExport}
+            columns={kariahMemberExportColumns}
+            filename="kariah-members"
+            pdfTitle={translate("Manage Kariah Members")}
+            pdfSubtitle={
+              currentUser?.organisation?.name
+                ? `${translate("Organisation")}: ${currentUser.organisation.name}`
+                : undefined
+            }
+          />
+          {canCreate && (
+            <Button
+              onClick={() => setUploadDialogOpen(true)}
+              className="bg-amber-600 hover:bg-amber-700 text-white"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              {translate("Upload New")}
+            </Button>
+          )}
           {canCreate && (
             <Button
               onClick={openIcCheckDialog}
@@ -1462,6 +1499,13 @@ function ManageKariahMemberDesktop() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {canCreate && (
+        <KariahBulkUploadDialog
+          open={uploadDialogOpen}
+          onOpenChange={setUploadDialogOpen}
+        />
+      )}
 
       <ConfirmDialog
         open={deleteDialogOpen}

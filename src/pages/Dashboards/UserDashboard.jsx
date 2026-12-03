@@ -533,7 +533,7 @@ export default function UserDashboard() {
             {
               icon: FamilyTreeIcon,
               iconSize: DETAILED_ICON_SIZE,
-              label: translate("Family Tree"),
+              label: translate("Late Family Members"),
               page: "FamilyTree",
               g: G.ocean,
               requiresGoogleAuth: true,

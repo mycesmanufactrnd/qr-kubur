@@ -1,4 +1,4 @@
-import { trpc } from "@/utils/trpc";
+import { trpc, trpcClient } from "@/utils/trpc";
 import { useAdminAccess } from "@/utils/auth";
 import { showApiError, showSuccess } from "@/components/ToastrNotification";
 
@@ -49,6 +49,34 @@ export function useGetDeathCharityPaginated({
   const totalPages = Math.ceil(deathCharityList.total / (pageSize ?? 10));
 
   return { deathCharityList, totalPages, isLoading, refetch, error };
+}
+
+// Every death charity matching the page's filters, for the Excel/PDF export.
+// organisationId/isSuperAdmin are passed exactly as useGetDeathCharityPaginated
+// does, so the export never covers more than the table can show.
+export async function fetchAllDeathCharities({
+  filterName,
+  filterState,
+  sortField,
+  sortOrder,
+  organisationId,
+  isSuperAdmin,
+}: Omit<useGetDeathCharityPaginatedParams, "page" | "pageSize"> & {
+  organisationId: number | null;
+  isSuperAdmin: boolean;
+}) {
+  const data = await trpcClient.deathCharity.getPaginated.query({
+    page: 1,
+    pageSize: 100000,
+    filterName,
+    filterState,
+    organisationId,
+    isSuperAdmin,
+    sortField,
+    sortOrder:
+      sortOrder === "ASC" || sortOrder === "DESC" ? sortOrder : undefined,
+  });
+  return data?.items ?? [];
 }
 
 export function useDeathCharityMutations() {

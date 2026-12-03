@@ -45,7 +45,9 @@ import NoDataTableComponent from "@/components/NoDataTableComponent";
 import {
   useDeathCharityClaimMutations,
   useGetDeathCharityClaimPaginated,
+  fetchAllDeathCharityClaims,
 } from "@/mutations/useDeathCharityClaimMutations";
+import TableExportButtons from "@/components/TableExportButtons";
 import { defaultDeathCharityClaimField } from "@/utils/defaultformfields";
 import { validateFields } from "@/utils/validations";
 import TextInputForm from "@/components/forms/TextInputForm";
@@ -55,6 +57,34 @@ import {
   useGetMemberByDeathCharity,
 } from "@/mutations/useDeathCharityMemberMutations";
 import { useGetDeathCharityByOrganisation } from "@/mutations/useDeathCharityMutations";
+
+const deathCharityClaimExportColumns = [
+  {
+    key: "deceasedname",
+    label: translate("Deceased Name"),
+    value: (c) => c.deceasedname || "-",
+  },
+  {
+    key: "relationship",
+    label: translate("Relationship"),
+    value: (c) => c.relationship || "-",
+  },
+  {
+    key: "payoutamount",
+    label: translate("Payout Amount"),
+    value: (c) => c.payoutamount ?? "-",
+  },
+  {
+    key: "deathcharity",
+    label: translate("Death Charity"),
+    value: (c) => c.deathcharity?.name || "-",
+  },
+  {
+    key: "status",
+    label: translate("Status"),
+    value: (c) => (c.status ? translate(c.status) : "-"),
+  },
+];
 
 export default function ManageDeathCharityClaim() {
   const {
@@ -99,6 +129,14 @@ export default function ManageDeathCharityClaim() {
           ? urlSortOrder
           : undefined,
     });
+  // every row matching the applied (URL) filters, not just this page
+  const fetchDeathCharityClaimsForExport = () =>
+    fetchAllDeathCharityClaims({
+      filterDeceasedName: urlDeceasedName,
+      sortField: urlSortField || undefined,
+      sortOrder: urlSortOrder,
+    });
+
   const {
     createDeathCharityClaim,
     updateDeathCharityClaim,
@@ -305,7 +343,18 @@ export default function ManageDeathCharityClaim() {
           <MapPin className="w-6 h-6 text-emerald-600" />
           {translate("Manage Death Charity Claim")}
         </h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <TableExportButtons
+            fetchRows={fetchDeathCharityClaimsForExport}
+            columns={deathCharityClaimExportColumns}
+            filename="death-charity-claims"
+            pdfTitle={translate("Manage Death Charity Claim")}
+            pdfSubtitle={
+              currentUser?.organisation?.name
+                ? `${translate("Organisation")}: ${currentUser.organisation.name}`
+                : undefined
+            }
+          />
           {canCreate && (
             <Button
               onClick={openAddDialog}
