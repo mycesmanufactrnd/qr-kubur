@@ -23,6 +23,7 @@ import {
   BellOff,
   BookOpen,
   LayoutDashboard,
+  UserPen,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -46,6 +47,7 @@ import { usePermissions } from "@/components/PermissionsContext";
 import { useLocationContext } from "@/providers/LocationProvider";
 import { showSuccess, showError } from "@/components/ToastrNotification";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import GoogleProfileDialog from "@/components/GoogleProfileDialog";
 
 const SectionCard = ({ title, children }) => (
   <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
@@ -128,6 +130,7 @@ export default function SettingsPageMobile() {
     () => localStorage.getItem("userphoneno") || "",
   );
   const [phoneDraft, setPhoneDraft] = useState(savedPhone);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const { login, loading, error } = useLoginGoogle();
   // Capacitor.isNativePlatform() (proper import, same as trpc.ts/payment.ts)
@@ -414,6 +417,18 @@ export default function SettingsPageMobile() {
             </div>
             <div className="px-4 pb-3">
               <button
+                onClick={() => setProfileOpen(true)}
+                className="w-full h-10 flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 active:scale-95 transition-all px-3.5 text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <UserPen className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+                  {translate("Edit Profile")}
+                </span>
+                <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600" />
+              </button>
+            </div>
+            <div className="px-4 pb-3">
+              <button
                 onClick={() => navigate(createPageUrl("UserTransactionRecords"))}
                 className="w-full h-10 flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 active:scale-95 transition-all px-3.5 text-sm font-medium text-slate-700 dark:text-slate-200"
               >
@@ -439,6 +454,19 @@ export default function SettingsPageMobile() {
               </button>
             </div>
           </div>
+        )}
+
+        {!!googleUser && (
+          <GoogleProfileDialog
+            open={profileOpen}
+            onOpenChange={setProfileOpen}
+            onSaved={(profile) => {
+              // the hook already updated the stored user and userphoneno
+              setGoogleUser((prev) => (prev ? { ...prev, name: profile.name } : prev));
+              setSavedPhone(profile.phone || "");
+              setPhoneDraft(profile.phone || "");
+            }}
+          />
         )}
 
         <SectionCard title={translate("Notifications")}>

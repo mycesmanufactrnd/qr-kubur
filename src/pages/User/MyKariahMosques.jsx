@@ -103,55 +103,58 @@ export default function MyKariahMosques() {
           />
         ) : (
           <>
-            <div className="space-y-2">
-              <RegistrationCard registration={membership} />
-              <KariahSlipButton registration={membership} />
-            </div>
+            <RegistrationCard registration={membership} />
 
             <section
               aria-labelledby="family-members-heading"
               className="pt-4 space-y-3"
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <h2
-                  id="family-members-heading"
-                  className="text-sm font-semibold text-slate-800 dark:text-slate-100"
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-baseline gap-2">
+                  <h2
+                    id="family-members-heading"
+                    className="text-sm font-semibold text-slate-800 dark:text-slate-100"
+                  >
+                    {translate("Family Members")}
+                  </h2>
+                  <span className="text-xs text-slate-400">
+                    {family.length}/{MAX_FAMILY_MEMBERS}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={goAddFamily}
+                  disabled={familyFull}
+                  className="h-10 px-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl"
                 >
-                  {translate("Family Members")}
-                </h2>
-                <span className="text-xs text-slate-400">
-                  {family.length}/{MAX_FAMILY_MEMBERS}
-                </span>
+                  <UserPlus className="w-4 h-4" aria-hidden="true" />
+                  {translate("Add Family Member")}
+                </Button>
               </div>
 
-              {family.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {translate("No family members registered yet.")}
-                </p>
-              ) : (
-                family.map((f) => (
-                  <FamilyMemberCard
-                    key={f.id}
-                    member={f}
-                    parentName={membership.fullname}
-                    onRemove={() => setMemberToRemove(f)}
-                    isRemoving={
-                      deleteMyKariahFamilyMember.isPending &&
-                      deleteMyKariahFamilyMember.variables === f.id
-                    }
-                  />
-                ))
-              )}
-
-              <Button
-                type="button"
-                onClick={goAddFamily}
-                disabled={familyFull}
-                className="w-full h-11 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl"
-              >
-                <UserPlus className="w-4 h-4 mr-2" aria-hidden="true" />
-                {translate("Add Family Member")}
-              </Button>
+              <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm">
+                {family.length === 0 ? (
+                  <p className="p-4 text-xs text-slate-500 dark:text-slate-400">
+                    {translate("No family members registered yet.")}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-slate-100 dark:divide-slate-700">
+                    {family.map((f) => (
+                      <FamilyMemberRow
+                        key={f.id}
+                        member={f}
+                        parentName={membership.fullname}
+                        onRemove={() => setMemberToRemove(f)}
+                        isRemoving={
+                          deleteMyKariahFamilyMember.isPending &&
+                          deleteMyKariahFamilyMember.variables === f.id
+                        }
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
               {familyFull && (
                 <p className="text-xs text-center text-slate-500 dark:text-slate-400">
                   {translate(
@@ -194,7 +197,7 @@ function RegistrationCard({ registration: r }) {
       </div>
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight">
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight break-words min-w-0">
             {r.mosque?.name ?? "—"}
           </p>
           <QariahStatusBadge status={kariahStatusOf(r)} className="shrink-0" />
@@ -218,28 +221,33 @@ function RegistrationCard({ registration: r }) {
     </>
   );
 
-  const className =
-    "flex items-start gap-3 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 shadow-sm";
+  const bodyClass = "flex flex-1 min-w-0 items-start gap-3 p-4 pr-2";
 
-  return r.mosque?.id ? (
-    <Link
-      to={`${createPageUrl("MosqueDetailsPage")}?id=${r.mosque.id}`}
-      className={`${className} active:scale-[0.99] transition`}
-    >
-      {body}
-    </Link>
-  ) : (
-    <div className={className}>{body}</div>
+  // The card is a div: the link covers the body only, so the slip button
+  // can sit beside it (a button can't be nested inside a link).
+  return (
+    <div className="flex items-center bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm">
+      {r.mosque?.id ? (
+        <Link
+          to={`${createPageUrl("MosqueDetailsPage")}?id=${r.mosque.id}`}
+          className={`${bodyClass} rounded-l-2xl active:scale-[0.99] transition`}
+        >
+          {body}
+        </Link>
+      ) : (
+        <div className={bodyClass}>{body}</div>
+      )}
+      <KariahSlipButton registration={r} className="mr-2" />
+    </div>
   );
 }
 
-// Not a link (unlike RegistrationCard), so its buttons can sit inside it.
 // Remove only while pending: approved family members are the mosque admin's.
-function FamilyMemberCard({ member: m, parentName, onRemove, isRemoving }) {
+function FamilyMemberRow({ member: m, parentName, onRemove, isRemoving }) {
   const isPending = !m.isapproved;
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 shadow-sm space-y-3">
-      <div className="space-y-1">
+    <li className="flex items-start gap-2 p-4">
+      <div className="flex-1 min-w-0 space-y-1">
         <div className="flex items-start justify-between gap-2">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight break-words min-w-0">
             {m.fullname}
@@ -262,35 +270,32 @@ function FamilyMemberCard({ member: m, parentName, onRemove, isRemoving }) {
         </div>
       </div>
 
-      {/* stacked on phones: the slip label is too long to share a row */}
-      <div className="flex flex-col sm:flex-row gap-2">
-        <KariahSlipButton
-          registration={{ ...m, parentName }}
-          className="w-full sm:flex-1 h-11 rounded-xl"
-        />
+      <div className="flex shrink-0 items-center -my-1">
+        <KariahSlipButton registration={{ ...m, parentName }} />
         {isPending && (
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={onRemove}
             disabled={isRemoving}
-            className="w-full sm:w-auto h-11 rounded-xl text-red-600 hover:text-red-700 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-900 dark:hover:bg-red-900/20"
+            aria-label={translate("Remove Family Member")}
+            title={translate("Remove Family Member")}
+            className="h-10 w-10 p-0 rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/20"
           >
             {isRemoving ? (
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
             ) : (
-              <Trash2 className="w-4 h-4 mr-2" aria-hidden="true" />
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
             )}
-            {translate("Remove")}
           </Button>
         )}
       </div>
-    </div>
+    </li>
   );
 }
 
-// Outside the main card: that card is a link, and a button can't sit inside one.
-function KariahSlipButton({ registration, className = "w-full h-11 rounded-xl" }) {
+// Compact icon button; sits beside the main card link, never inside it.
+function KariahSlipButton({ registration, className = "" }) {
   const [isGenerating, setIsGenerating] = useState(false);
 
   const handleDownload = async () => {
@@ -306,20 +311,22 @@ function KariahSlipButton({ registration, className = "w-full h-11 rounded-xl" }
     }
   };
 
+  const label = translate("Download Registration Slip");
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="ghost"
       onClick={handleDownload}
       disabled={isGenerating}
-      className={className}
+      aria-label={label}
+      title={label}
+      className={`h-10 w-10 p-0 rounded-xl text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-900/20 ${className}`}
     >
       {isGenerating ? (
-        <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
       ) : (
-        <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+        <Download className="w-4 h-4" aria-hidden="true" />
       )}
-      {translate("Download Registration Slip")}
     </Button>
   );
 }

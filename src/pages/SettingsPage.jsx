@@ -21,6 +21,7 @@ import {
   Bell,
   BellOff,
   BookOpen,
+  UserPen,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import KariahRegistrationIcon from "@/components/icons/KariahRegistrationIcon";
@@ -48,6 +49,7 @@ import { useLocationContext } from "@/providers/LocationProvider";
 import { showSuccess, showError } from "@/components/ToastrNotification";
 import { useIsNarrow } from "@/hooks/useIsNarrow";
 import SettingsPageMobile from "@/pages/Mobile/SettingsPage";
+import GoogleProfileDialog from "@/components/GoogleProfileDialog";
 
 export default function SettingsPage() {
   const isNarrow = useIsNarrow();
@@ -77,6 +79,7 @@ function SettingsPageDesktop() {
     () => localStorage.getItem("userphoneno") || "",
   );
   const [phoneDraft, setPhoneDraft] = useState(savedPhone);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const { login, loading, error } = useLoginGoogle();
   const [signInError, setSignInError] = useState("");
@@ -365,6 +368,15 @@ function SettingsPageDesktop() {
                   variant="outline"
                   size="sm"
                   className="dark:bg-slate-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                  onClick={() => setProfileOpen(true)}
+                >
+                  <UserPen className="w-4 h-4 mr-2" />
+                  {translate("Edit Profile")}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="dark:bg-slate-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
                   onClick={() =>
                     navigate(createPageUrl("UserTransactionRecords"))
                   }
@@ -383,6 +395,19 @@ function SettingsPageDesktop() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {!!googleUser && (
+          <GoogleProfileDialog
+            open={profileOpen}
+            onOpenChange={setProfileOpen}
+            onSaved={(profile) => {
+              // the hook already updated the stored user and userphoneno
+              setGoogleUser((prev) => (prev ? { ...prev, name: profile.name } : prev));
+              setSavedPhone(profile.phone || "");
+              setPhoneDraft(profile.phone || "");
+            }}
+          />
         )}
 
         {/* Display */}

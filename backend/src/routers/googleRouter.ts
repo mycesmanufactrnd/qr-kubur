@@ -3,8 +3,123 @@ import z from "zod";
 import { publicProcedure, router } from "../trpc.js";
 import { GoogleUser, GoogleUserDevice, GoogleUserRecord } from "../db/entities.js";
 import { AppDataSource } from "../datasource.js";
+import { TRPCError } from "@trpc/server";
+import { IsNull } from "typeorm";
+import { rateLimited } from "../middleware/rateLimit.js";
+import { hashForSearch } from "../helpers/cryptoHelper.js";
+import { resolveGoogleUserFromIdToken } from "../helpers/googleIdToken.js";
+
+// FORBIDDEN, not UNAUTHORIZED: the frontend's global handler treats
+// UNAUTHORIZED as an expired *admin* session (same as deathCharityMemberRouter).
+const googleSignInRequired = () =>
+    new TRPCError({ code: "FORBIDDEN", message: "Please sign in with Google to continue." });
+
+const IC_LOCKED_MESSAGE = "Contact your mosque to change your IC number.";
+
+const stripIcDashes = (value: string) => value.replace(/-/g, "").trim();
+
+// Absent = leave unchanged; empty string or null = clear the field.
+const optionalText = (max: number) =>
+    z.string().trim().max(max).nullable().optional()
+        .transform((value) => (value === undefined ? undefined : value || null));
+
+const profileInputSchema = z.object({
+    googleIdToken: z.string().min(1),
+    name: z.string().trim().min(1).max(100),
+    phone: optionalText(20).refine(
+        (value) => value == null || /^[0-9+\-\s()]{7,20}$/.test(value),
+        "Invalid phone number",
+    ),
+    address: optionalText(500),
+    // Absent = leave unchanged. Dashes allowed; stored as 12 digits.
+    icnumber: z.string().trim().max(14).nullable().optional()
+        .transform((value) => (value == null ? value : stripIcDashes(value) || null))
+        .refine(
+            (value) => value == null || /^\d{12}$/.test(value),
+            "IC number must be 12 digits",
+        ),
+});
+
+const PROFILE_SELECT = {
+    id: true,
+    name: true,
+    email: true,
+    picture: true,
+    phone: true,
+    address: true,
+    icnumber: true,
+    deathCharityMemberId: true,
+};
+
+// The account's own profile. icLocked: the account is linked to a kariah
+// registration, whose IC only the mosque may change.
+const toProfile = (user) => ({
+    name: user.name ?? null,
+    email: user.email ?? null,
+    picture: user.picture ?? null,
+    phone: user.phone ?? null,
+    address: user.address ?? null,
+    icnumber: user.icnumber ?? null,
+    icLocked: !!user.deathCharityMemberId,
+});
 
 export const googleRouter = router({
+    // The signed-in Google user's own profile. A mutation so the ID token
+    // travels in the POST body, not the URL (same as getMyKariah).
+    getMyProfile: rateLimited(20, 60 * 1000, "Too many requests. Please try again shortly.")
+        .input(z.object({ googleIdToken: z.string().min(1) }))
+        .mutation(async ({ input }) => {
+            const googleUser = await resolveGoogleUserFromIdToken(input.googleIdToken);
+            if (!googleUser) throw googleSignInRequired();
+            const user = await AppDataSource.getRepository(GoogleUser).findOne({
+                where: { id: googleUser.id },
+                select: PROFILE_SELECT,
+            });
+            if (!user) throw googleSignInRequired();
+            return toProfile(user);
+        }),
+
+    updateMyProfile: rateLimited(10, 60 * 1000, "Too many requests. Please try again shortly.")
+        .input(profileInputSchema)
+        .mutation(async ({ input }) => {
+            const googleUser = await resolveGoogleUserFromIdToken(input.googleIdToken);
+            if (!googleUser) throw googleSignInRequired();
+            const repo = AppDataSource.getRepository(GoogleUser);
+            const current = await repo.findOne({
+                where: { id: googleUser.id },
+                select: PROFILE_SELECT,
+            });
+            if (!current) throw googleSignInRequired();
+
+            const patch: Record<string, unknown> = { name: input.name };
+            if (input.phone !== undefined) patch.phone = input.phone;
+            if (input.address !== undefined) patch.address = input.address;
+
+            const icChanged =
+                input.icnumber !== undefined &&
+                input.icnumber !== (current.icnumber ? stripIcDashes(current.icnumber) : null);
+            if (icChanged) {
+                if (current.deathCharityMemberId) {
+                    throw new TRPCError({ code: "FORBIDDEN", message: IC_LOCKED_MESSAGE });
+                }
+                patch.icnumber = input.icnumber;
+                patch.icnumberhash = input.icnumber ? hashForSearch(input.icnumber) : null;
+            }
+
+            // An IC change only applies while the account is still unlinked —
+            // checked again in the WHERE, so a kariah link made after the read
+            // above still blocks it.
+            const result = await repo.update(
+                icChanged ? { id: current.id, deathCharityMemberId: IsNull() } : { id: current.id },
+                patch,
+            );
+            if (!result.affected) {
+                throw new TRPCError({ code: "FORBIDDEN", message: IC_LOCKED_MESSAGE });
+            }
+
+            return toProfile({ ...current, ...patch });
+        }),
+
     create: publicProcedure
         .input(z.object({
             entityname: z.string(),

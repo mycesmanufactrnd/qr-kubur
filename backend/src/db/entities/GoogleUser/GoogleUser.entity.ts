@@ -61,6 +61,18 @@ export class GoogleUser {
     })
     phone?: string | null;
 
+    // Set by the user from Settings > Account (google.updateMyProfile).
+    // "text" like DeathCharityMember.address: the encrypted value is ~1.4x
+    // the plaintext plus a prefix, which would overflow a varchar(255).
+    @Column("text", {
+      nullable: true,
+      transformer: {
+        to: (value?: string | null) => (value ? encryptField(value) : value),
+        from: (value?: string | null) => (value ? decryptField(value) : value),
+      },
+    })
+    address?: string | null;
+
     // The kariah member this account registered as.
     @Index()
     @Column("integer", { nullable: true })

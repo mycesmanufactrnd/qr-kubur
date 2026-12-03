@@ -38,7 +38,7 @@ named-as-such PDPA remediation effort, not incidental.
 `DeathCharityMember.icnumber`/`phone`/`email`/`address`,
 `GoogleUser.icnumber`/`phone` (2026-11-30, copied from the account's kariah registration; plus
 `icnumberhash` and `deathCharityMemberId` FK; `auth.loginGoogle` returns only profile fields so
-they never reach the client's stored Google user), `Quotation.payerphone`/`payeremail`,
+they never reach the client's stored Google user), `GoogleUser.address` (2026-12-03, `text`), `Quotation.payerphone`/`payeremail`,
 `TahlilRequest.requestorphoneno`/`requestoremail`, `Donation.donorphoneno`/`donoremail`.
 
 **Not yet encrypted** (full list + reasoning per field in
@@ -108,6 +108,18 @@ only status, name, dates and mosque of its family members (never IC/contact back
 `getMyKariah`); it can delete them only while pending. Not done: a stored consent record
 (who/when), notifying the family member, and a way for that person to see or remove their own
 record. Design: [[../50-todo/ahli-kariah-module|50-todo/ahli-kariah-module.md]].
+
+## Self-service profile correction (2026-12-03)
+
+A Google-signed-in user can view and correct their own `GoogleUser` name, phone, address and IC
+from Settings > Account (`google.getMyProfile`/`updateMyProfile`, keyed only by a verified Firebase
+ID token — see [[../90-reference/trpc-routers|90-reference/trpc-routers.md]]). This is a partial
+answer to the Access/Data Integrity principle for the account's *own* data only. The IC is
+read-only (UI and server) once the account is linked to a kariah registration — the kariah record
+is corrected by the mosque. `DeathCharityMember` rows are never changed by this flow, so the
+account copy and the kariah record can diverge for name/phone/address. Saving the profile also
+writes the phone (plaintext) to the device's `localStorage.userphoneno`, the existing payment
+pre-fill key. Not done: deleting the account's data.
 
 ## Kariah bulk import and export (2026-12-02)
 

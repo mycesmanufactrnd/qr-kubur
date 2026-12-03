@@ -1,18 +1,21 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, BookOpen, CheckCircle2, Clock } from 'lucide-react';
 
-export default function EventCard({ event, compact = false }) {
+export default function EventCard({ event, compact = false, dateLabel }) {
   if (compact) {
     return (
-      <div className="p-4 bg-gradient-to-r from-white to-slate-50 rounded-xl border border-slate-100 hover:shadow-md transition-all">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-            <Calendar className="w-5 h-5 text-emerald-600" />
+      <div className="px-3 py-2.5 bg-slate-50 dark:bg-slate-700/40 rounded-xl border border-slate-100 dark:border-slate-700">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
+            <Calendar className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-slate-800 line-clamp-1">{event.title}</h4>
-            {event.virtue && (
-              <p className="text-sm text-slate-500 line-clamp-2 mt-1">{event.virtue}</p>
+            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug">{event.title}</h4>
+            {dateLabel && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{dateLabel}</p>
+            )}
+            {!dateLabel && event.virtue && (
+              <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">{event.virtue}</p>
             )}
           </div>
         </div>
@@ -21,22 +24,18 @@ export default function EventCard({ event, compact = false }) {
   }
 
   return (
-    <Card className="border-0 shadow-md hover:shadow-lg transition-all overflow-hidden group">
+    <Card className="border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden group">
       <div className="h-1 bg-gradient-to-r from-emerald-400 to-emerald-600" />
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-emerald-600" />
-            </div>
-            <div>
-              <CardTitle className="text-lg">{event.title}</CardTitle>
-            </div>
+      <CardHeader className="p-4 pb-2">
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
+            <Calendar className="w-4 h-4 text-emerald-600" />
           </div>
+          <CardTitle className="text-sm md:text-base font-semibold leading-snug min-w-0">{event.title}</CardTitle>
         </div>
       </CardHeader>
-      
-      <CardContent className="space-y-4">
+
+      <CardContent className="p-4 pt-0 space-y-3">
         {event.description && (
           <p className="text-slate-600 text-sm leading-relaxed">{event.description}</p>
         )}

@@ -38,7 +38,7 @@ encrypted value is non-deterministic and can't be used in `WHERE`:
 |---|---|---|
 | `DeadPerson` | `icnumber`, `causeofdeath` | `icnumberhash` |
 | `DeathCharityMember` | `icnumber`, `phone`, `email`, `address` | `icnumberhash` |
-| `GoogleUser` | `icnumber`, `phone` (2026-11-30, copied at kariah registration) | `icnumberhash` (set explicitly, no hook) |
+| `GoogleUser` | `icnumber`, `phone` (2026-11-30, copied at kariah registration; user-editable since 2026-12-03), `address` (2026-12-03, `text`) | `icnumberhash` (set explicitly, no hook) |
 | `Quotation` | `payerphone`, `payeremail` (per `backfillPdpaEncryption.ts`) | — |
 | `TahlilRequest` | `requestorphoneno`, `requestoremail` (per backfill script) | — |
 | `Donation` | `donorphoneno`, `donoremail` (per backfill script) | — |

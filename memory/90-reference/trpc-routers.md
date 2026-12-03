@@ -41,6 +41,15 @@ family member, only while pending). Hooks: kariah section of
 `src/mutations/useDeathCharityMemberMutations.ts`. Details in
 [[../20-knowledge/frontend-conventions/kariah-saved-membership|kariah-saved-membership.md]].
 
+`google` own-profile procedures (added 2026-12-03, Settings > Account "Edit Profile"; rate-limited,
+Firebase ID token in the body, `FORBIDDEN` on a bad token — never a client `googleUserId`):
+`getMyProfile({ googleIdToken })` → name, email, picture, phone, address, icnumber, `icLocked`;
+`updateMyProfile({ googleIdToken, name, phone?, address?, icnumber? })` (absent = unchanged, `""` =
+clear; IC 12 digits after stripping dashes, sets `icnumberhash`). IC lock is server-side: an IC
+change on an account with `deathCharityMemberId` is `FORBIDDEN`, and the UPDATE's WHERE repeats
+`deathCharityMemberId IS NULL`. Hooks: `src/mutations/useGoogleProfileMutations.ts`; UI:
+`src/components/GoogleProfileDialog.jsx`. `auth.loginGoogle` now fills `name` only when empty.
+
 Not tRPC but kariah PII (added 2026-12-02): `POST /api/upload/kariah/bulk?mosqueId=` in
 `backend/src/api/upload.ts` — CSV/Excel import of approved main members, superadmin or staff with an
 enabled `kariah_create` permission, mosque must be in `resolveScopeOrgIds`; rows parsed as text

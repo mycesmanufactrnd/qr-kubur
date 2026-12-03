@@ -223,7 +223,9 @@ export const authRouter = router({
       if (!user) {
         user = googleUserRepo.create({ email, name, picture });
       } else {
-        user.name = name ?? user.name;
+        // only fill an empty name: the user may have edited it in Settings
+        // (google.updateMyProfile), and Google would overwrite it every login
+        user.name = user.name || name;
         user.picture = picture ?? user.picture;
       }
       await googleUserRepo.save(user);

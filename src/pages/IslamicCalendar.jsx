@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Calendar, Moon, Star, Info } from "lucide-react";
-import HijriCalendar from "@/components/calendar/HijriCalendar";
+import HijriCalendar, { getHijriDate } from "@/components/calendar/HijriCalendar";
 import EventCard from "@/components/calendar/EventCard";
 import { HIJRI_MONTHS } from "@/utils/enums";
 import { trpc } from "@/utils/trpc";
@@ -47,15 +47,34 @@ export default function IslamicCalendar() {
       .slice(0, 5);
   }, [events]);
 
+  // Events from today to the end of this Gregorian month, matched with the
+  // same Hijri conversion the grid uses so the list agrees with the dots.
+  const thisMonthEvents = useMemo(() => {
+    const today = new Date();
+    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    const result = [];
+    for (let day = today.getDate(); day <= lastDay; day++) {
+      const date = new Date(today.getFullYear(), today.getMonth(), day);
+      const hijri = getHijriDate(date);
+      events
+        .filter((e) => e.hijrimonth === hijri.month && e.hijriday === hijri.day)
+        .forEach((event) => result.push({ event, date, hijri }));
+    }
+    return result;
+  }, [events]);
+
   const handleDateClick = (date, hijri, events) => {
     setSelectedDate(date);
     setSelectedHijri(hijri);
     setDayEvents(events);
-    if (events.length > 0) setShowEventDialog(true);
+    // Desktop opens the dialog; mobile shows the inline panel under the grid.
+    if (events.length > 0 && window.matchMedia("(min-width: 768px)").matches) {
+      setShowEventDialog(true);
+    }
   };
 
   return (
-    <div className="min-h-screen pb-12">
+    <div className="min-h-screen pb-24 md:pb-12">
       <BackNavigation title={translate("Islamic Calendar")} />
 
       <div className="max-w-7xl mx-auto px-4 space-y-4">
@@ -86,32 +105,64 @@ export default function IslamicCalendar() {
             <Skeleton className="h-32 rounded-2xl" />
           </div>
         ) : viewMode === "calendar" ? (
-          <div className="grid lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 min-w-0">
               <HijriCalendar
                 events={events}
                 onDateClick={handleDateClick}
                 selectedDate={selectedDate}
               />
+              {selectedDate && (
+                <div className="md:hidden mt-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4 space-y-3" aria-live="polite">
+                  <div>
+                    <p className="text-sm font-bold text-slate-800 dark:text-white">
+                      {selectedDate.toLocaleDateString("en-US", {
+                        weekday: "long",
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </p>
+                    {selectedHijri && (
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        {selectedHijri.day} {HIJRI_MONTHS[selectedHijri.month - 1]}{" "}
+                        {selectedHijri.year} AH
+                      </p>
+                    )}
+                  </div>
+                  {dayEvents.length === 0 ? (
+                    <p className="text-xs text-slate-400">{translate("No events on this day")}</p>
+                  ) : (
+                    dayEvents.map((event) => (
+                      <EventCard key={event.id} event={event} />
+                    ))
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
               <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
                 <Star className="w-4 h-4 text-amber-500" />
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600">
-                  Upcoming Events
+                  {translate("This Month's Events")}
                 </p>
               </div>
               <div className="p-3">
-                {upcomingEvents.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-10 gap-2">
-                    <Info className="w-8 h-8 text-slate-200" />
-                    <p className="text-xs text-slate-400">No upcoming events</p>
+                {thisMonthEvents.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-8 gap-2">
+                    <Info className="w-7 h-7 text-slate-200" />
+                    <p className="text-xs text-slate-400">{translate("No more events this month")}</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {upcomingEvents.map((event) => (
-                      <EventCard key={event.id} event={event} compact />
+                    {thisMonthEvents.map(({ event, date, hijri }) => (
+                      <EventCard
+                        key={`${event.id}-${date.getDate()}`}
+                        event={event}
+                        compact
+                        dateLabel={`${date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${hijri.day} ${HIJRI_MONTHS[hijri.month - 1]}`}
+                      />
                     ))}
                   </div>
                 )}

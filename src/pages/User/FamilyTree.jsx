@@ -140,7 +140,7 @@ function AddFamilyMemberDialog({ open, onOpenChange, onSaved, googleUserId }) {
     >
       <DialogContent className="max-w-md dark:bg-slate-800">
         <DialogHeader>
-          <DialogTitle>{translate("Add Family Member")}</DialogTitle>
+          <DialogTitle>{translate("Add Late Family Member")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
