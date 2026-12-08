@@ -13,6 +13,7 @@ import { z } from "zod";
 import { sendNotificationFCMToOrganisation } from "../services/firebase.service.js";
 import { rateLimited } from "../middleware/rateLimit.js";
 import { hashForSearch } from "../helpers/cryptoHelper.js";
+import { maskPhone } from "../helpers/maskContact.js";
 
 const sanitizeDetails = (details) => {
   if (!details || typeof details.deceasedIcnumber !== "string") return details;
@@ -418,7 +419,14 @@ export const jenazahCaseRouter = router({
 
       return {
         ...jenazahCase,
-        details: { deceasedFullname, deceasedIcnumber, heirname, heirphoneno, burialDate },
+        // public lookup by reference no — only a partial phone leaves the server (PDPA)
+        details: {
+          deceasedFullname,
+          deceasedIcnumber,
+          heirname,
+          heirphoneno: maskPhone(heirphoneno),
+          burialDate,
+        },
       };
     }),
 

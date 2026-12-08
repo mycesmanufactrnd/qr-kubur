@@ -22,8 +22,9 @@ import {
   BellOff,
   BookOpen,
   UserPen,
+  Compass,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { restartTour } from "@/utils/onboarding";
 import KariahRegistrationIcon from "@/components/icons/KariahRegistrationIcon";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -75,10 +76,6 @@ function SettingsPageDesktop() {
   const [googleUser, setGoogleUser] = useState(null);
   const [gpsPermission, setGpsPermission] = useState("unknown");
   const [requestingGps, setRequestingGps] = useState(false);
-  const [savedPhone, setSavedPhone] = useState(
-    () => localStorage.getItem("userphoneno") || "",
-  );
-  const [phoneDraft, setPhoneDraft] = useState(savedPhone);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const { login, loading, error } = useLoginGoogle();
@@ -402,10 +399,8 @@ function SettingsPageDesktop() {
             open={profileOpen}
             onOpenChange={setProfileOpen}
             onSaved={(profile) => {
-              // the hook already updated the stored user and userphoneno
+              // the hook already updated the stored user (the phone is saved to the account only)
               setGoogleUser((prev) => (prev ? { ...prev, name: profile.name } : prev));
-              setSavedPhone(profile.phone || "");
-              setPhoneDraft(profile.phone || "");
             }}
           />
         )}
@@ -592,44 +587,6 @@ function SettingsPageDesktop() {
           </CardContent>
         </Card>
 
-        {/* Phone Number */}
-        <Card className="dark:bg-slate-800 dark:border-slate-700">
-          <CardHeader>
-            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
-              {translate("Phone Number")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <p className="text-xs text-slate-400 dark:text-slate-500">
-              {translate("Saved phone number used to pre-fill payment forms.")}
-            </p>
-            <div className="flex gap-2">
-              <Input
-                placeholder="0123456789"
-                value={phoneDraft}
-                onChange={(e) => setPhoneDraft(e.target.value)}
-                className="h-9 flex-1 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
-              />
-              <Button
-                size="sm"
-                className="bg-emerald-500 hover:bg-emerald-600 text-white"
-                onClick={() => {
-                  const trimmed = phoneDraft.trim();
-                  if (trimmed) {
-                    localStorage.setItem("userphoneno", trimmed);
-                    setSavedPhone(trimmed);
-                  } else {
-                    localStorage.removeItem("userphoneno");
-                    setSavedPhone("");
-                  }
-                  showSuccess("Phone No.", "update");
-                }}
-              >
-                {translate("Save")}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Support */}
         <Card className="dark:bg-slate-800 dark:border-slate-700">
@@ -754,6 +711,20 @@ function SettingsPageDesktop() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
+            {!currentUser && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-start gap-2 dark:bg-slate-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                onClick={() => {
+                  restartTour();
+                  navigate(createPageUrl("UserDashboard"));
+                }}
+              >
+                <Compass className="w-4 h-4 text-slate-400" />
+                {translate("Replay app tour")}
+              </Button>
+            )}
             {(!currentUser || !!googleUser || isSuperAdmin) && (
               <Button
                 variant="outline"

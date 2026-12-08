@@ -71,6 +71,14 @@ location/lot, biography) in those two procedures rather than returning the full 
 real, verified, fixable issue, tracked as the top item in
 [[../50-todo/pdpa-gaps|50-todo/pdpa-gaps.md]].
 
+## Public status lookups mask contact details (2026-12-07)
+
+`quotation.getByReferenceNo` and `jenazahCase.getByReferenceNo` (public, rate-limited; Semak Status,
+CheckServiceStatus, UserTransactionRecords) return the payer email/phone and heir phone **masked**
+(`012-***5798`, `na***@gmail.com`) via `backend/src/helpers/maskContact.ts`. Admin views use the
+`...Admin` procedures and still get full values. Still open: `jenazahCase.getByReferenceNo` returns
+the deceased's full IC number.
+
 ## What's not confirmed implemented (gaps)
 
 Tracked in detail in [[../50-todo/pdpa-gaps|50-todo/pdpa-gaps.md]]:
@@ -117,9 +125,15 @@ ID token — see [[../90-reference/trpc-routers|90-reference/trpc-routers.md]]).
 answer to the Access/Data Integrity principle for the account's *own* data only. The IC is
 read-only (UI and server) once the account is linked to a kariah registration — the kariah record
 is corrected by the mosque. `DeathCharityMember` rows are never changed by this flow, so the
-account copy and the kariah record can diverge for name/phone/address. Saving the profile also
-writes the phone (plaintext) to the device's `localStorage.userphoneno`, the existing payment
-pre-fill key. Not done: deleting the account's data.
+account copy and the kariah record can diverge for name/phone/address. Not done: deleting the
+account's data.
+
+**Payer phone is no longer kept on the device (2026-12-07).** The old Settings "Phone Number" card
+and the `localStorage.userphoneno` plaintext copy are gone (`main.jsx` deletes any leftover on
+start). Payment/request forms pre-fill from the account's `GoogleUser.phone` (encrypted) via
+`getMyProfile`, and on submit offer to save a typed number to the account — signing in with
+Google first if needed (`components/SavePhonePrompt.jsx`, `useSaveMyPhone`). Not changed:
+`SubmitSuggestion.jsx` still keeps its own `suggestion_phoneno` on the device.
 
 ## Kariah bulk import and export (2026-12-02)
 

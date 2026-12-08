@@ -118,11 +118,26 @@ be added to **all three** of `src/i18n/en.json`, `src/i18n/ms.json`, `src/i18n/a
 translations (not copies) in the same change. This rule lives in the repo's `CLAUDE.md`, not
 duplicated here — see it for the exact wording.
 
+**Pitfall — append, don't re-serialize.** The locale files hold duplicate keys and irregular spacing
+(e.g. `"Grave" : "Kubur"`). Loading them into a JSON parser and dumping them back silently drops
+duplicates and reformats the file, turning a few new keys into an 800-line diff. Add keys by
+appending text lines before the closing `}`. Placeholders use `{name}` with `.replace("{name}", v)`
+(`translate()` does no interpolation).
+
 ## Bundled PDFs — reuse `src/components/PDFViewer.jsx`
 
-PDFs shipped in `public/` (Tahlil, Doa Tahlil, Talqin, Panduan Solat/Pengebumian Jenazah) are shown
-with the shared `PDFViewer` (react-pdf, no iframe). Don't copy the viewer into a page. Tabbed PDF
-pages (`User/SurahPage.jsx`, `BurialGuidance.jsx`) share the tab-bar look — except
+PDFs shipped in `public/` are shown with the shared `PDFViewer` (react-pdf, no iframe) where a page
+still embeds one. Don't copy the viewer into a page. Tahlil, Doa Tahlil and Talqin are no longer
+embedded: since 2026-12-07 they are text pages in `src/pages/User/Tahlil/` (shared
+`RecitationView`, data in `Tahlil/data/*.js` with `{ ms, en, ar }` text; Arabic read from the PDF
+images, needs an ustaz check), shown in SurahPage's tabs, with the PDF linked under "Source".
+Every step carries its own rumi + meaning: Doa Tahlil's "Maksud Doa" blocks were cut per chunk
+(verbatim, see `uncertain`); Talqin's rumi and 5 meanings are ours (the booklet has none) and are
+flagged `added: { rumi, meaning }`, shown with a "not in the original booklet" note. Rumi starts
+off; the reader's choice is remembered (`recitationShowRumi`).
+Tabbed pages (`User/SurahPage.jsx`, `User/BurialGuidance/BurialGuidance.jsx` — moved from
+`src/pages/` on 2026-12-07; the route is now `BurialGuidancePage.jsx`, see
+[[../20-knowledge/frontend-conventions/burial-simulations|burial-simulations.md]]) share the tab-bar look — except
 `BurialGuidance` uses numbered step tiles in a 2x2 grid (4 columns from `sm`), because 4 Malay
 labels crowd a single row on phones.
 `BurialGuidance` (Funeral Management Guide, Management + Shrouding + Solat + Burial tabs, in the order the rites happen; each tab's

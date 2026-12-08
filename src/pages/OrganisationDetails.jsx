@@ -36,8 +36,9 @@ import { showError, showSuccess } from "@/components/ToastrNotification";
 import TextInputForm from "@/components/forms/TextInputForm.jsx";
 import { getStoredGoogleUser, userGoogleAccess } from "@/utils/auth";
 import { appendCurrentUserToFormData, resolveFileUrl, apiUrl } from "@/utils";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import { translate } from "@/utils/translations";
+import { useAccountPhone, useSavePhonePrompt } from "@/components/SavePhonePrompt";
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
 
 export default function OrganisationDetails() {
   const { googleUser } = userGoogleAccess();
@@ -58,9 +59,12 @@ export default function OrganisationDetails() {
     : null;
   const [selectedServices, setSelectedServices] = useState([]);
   const [isQuotationDialogOpen, setIsQuotationDialogOpen] = useState(false);
-  const [showSavePhoneDialog, setShowSavePhoneDialog] = useState(false);
-  const [pendingPayload, setPendingPayload] = useState(null);
-  const [pendingPhone, setPendingPhone] = useState("");
+  // phone pre-fill from the signed-in Google account (database); on submit, offer to
+  // save a typed phone to the account (components/SavePhonePrompt.jsx)
+  const { phone: accountPhone } = useAccountPhone();
+  const { askToSave, prompt: savePhonePrompt } = useSavePhonePrompt((payload) =>
+    proceedToPayment(payload),
+  );
   const [uploading, setUploading] = useState(false);
 
   const {
@@ -126,11 +130,8 @@ export default function OrganisationDetails() {
   }, [googleUser]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("userphoneno");
-    if (saved && !watch("payerphone")) {
-      setValue("payerphone", saved);
-    }
-  }, []);
+    if (accountPhone && !watch("payerphone")) setValue("payerphone", accountPhone);
+  }, [accountPhone]);
 
   const {
     data: organisation,
@@ -357,14 +358,7 @@ export default function OrganisationDetails() {
         : null,
     };
     const phone = (formData.payerphone || "").trim();
-    const savedPhone = localStorage.getItem("userphoneno");
-
-    if (phone && phone !== savedPhone) {
-      setPendingPayload(quotationDetails);
-      setPendingPhone(phone);
-      setShowSavePhoneDialog(true);
-      return;
-    }
+    if (askToSave(phone, quotationDetails)) return;
 
     await proceedToPayment(quotationDetails);
   };
@@ -438,6 +432,7 @@ export default function OrganisationDetails() {
 
   return (
     <div className="min-h-screen">
+      <PageTour id="OrganisationDetails" />
       <div className="relative h-64 md:h-80 overflow-hidden">
         {imageSrc ? (
           <img
@@ -459,18 +454,21 @@ export default function OrganisationDetails() {
           <ArrowLeft className="w-4 h-4" />
         </button>
 
-        <button
-          onClick={() =>
-            shareLink({
-              title: organisation?.name,
-              text: `Visit ${organisation?.name}`,
-              url: window.location.href,
-            })
-          }
-          className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity"
-        >
-          <Share2 className="w-4 h-4" />
-        </button>
+        <div className="absolute top-4 right-4 flex items-center gap-2">
+          <TourHelpButton id="OrganisationDetails" />
+          <button
+            onClick={() =>
+              shareLink({
+                title: organisation?.name,
+                text: `Visit ${organisation?.name}`,
+                url: window.location.href,
+              })
+            }
+            className="w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity"
+          >
+            <Share2 className="w-4 h-4" />
+          </button>
+        </div>
 
         <div className="absolute bottom-0 left-0 right-0 px-5 pb-5 md:px-8 md:pb-8">
           <div className="max-w-6xl mx-auto">
@@ -500,7 +498,7 @@ export default function OrganisationDetails() {
         </div>
       </div>
       <div className="max-w-6xl mx-auto px-2 pt-4 pb-12">
-        <div className="flex flex-wrap gap-2 mb-4">
+        <div data-tour="org-actions" className="flex flex-wrap gap-2 mb-4 w-fit">
           <DirectionButton
             latitude={organisation.latitude}
             longitude={organisation.longitude}
@@ -521,7 +519,7 @@ export default function OrganisationDetails() {
         <div className="grid lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 space-y-4">
             {organisation.serviceoffered?.length > 0 && (
-              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+              <div data-tour="org-services" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100">
                   <FileText className="w-4 h-4 text-violet-600" />
                   <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
@@ -606,7 +604,7 @@ export default function OrganisationDetails() {
 
             {organisation.latitude != null &&
               organisation.longitude != null && (
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div data-tour="org-location" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                   <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100">
                     <MapPin className="w-4 h-4 text-violet-600" />
                     <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
@@ -625,7 +623,7 @@ export default function OrganisationDetails() {
           </div>
 
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div data-tour="org-contact" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
               <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100">
                 <Building2 className="w-4 h-4 text-violet-600" />
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
@@ -936,26 +934,7 @@ export default function OrganisationDetails() {
         </DialogContent>
       </Dialog>
 
-      <ConfirmDialog
-        isMobile
-        open={showSavePhoneDialog}
-        onOpenChange={(open) => {
-          setShowSavePhoneDialog(open);
-          if (!open && pendingPayload) {
-            const payload = pendingPayload;
-            setPendingPayload(null);
-            setPendingPhone("");
-            proceedToPayment(payload);
-          }
-        }}
-        title={translate("Save Phone Number")}
-        description={translate("Save {phone} for future use?").replace("{phone}", pendingPhone)}
-        confirmText={translate("Save")}
-        cancelText={translate("No")}
-        onConfirm={() => {
-          localStorage.setItem("userphoneno", pendingPhone);
-        }}
-      />
+      {savePhonePrompt}
     </div>
   );
 }

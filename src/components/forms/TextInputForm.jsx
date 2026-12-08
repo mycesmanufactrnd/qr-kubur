@@ -14,6 +14,8 @@ import {
 import { validateFields } from "@/utils/validations";
 import { formatICNumber, capitalizeWords, capitalizeFirst } from "@/utils/helpers";
 import { translate } from "@/utils/translations";
+import { formatEmail, formatMyPhone, isValidPhone } from "@/utils/contactFormat";
+import { EmailValidityHint, PhoneValidityHint } from "@/components/forms/ContactInputs";
 
 const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) =>
   String(i + 1).padStart(2, "0"),
@@ -163,10 +165,12 @@ export default function TextInputForm({
             }
 
             if (isPhone && value) {
-              const isValid = validateFields(
-                { [name]: value },
-                [{ field: name, label, type: "phone", required: false }]
-              );
+              const isValid =
+                isValidPhone(value) &&
+                validateFields(
+                  { [name]: value },
+                  [{ field: name, label, type: "phone", required: false }]
+                );
               return isValid || `${label} tidak sah`;
             }
 
@@ -202,10 +206,17 @@ export default function TextInputForm({
             <div className="relative">
               <Input
                 {...field}
-                type={isNumber ? "number" : isDate ? "date" : "text"}
+                type={
+                  isNumber ? "number" : isDate ? "date" : isPhone ? "tel" : isEmail ? "email" : "text"
+                }
+                // phone keypad / email keyboard on mobile, no auto-capitalised emails
+                inputMode={isPhone ? "tel" : isEmail ? "email" : undefined}
+                autoComplete={isPhone ? "tel" : isEmail ? "email" : undefined}
+                autoCapitalize={isEmail ? "none" : undefined}
+                spellCheck={isEmail ? false : undefined}
                 disabled={disabled}
                 step={isNumber ? step || "any" : undefined}
-                placeholder={placeholder}
+                placeholder={placeholder ?? (isPhone ? "012-3456789" : undefined)}
                 value={
                   isMoney
                     ? field.value !== undefined && field.value !== null
@@ -213,12 +224,16 @@ export default function TextInputForm({
                       : ""
                     : field.value ?? ""
                 }
-                maxLength={isICNumber ? 14 : undefined}
+                maxLength={isICNumber ? 14 : isPhone ? 16 : undefined}
                 onChange={(e) => {
                   if (isNumber || isMoney) {
                     field.onChange(Number(e.target.value) || 0);
                   } else if (isICNumber) {
                     field.onChange(formatICNumber(e.target.value));
+                  } else if (isPhone) {
+                    field.onChange(formatMyPhone(e.target.value));
+                  } else if (isEmail) {
+                    field.onChange(formatEmail(e.target.value));
                   } else {
                     field.onChange(applyCapitalization(e.target.value));
                   }
@@ -230,6 +245,8 @@ export default function TextInputForm({
                   RM
                 </span>
               )}
+              {isPhone && !disabled && <PhoneValidityHint value={field.value} />}
+              {isEmail && !disabled && <EmailValidityHint value={field.value} />}
             </div>
           );
         }}

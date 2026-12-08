@@ -30,18 +30,22 @@ import { validateFields } from "@/utils/validations";
 import { useLocationContext } from "@/providers/LocationProvider";
 import { defaultDonationField } from "@/utils/defaultformfields";
 import PageLoadingComponent from "@/components/PageLoadingComponent";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import { useSearchParams } from "react-router-dom";
 import { activityLogError, clearQueryParams } from "@/utils/helpers";
 import { translate } from "@/utils/translations";
 import PaymentSuccessfulComponent from "@/components/PaymentSuccessfulComponent";
 import { getStoredGoogleUser, userGoogleAccess } from "@/utils/auth";
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
+import { useAccountPhone, useSavePhonePrompt } from "@/components/SavePhonePrompt";
+import { EmailInput, PhoneInput } from "@/components/forms/ContactInputs";
+import { isValidEmail } from "@/utils/contactFormat";
 
 function Section({
   title,
   icon: Icon,
   accent = "emerald",
   headerAction,
+  tour, // data-tour target for the welcome-tour walkthrough
   children,
 }) {
   const colors = {
@@ -52,7 +56,7 @@ function Section({
     rose: "text-rose-500",
   };
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+    <div data-tour={tour} className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
         <div className="flex items-center gap-2">
           {Icon && <Icon className={`w-4 h-4 ${colors[accent]}`} />}
@@ -92,9 +96,12 @@ export default function DonationPage() {
   const [loadingPayment, setLoadingPayment] = useState(false);
   const [paymentSucceeded, setPaymentSucceeded] = useState(false);
   const [paidOrderNo, setPaidOrderNo] = useState(null);
-  const [showSavePhoneDialog, setShowSavePhoneDialog] = useState(false);
-  const [pendingPayload, setPendingPayload] = useState(null);
-  const [pendingPhone, setPendingPhone] = useState("");
+  // phone pre-fill from the signed-in Google account (database); on submit, offer to
+  // save a typed phone to the account (components/SavePhonePrompt.jsx)
+  const { phone: accountPhone } = useAccountPhone();
+  const { askToSave, prompt: savePhonePrompt } = useSavePhonePrompt((payload) =>
+    proceedToPayment(payload),
+  );
   const { watch, setValue, handleSubmit, reset } = useForm({
     defaultValues: {
       ...defaultDonationField,
@@ -137,11 +144,8 @@ export default function DonationPage() {
   }, [googleUser]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("userphoneno");
-    if (saved && !watch("donorphoneno")) {
-      setValue("donorphoneno", saved);
-    }
-  }, []);
+    if (accountPhone && !watch("donorphoneno")) setValue("donorphoneno", accountPhone);
+  }, [accountPhone]);
 
   useEffect(() => {
     if (locationDenied) showWarning(translate("Location not available"));
@@ -452,14 +456,11 @@ export default function DonationPage() {
       return;
     }
     const phone = (formData.donorphoneno || "").trim();
-    const savedPhone = localStorage.getItem("userphoneno");
-
-    if (phone && phone !== savedPhone) {
-      setPendingPayload(formData);
-      setPendingPhone(phone);
-      setShowSavePhoneDialog(true);
+    if (!isValidEmail(formData.donoremail)) {
+      showError(translate("Please enter a valid email."));
       return;
     }
+    if (askToSave(phone, formData)) return;
 
     await proceedToPayment(formData);
   };
@@ -491,11 +492,13 @@ export default function DonationPage() {
 
   return (
     <div className="min-h-screen pb-10">
-      <BackNavigation title={translate("Donation")} />
+      <BackNavigation title={translate("Donation")} rightAction={<TourHelpButton id="DonationPage" />} />
+      <PageTour id="DonationPage" />
 
       <div className="max-w-2xl mx-auto px-2 space-y-4">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Section
+            tour="donation-recipient"
             title={translate("Donation Recipient")}
             icon={Heart}
             accent="rose"
@@ -564,6 +567,7 @@ export default function DonationPage() {
           {(loadingMethods || methodsError) && <p role="status" className="text-sm text-slate-500">{translate(methodsError ? 'Payment details unavailable' : 'Loading...')}</p>}
           {displayPaymentPlatforms.length > 0 && (
             <Section
+              tour="donation-method"
               title={translate("Payment Method")}
               icon={CreditCard}
               accent="emerald"
@@ -639,7 +643,7 @@ export default function DonationPage() {
           )}
 
           {selectedPlatform?.kind !== 'qr' && <>
-          <Section title={translate("Total Donations")} accent="amber">
+          <Section tour="donation-amount" title={translate("Total Donations")} accent="amber">
             <div className="space-y-3">
               <div className="grid grid-cols-4 gap-1.5">
                 {DONATION_AMOUNTS.map((amt) => {
@@ -734,16 +738,16 @@ export default function DonationPage() {
                 onChange={(e) => setValue("donorname", e.target.value)}
                 className="h-10 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm"
               />
-              <Input
+              <EmailInput
                 placeholder={translate("Email")}
                 value={donoremail}
-                onChange={(e) => setValue("donoremail", e.target.value)}
+                onChange={(v) => setValue("donoremail", v)}
                 className="h-10 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm"
               />
-              <Input
+              <PhoneInput
                 placeholder={translate("Phone No")}
                 value={donorphoneno}
-                onChange={(e) => setValue("donorphoneno", e.target.value)}
+                onChange={(v) => setValue("donorphoneno", v)}
                 className="h-10 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm"
               />
               <Textarea
@@ -765,6 +769,7 @@ export default function DonationPage() {
           </Section>
 
           <button
+            data-tour="donation-submit"
             type="submit"
             disabled={!selectedPlatform || selectedPlatform.unavailable || paymentPlatforms.length === 0 || createDonation.isPending}
             className={`w-full h-12 rounded-2xl font-semibold text-sm shadow-lg transition-all
@@ -783,29 +788,7 @@ export default function DonationPage() {
         </form>
       </div>
 
-      <ConfirmDialog
-        isMobile
-        open={showSavePhoneDialog}
-        onOpenChange={(open) => {
-          setShowSavePhoneDialog(open);
-          if (!open && pendingPayload) {
-            const payload = pendingPayload;
-            setPendingPayload(null);
-            setPendingPhone("");
-            proceedToPayment(payload);
-          }
-        }}
-        title={translate("Save Phone Number")}
-        description={translate("Save {phone} for future use?").replace(
-          "{phone}",
-          pendingPhone,
-        )}
-        confirmText={translate("Save")}
-        cancelText={translate("No")}
-        onConfirm={() => {
-          localStorage.setItem("userphoneno", pendingPhone);
-        }}
-      />
+      {savePhonePrompt}
 
       <DonationFilter
         open={filterOpen}

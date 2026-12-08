@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { trpcClient } from '@/utils/trpc';
 import { getGoogleIdToken, getStoredGoogleUser, setStoredGoogleAuth } from '@/utils/auth';
 import { showError, showSuccess } from '@/components/ToastrNotification';
+import { translate } from '@/utils/translations';
 import { GOOGLE_SESSION_EXPIRED } from '@/mutations/useDeathCharityMemberMutations';
 
 const MY_PROFILE_QUERY_KEY = ['google', 'getMyProfile'];
@@ -9,7 +10,8 @@ const MY_PROFILE_QUERY_KEY = ['google', 'getMyProfile'];
 export type GoogleProfileInput = {
   name: string;
   phone: string;
-  address: string;
+  // omitted = leave unchanged (the server treats an absent field as no change)
+  address?: string;
   // omitted while the IC is locked (account linked to a kariah registration)
   icnumber?: string;
 };
@@ -47,9 +49,8 @@ export function useUpdateMyGoogleProfile() {
       // The stored Google user keeps only profile fields — name is one of
       // them; phone/address/IC never go there.
       if (stored) setStoredGoogleAuth({ ...stored, name: profile.name });
-      // The payment forms pre-fill from this key (Settings > Phone Number).
-      if (profile.phone) localStorage.setItem('userphoneno', profile.phone);
-      else localStorage.removeItem('userphoneno');
+      // The phone lives only in the database (GoogleUser.phone, encrypted); the
+      // payment forms read it back with useMyGoogleProfile. No copy on the device.
       showSuccess('Profile updated.');
     },
     onError: (err: any) =>
@@ -57,6 +58,45 @@ export function useUpdateMyGoogleProfile() {
         err?.message === GOOGLE_SESSION_EXPIRED
           ? 'Please sign in with Google to continue.'
           : err?.message || 'Operation failed',
+      ),
+  });
+}
+
+// tRPC input errors arrive as a JSON list ([{ message, path }]); show its first message.
+const readableError = (message?: string) => {
+  try {
+    const parsed = JSON.parse(message ?? "");
+    if (Array.isArray(parsed) && parsed[0]?.message) return parsed[0].message;
+  } catch {
+    /* not JSON — use as is */
+  }
+  return message || 'Operation failed';
+};
+
+// Save just the phone number to the signed-in account (the payment forms'
+// "save phone" prompt). The server needs the name on every update, so the
+// current name is read first; address and IC are left unchanged.
+export function useSaveMyPhone() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (phone: string) => {
+      const googleIdToken = await getGoogleIdToken();
+      if (!googleIdToken) throw new Error(GOOGLE_SESSION_EXPIRED);
+      const current = await trpcClient.google.getMyProfile.mutate({ googleIdToken });
+      const name = current.name || getStoredGoogleUser()?.name || '';
+      return trpcClient.google.updateMyProfile.mutate({ googleIdToken, name, phone });
+    },
+    onSuccess: (profile) => {
+      const stored = getStoredGoogleUser();
+      queryClient.setQueryData([...MY_PROFILE_QUERY_KEY, stored?.id ?? null], profile);
+      showSuccess('Phone number saved to your account.');
+    },
+    // the payment still goes ahead (SavePhonePrompt), so say only what wasn't saved
+    onError: (err: any) =>
+      showError(
+        err?.message === GOOGLE_SESSION_EXPIRED
+          ? translate('Your phone number was not saved. Please sign in with Google again.')
+          : `${translate(readableError(err?.message))} ${translate('Your phone number was not saved.')}`,
       ),
   });
 }

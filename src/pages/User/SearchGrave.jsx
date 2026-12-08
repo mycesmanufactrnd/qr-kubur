@@ -14,6 +14,7 @@ import ShowNearLocation from "@/components/ShowNearLocation";
 import NoDataCardComponent from "@/components/NoDataCardComponent";
 import GraveCardList from "@/components/GraveCardList";
 import PullToRefresh from "@/components/mobile/PullToRefresh";
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
 
 export default function SearchGrave() {
   const location = useLocation();
@@ -116,11 +117,12 @@ export default function SearchGrave() {
 
   return (
     <div className="space-y-3 pb-6 px-1">
-      <BackKeyNavigation title={translate("Search Grave")} />
+      <BackKeyNavigation title={translate("Search Grave")} rightAction={<TourHelpButton id="SearchGrave" />} />
+      <PageTour id="SearchGrave" />
 
       {!defaultFilter.isFavorited && <ShowNearLocation />}
 
-      <div className="flex items-center gap-2 rounded-xl">
+      <div className="flex items-center gap-2 rounded-xl" data-tour="grave-filter">
         <AdvancedFilters
           parameter={[
             { label: translate("Name"), type: "text", searchColumn: "name" },
@@ -158,12 +160,13 @@ export default function SearchGrave() {
           <NoDataCardComponent isPage />
         ) : (
           <div className="space-y-4">
-            {gravesList.slice(0, displayedCount).map((grave) => (
-              <GraveCardList
-                key={grave.id}
-                grave={grave}
-                onFavoriteChange={() => setFavoriteVersion((prev) => prev + 1)}
-              />
+            {gravesList.slice(0, displayedCount).map((grave, i) => (
+              <div key={grave.id} data-tour={i === 0 ? "grave-card" : undefined}>
+                <GraveCardList
+                  grave={grave}
+                  onFavoriteChange={() => setFavoriteVersion((prev) => prev + 1)}
+                />
+              </div>
             ))}
 
             {displayedCount < gravesList.length && (

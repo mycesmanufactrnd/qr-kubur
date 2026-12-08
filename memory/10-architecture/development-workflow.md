@@ -11,6 +11,11 @@
 | `npm run dev` | plain `vite --host`, frontend only (needs a backend to talk to) |
 | `npm run docker:rebuild:all` | nuke volumes + rebuild everything — **destructive**, confirm before suggesting this to a user |
 
+`docker:restart:dev`, `docker:rebuild:dev`, `docker:rebuild:backend` all target
+`docker-compose.dev.yml` + `.env.dev` (fixed 2026-12-07; before that they silently ran the prod
+compose with the live `.env`). `docker:restart:dev` (`--force-recreate`) is the quick way to pick up
+`.env.dev` edits. The `docker:logs*`, `docker:up/down`, `docker:psql` scripts are still prod-file.
+
 Two env files: `.env` (prod shape) and `.env.dev` (dev shape) — both **gitignored**, not committed
 (`git ls-files` confirms neither is tracked). Don't assume values from one apply to the other
 (`POSTGRES_PORT` binding differs, see [[overview]]).

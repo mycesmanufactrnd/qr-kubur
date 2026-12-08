@@ -37,6 +37,7 @@ import {
   JenazahCaseStatus,
 } from "@/utils/enums";
 import { defaultTahlilStatus } from "@/utils/defaultformfields";
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
 
 const TAHLIL_STATUS = {
   [TahlilStatus.PENDING]: {
@@ -321,10 +322,11 @@ export default function StatusCheck() {
 
   return (
     <div className="min-h-screen pb-10">
-      <BackNavigation title={translate("Status Check")} />
+      <BackNavigation title={translate("Status Check")} rightAction={<TourHelpButton id="StatusCheck" />} />
+      <PageTour id="StatusCheck" />
 
       <div className="max-w-2xl mx-auto px-3 space-y-4">
-        <div className="flex gap-2 p-1 pb-2 bg-slate-100 dark:bg-slate-800 rounded-2xl">
+        <div data-tour="status-tabs" className="flex gap-2 p-1 pb-2 bg-slate-100 dark:bg-slate-800 rounded-2xl">
           <button
             onClick={() => setActiveTab("tahlil")}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${
@@ -376,7 +378,7 @@ export default function StatusCheck() {
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 space-y-3">
+            <div data-tour="status-search" className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 space-y-3">
               <div className="px-4 py-3 -mx-4 -mt-4 mb-0 border-b border-slate-100 dark:border-slate-700">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                   {translate("Application Search")}

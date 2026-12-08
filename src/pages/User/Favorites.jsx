@@ -12,6 +12,7 @@ import GraveCardList from "@/components/GraveCardList";
 import MosqueCardList from "@/components/MosqueCardList";
 import ListCardSkeletonComponent from "@/components/ListCardSkeletonComponent";
 import NoDataCardComponent from "@/components/NoDataCardComponent";
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
 
 export default function Favorites() {
   const [activeTab, setActiveTab] = useState("graves");
@@ -64,14 +65,15 @@ export default function Favorites() {
 
   return (
     <div className="space-y-3 pb-6 px-1">
-      <BackNavigation title={translate("Favorites")} />
+      <BackNavigation title={translate("Favorites")} rightAction={<TourHelpButton id="Favorites" />} />
+      <PageTour id="Favorites" />
 
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
         className="w-full px-1"
       >
-        <TabsList className="grid w-full grid-cols-3 dark:bg-gray-800">
+        <TabsList data-tour="favorites-tabs" className="grid w-full grid-cols-3 dark:bg-gray-800">
           <TabsTrigger
             value="graves"
             className="dark:text-gray-300 dark:data-[state=active]:bg-gray-700"

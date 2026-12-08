@@ -21,6 +21,8 @@ import {
 import { GOOGLE_SESSION_EXPIRED } from "@/mutations/useDeathCharityMemberMutations";
 import { formatICNumber } from "@/utils/helpers";
 import { translate } from "@/utils/translations";
+import { formatMyPhone, isValidPhone } from "@/utils/contactFormat";
+import { PhoneValidityHint } from "@/components/forms/ContactInputs";
 
 // Same limits as google.updateMyProfile's zod schema.
 const NAME_MAX = 100;
@@ -37,7 +39,7 @@ const validators = {
         ? "Name must be 100 characters or fewer."
         : null,
   phone: (v) =>
-    v.trim() && !PHONE_PATTERN.test(v.trim())
+    v.trim() && (!PHONE_PATTERN.test(v.trim()) || !isValidPhone(v))
       ? "Enter a valid phone number (digits, +, - and spaces)."
       : null,
   address: (v) =>
@@ -217,11 +219,12 @@ export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="0123456789"
-            maxLength={20}
-            onChange={(e) => setField("phone", e.target.value)}
+            placeholder="012-3456789"
+            maxLength={16}
+            onChange={(e) => setField("phone", formatMyPhone(e.target.value))}
             className={inputClass}
           />
+          {!errors.phone && <PhoneValidityHint value={form.phone} />}
         </Field>
 
         <Field

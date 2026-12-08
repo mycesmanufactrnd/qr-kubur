@@ -26,6 +26,7 @@ import { showSuccess } from "@/components/ToastrNotification";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
 
 const css = `
   @keyframes scanMove {
@@ -201,7 +202,8 @@ export default function ScanQR() {
   return (
     <div className="min-h-screen">
       <style>{css}</style>
-      <BackNavigation title={translate("Scan QR Code")} />
+      <BackNavigation title={translate("Scan QR Code")} rightAction={<TourHelpButton id="ScanQR" />} />
+      <PageTour id="ScanQR" />
 
       <div className="max-w-2xl mx-auto px-4 pt-4 space-y-4">
         {!result && (
@@ -282,6 +284,7 @@ export default function ScanQR() {
                 </p>
 
                 <button
+                  data-tour="scan-open"
                   onClick={() => setScanning(true)}
                   disabled={loading}
                   className="flex items-center gap-2.5 px-8 py-3.5 rounded-2xl bg-white text-emerald-700 text-sm font-bold shadow-lg shadow-black/20 active:opacity-80 transition-all disabled:opacity-50 mb-4"
@@ -461,7 +464,7 @@ export default function ScanQR() {
         )}
 
         {!result && !scanning && (
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+          <div data-tour="scan-howto" className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
                 {translate("How to use")}

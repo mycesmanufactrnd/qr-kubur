@@ -34,6 +34,7 @@ import { translate } from "@/utils/translations";
 import { createPageUrl } from "@/utils";
 import BackNavigation from "@/components/BackNavigation";
 import DirectionButton from "@/components/DirectionButton";
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -137,9 +138,10 @@ export default function MapView() {
 
   return (
     <div className="flex flex-col bg-background">
-      <BackNavigation title={translate("Map View")} />
+      <BackNavigation title={translate("Map View")} rightAction={<TourHelpButton id="MapView" />} />
+      <PageTour id="MapView" />
       <div className="relative z-[1000] flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border bg-background dark:bg-slate-900">
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap" data-tour="map-filters">
           <button
             onClick={() => toggleCategory("mosque")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
@@ -172,7 +174,7 @@ export default function MapView() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2" data-tour="map-state">
           <Select
             value={selectedState ?? activeState}
             onValueChange={handleStateChange}
@@ -199,6 +201,7 @@ export default function MapView() {
 
       <div
         className="relative"
+        data-tour="map-area"
         style={{ height: "calc(100dvh - 230px)", overflow: "hidden" }}
       >
         {locationDenied ? (

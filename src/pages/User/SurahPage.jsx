@@ -16,7 +16,9 @@ import {
 } from "@/components/ui/select";
 
 import BackNavigation from "@/components/BackNavigation";
-import PDFViewer from "@/components/PDFViewer";
+import TahlilPage from "@/pages/User/Tahlil/TahlilPage";
+import DoaTahlilPage from "@/pages/User/Tahlil/DoaTahlilPage";
+import TalqinPage from "@/pages/User/Tahlil/TalqinPage";
 
 const TABS = [
   { value: "tahlil", label: "Tahlil" },
@@ -25,12 +27,6 @@ const TABS = [
   { value: "surah", label: "Surah" },
 ];
 
-// Bundled PDFs
-const PDF_FILES = {
-  tahlil: "/Tahlil.pdf",
-  doa: "/DoaTahlil.pdf",
-  talqin: "/Talqin.pdf",
-};
 
 function Section({ title, accent = "emerald", children }) {
   const colors = {
@@ -358,125 +354,10 @@ export default function SurahPage() {
           </div>
         )}
 
-        {/* DOA TAHLIL */}
-        {activeTab === "doa" && (
-          <div
-            className="
-            bg-white
-            dark:bg-slate-800
-            rounded-2xl
-            shadow-sm
-            border
-            border-slate-100
-            dark:border-slate-700
-            overflow-hidden
-          "
-          >
-            <div
-              className="
-              px-4
-              py-3
-              border-b
-              border-slate-100
-              dark:border-slate-700
-            "
-            >
-              <p
-                className="
-                text-[11px]
-                font-semibold
-                uppercase
-                tracking-widest
-                text-emerald-600
-              "
-              >
-                {translate("Doa Tahlil")}
-              </p>
-            </div>
-
-            <PDFViewer src={PDF_FILES.doa} title="Doa Tahlil PDF" />
-          </div>
-        )}
-
-        {/* TAHLIL */}
-        {activeTab === "tahlil" && (
-          <div
-            className="
-            bg-white
-            dark:bg-slate-800
-            rounded-2xl
-            shadow-sm
-            border
-            border-slate-100
-            dark:border-slate-700
-            overflow-hidden
-          "
-          >
-            <div
-              className="
-              px-4
-              py-3
-              border-b
-              border-slate-100
-              dark:border-slate-700
-            "
-            >
-              <p
-                className="
-                text-[11px]
-                font-semibold
-                uppercase
-                tracking-widest
-                text-emerald-600
-              "
-              >
-                {translate("Tahlil")}
-              </p>
-            </div>
-
-            <PDFViewer src={PDF_FILES.tahlil} title="Tahlil PDF" />
-          </div>
-        )}
-
-        {/* TALQIN */}
-        {activeTab === "talqin" && (
-          <div
-            className="
-            bg-white
-            dark:bg-slate-800
-            rounded-2xl
-            shadow-sm
-            border
-            border-slate-100
-            dark:border-slate-700
-            overflow-hidden
-          "
-          >
-            <div
-              className="
-              px-4
-              py-3
-              border-b
-              border-slate-100
-              dark:border-slate-700
-            "
-            >
-              <p
-                className="
-                text-[11px]
-                font-semibold
-                uppercase
-                tracking-widest
-                text-emerald-600
-              "
-              >
-                {translate("Talqin")}
-              </p>
-            </div>
-
-            <PDFViewer src={PDF_FILES.talqin} title="Talqin PDF" />
-          </div>
-        )}
+        {/* TAHLIL / DOA TAHLIL / TALQIN — text pages in pages/User/Tahlil/ */}
+        {activeTab === "tahlil" && <TahlilPage />}
+        {activeTab === "doa" && <DoaTahlilPage />}
+        {activeTab === "talqin" && <TalqinPage />}
 
         {/* FOOTER */}
         <p

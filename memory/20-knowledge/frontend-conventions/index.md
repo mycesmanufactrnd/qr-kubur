@@ -12,5 +12,14 @@
   `deathcharitymember` (2026-11-30): Google sign-in gate on submit, the narrow public status lookup,
   `getMyKariah` for the user's own card + family members (`?mode=family`), no device save, the org-scoped admin approve page (Reject
   hidden), and the `refetchOnMount` / `UNAUTHORIZED` pitfalls.
+- **[[onboarding-tour|onboarding-tour.md]]** -> Fresh-install welcome tour on `UserDashboard`
+  (public users only): the localStorage flags, skip = seen, sign-in at the end, `TourDemo` demo
+  pages for Google-gated features, the Android permission wait, and a headless-testing pitfall.
+- **[[burial-simulations|burial-simulations.md]]** -> Animated step simulations on the Burial
+  Guidance page: page wrapper + controlled guide, the shared SVG design system, captions resolved
+  from `TABS` by `ref`, the player clock, modesty rules and the qiblah geometry.
+- **[[contact-inputs|contact-inputs.md]]** -> Phone/email masks + live validity on user pages
+  (`contactFormat.js`, `ContactInputs.jsx`, TextInputForm isPhone/isEmail) and the account-phone save
+  prompt.
 
 Parent: [[../index|20-knowledge/]].

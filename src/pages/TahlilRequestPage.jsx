@@ -56,8 +56,8 @@ import { useSearchParams } from "react-router-dom";
 import TextInputForm from "@/components/forms/TextInputForm.jsx";
 import PaymentSuccessfulComponent from "@/components/PaymentSuccessfulComponent";
 import { getStoredGoogleUser, userGoogleAccess } from "@/utils/auth";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import { translate } from "@/utils/translations";
+import { useAccountPhone, useSavePhonePrompt } from "@/components/SavePhonePrompt";
 
 const CUSTOM_SERVICE_KEY = "custom";
 
@@ -92,9 +92,12 @@ export default function TahlilRequestPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submittedDeceasedNames, setSubmittedDeceasedNames] = useState([]);
   const [paidOrderNo, setPaidOrderNo] = useState(null);
-  const [showSavePhoneDialog, setShowSavePhoneDialog] = useState(false);
-  const [pendingPayload, setPendingPayload] = useState(null);
-  const [pendingPhone, setPendingPhone] = useState("");
+  // phone pre-fill from the signed-in Google account (database); on submit, offer to
+  // save a typed phone to the account (components/SavePhonePrompt.jsx)
+  const { phone: accountPhone } = useAccountPhone();
+  const { askToSave, prompt: savePhonePrompt } = useSavePhonePrompt((payload) =>
+    proceedToPayment(payload),
+  );
 
   const status_id = searchParams.get("status_id");
   const order_id = searchParams.get("order_id");
@@ -185,11 +188,8 @@ export default function TahlilRequestPage() {
   }, [preSelectedDeadPerson]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("userphoneno");
-    if (saved && !watch("requestorphoneno")) {
-      setValue("requestorphoneno", saved);
-    }
-  }, []);
+    if (accountPhone && !watch("requestorphoneno")) setValue("requestorphoneno", accountPhone);
+  }, [accountPhone]);
 
   const selectedTahfiz = useMemo(
     () => tahfizCenters.find((c) => c.id === Number(tahfizId)) || null,
@@ -538,14 +538,7 @@ export default function TahlilRequestPage() {
     };
 
     const phone = formData.requestorphoneno?.trim();
-    const savedPhone = localStorage.getItem("userphoneno");
-
-    if (phone && phone !== savedPhone) {
-      setPendingPayload(tahlilRequest);
-      setPendingPhone(phone);
-      setShowSavePhoneDialog(true);
-      return;
-    }
+    if (askToSave(phone, tahlilRequest)) return;
 
     await proceedToPayment(tahlilRequest);
   };
@@ -767,6 +760,7 @@ export default function TahlilRequestPage() {
                 name="requestoremail"
                 control={control}
                 label={translate("Email")}
+                isEmail
                 required
                 errors={errors}
               />
@@ -774,6 +768,7 @@ export default function TahlilRequestPage() {
                 name="requestorphoneno"
                 control={control}
                 label={translate("Phone No")}
+                isPhone
                 required
                 errors={errors}
               />
@@ -968,29 +963,7 @@ export default function TahlilRequestPage() {
         </form>
       </div>
 
-      <ConfirmDialog
-        isMobile
-        open={showSavePhoneDialog}
-        onOpenChange={(open) => {
-          setShowSavePhoneDialog(open);
-          if (!open && pendingPayload) {
-            const payload = pendingPayload;
-            setPendingPayload(null);
-            setPendingPhone("");
-            proceedToPayment(payload);
-          }
-        }}
-        title={translate("Save Phone Number")}
-        description={translate("Save {phone} for future use?").replace(
-          "{phone}",
-          pendingPhone,
-        )}
-        confirmText={translate("Save")}
-        cancelText={translate("No")}
-        onConfirm={() => {
-          localStorage.setItem("userphoneno", pendingPhone);
-        }}
-      />
+      {savePhonePrompt}
 
       <Dialog
         open={familyPickerOpen}

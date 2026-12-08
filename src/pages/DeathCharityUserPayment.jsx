@@ -27,7 +27,6 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import PageLoadingComponent from "@/components/PageLoadingComponent";
 import NoDataCardComponent from "@/components/NoDataCardComponent";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import { createPageUrl } from "@/utils";
 import { showError, showSuccess } from "@/components/ToastrNotification";
 import { useGetDeathCharityByMosque } from "@/mutations/useDeathCharityMutations";
@@ -53,6 +52,9 @@ import {
 import PaymentSuccessfulComponent from "@/components/PaymentSuccessfulComponent";
 import { translate } from "@/utils/translations";
 import { getStoredGoogleUser } from "@/utils/auth";
+import { useAccountPhone, useSavePhonePrompt } from "@/components/SavePhonePrompt";
+import { EmailInput, PhoneInput } from "@/components/forms/ContactInputs";
+import { isValidEmail } from "@/utils/contactFormat";
 
 const PAYMENT_PLAN = {
   REGISTER_ONLY: "register_only",
@@ -105,9 +107,12 @@ export default function DeathCharityUserPayment() {
     PAYMENT_PLAN.REGISTER_AND_YEARLY,
   );
   const [submitError, setSubmitError] = useState("");
-  const [showSavePhoneDialog, setShowSavePhoneDialog] = useState(false);
-  const [pendingPayload, setPendingPayload] = useState(null);
-  const [pendingPhone, setPendingPhone] = useState("");
+  // phone pre-fill from the signed-in Google account (database); on submit, offer to
+  // save a typed phone to the account (components/SavePhonePrompt.jsx)
+  const { phone: accountPhone } = useAccountPhone();
+  const { askToSave, prompt: savePhonePrompt } = useSavePhonePrompt((payload) =>
+    proceedToPayment(payload),
+  );
 
   // showCameraMode : camera UI is visible
   // capturedImage  : base64 data-URL of the frozen frame shown as still preview after capture
@@ -132,11 +137,10 @@ export default function DeathCharityUserPayment() {
   });
 
   useEffect(() => {
-    const saved = localStorage.getItem("userphoneno");
-    if (saved) {
-      setRegistrationForm((prev) => ({ ...prev, phone: prev.phone || saved }));
+    if (accountPhone) {
+      setRegistrationForm((prev) => ({ ...prev, phone: prev.phone || accountPhone }));
     }
-  }, []);
+  }, [accountPhone]);
 
   const createBillMutation = trpc.billplz.createBill.useMutation();
   const saveTransactionAccountMutation =
@@ -762,14 +766,11 @@ export default function DeathCharityUserPayment() {
     };
 
     const phone = (selectedMember?.phone || registrationForm.phone)?.trim();
-    const savedPhone = localStorage.getItem("userphoneno");
-
-    if (phone && phone !== savedPhone) {
-      setPendingPayload(paymentData);
-      setPendingPhone(phone);
-      setShowSavePhoneDialog(true);
+    if (!isValidEmail(registrationForm.email)) {
+      showError(translate("Please enter a valid email."));
       return;
     }
+    if (askToSave(phone, paymentData)) return;
 
     await proceedToPayment(paymentData);
   };
@@ -1061,26 +1062,20 @@ export default function DeathCharityUserPayment() {
             </div>
             <div className="space-y-2">
               <Label>{translate("Phone Number")}</Label>
-              <Input
+              <PhoneInput
                 value={registrationForm.phone}
-                onChange={(event) =>
-                  setRegistrationForm((prev) => ({
-                    ...prev,
-                    phone: event.target.value,
-                  }))
+                onChange={(phone) =>
+                  setRegistrationForm((prev) => ({ ...prev, phone }))
                 }
                 placeholder={translate("Optional")}
               />
             </div>
             <div className="space-y-2">
               <Label>{translate("Email")}</Label>
-              <Input
+              <EmailInput
                 value={registrationForm.email}
-                onChange={(event) =>
-                  setRegistrationForm((prev) => ({
-                    ...prev,
-                    email: event.target.value,
-                  }))
+                onChange={(email) =>
+                  setRegistrationForm((prev) => ({ ...prev, email }))
                 }
                 placeholder={translate("Optional")}
               />
@@ -1388,26 +1383,7 @@ export default function DeathCharityUserPayment() {
         </CardContent>
       </Card>
 
-      <ConfirmDialog
-        isMobile
-        open={showSavePhoneDialog}
-        onOpenChange={(open) => {
-          setShowSavePhoneDialog(open);
-          if (!open && pendingPayload) {
-            const payload = pendingPayload;
-            setPendingPayload(null);
-            setPendingPhone("");
-            proceedToPayment(payload);
-          }
-        }}
-        title={translate("Save Phone Number")}
-        description={translate("Save {phone} for future use?").replace("{phone}", pendingPhone)}
-        confirmText={translate("Save")}
-        cancelText={translate("No")}
-        onConfirm={() => {
-          localStorage.setItem("userphoneno", pendingPhone);
-        }}
-      />
+      {savePhonePrompt}
     </div>
   );
 }

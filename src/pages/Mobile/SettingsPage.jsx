@@ -24,8 +24,9 @@ import {
   BookOpen,
   LayoutDashboard,
   UserPen,
+  Compass,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { restartTour } from "@/utils/onboarding";
 import {
   Select,
   SelectContent,
@@ -126,10 +127,6 @@ export default function SettingsPageMobile() {
   const [googleUser, setGoogleUser] = useState(null);
   const [gpsPermission, setGpsPermission] = useState("unknown");
   const [requestingGps, setRequestingGps] = useState(false);
-  const [savedPhone, setSavedPhone] = useState(
-    () => localStorage.getItem("userphoneno") || "",
-  );
-  const [phoneDraft, setPhoneDraft] = useState(savedPhone);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const { login, loading, error } = useLoginGoogle();
@@ -461,10 +458,8 @@ export default function SettingsPageMobile() {
             open={profileOpen}
             onOpenChange={setProfileOpen}
             onSaved={(profile) => {
-              // the hook already updated the stored user and userphoneno
+              // the hook already updated the stored user (the phone is saved to the account only)
               setGoogleUser((prev) => (prev ? { ...prev, name: profile.name } : prev));
-              setSavedPhone(profile.phone || "");
-              setPhoneDraft(profile.phone || "");
             }}
           />
         )}
@@ -571,38 +566,6 @@ export default function SettingsPageMobile() {
           </div>
         </SectionCard>
 
-        <SectionCard title={translate("Phone Number")}>
-          <div className="px-4 py-3 space-y-2">
-            <p className="text-xs text-slate-400 dark:text-slate-500">
-              {translate("Saved phone number used to pre-fill payment forms.")}
-            </p>
-            <div className="flex gap-2">
-              <Input
-                placeholder="0123456789"
-                value={phoneDraft}
-                onChange={(e) => setPhoneDraft(e.target.value)}
-                className="h-9 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm flex-1"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  const trimmed = phoneDraft.trim();
-                  if (trimmed) {
-                    localStorage.setItem("userphoneno", trimmed);
-                    setSavedPhone(trimmed);
-                  } else {
-                    localStorage.removeItem("userphoneno");
-                    setSavedPhone("");
-                  }
-                  showSuccess("Phone No.", "update");
-                }}
-                className="px-4 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold active:opacity-80 transition-opacity shrink-0"
-              >
-                {translate("Save")}
-              </button>
-            </div>
-          </div>
-        </SectionCard>
 
         <SectionCard title={translate("Display")}>
           <SelectRow
@@ -709,6 +672,16 @@ export default function SettingsPageMobile() {
         </SectionCard>
 
         <SectionCard title={translate("Guides")}>
+          {!currentUser && (
+            <NavRow
+              icon={Compass}
+              label={translate("Replay app tour")}
+              action={() => {
+                restartTour();
+                navigate(createPageUrl("UserDashboard"));
+              }}
+            />
+          )}
           {(!currentUser || !!googleUser || isSuperAdmin) && (
             <NavRow
               icon={BookOpen}

@@ -18,6 +18,7 @@ import { trpc } from "@/utils/trpc";
 import { ImageViewer } from "@/components/ImageViewer";
 import ListCardSkeletonComponent from "@/components/ListCardSkeletonComponent";
 import NoDataCardComponent from "@/components/NoDataCardComponent";
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
 
 const SectionTitle = ({ children }) => (
   <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 pb-1 border-b border-slate-100 dark:border-slate-700">
@@ -91,7 +92,8 @@ export default function GraveService() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <BackNavigation title={translate("Grave Service")} />
+      <BackNavigation title={translate("Grave Service")} rightAction={<TourHelpButton id="GraveService" />} />
+      <PageTour id="GraveService" />
 
       <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-6">
         <div className="flex items-center gap-3">
@@ -108,7 +110,7 @@ export default function GraveService() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-4">
+        <div data-tour="grave-service-location" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-4">
           <SectionTitle>{translate("Select Location")}</SectionTitle>
 
           <SelectForm
@@ -148,7 +150,7 @@ export default function GraveService() {
             title={translate("No graves found in this state")}
           />
         ) : (
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-3">
+          <div data-tour="grave-service-list" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-3">
             <SectionTitle>{translate("Available Grave Services")}</SectionTitle>
 
             {isServicesLoading ? (

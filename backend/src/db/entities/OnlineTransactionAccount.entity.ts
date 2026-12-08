@@ -33,7 +33,6 @@ export class OnlineTransactionAccount {
   @Column("decimal", { precision: 18, scale: 2 })
   amount!: number;
   // App: Amount for the transaction (split)
-  // ToyyibPay: amount
 
   @Column({
     type: "enum",

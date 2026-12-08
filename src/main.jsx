@@ -11,6 +11,15 @@ import {
 } from "@tanstack/react-query";
 import { trpc, trpcClient } from "@/utils/trpc";
 
+// The payer phone used to be kept on the device ("userphoneno", plaintext). It now lives
+// only on the Google account in the database (components/SavePhonePrompt.jsx), so drop
+// any old copy (PDPA: no stray personal data on the device).
+try {
+  localStorage.removeItem("userphoneno");
+} catch {
+  /* storage unavailable — nothing to clean */
+}
+
 const prodDSN = "https://5a7c34e38f15887e618432aa8004637d@o4511261315039232.ingest.de.sentry.io/4511261317922896";
 const devDSN = "";
 

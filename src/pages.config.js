@@ -14,6 +14,7 @@ import ImpersonateUser from '@/pages/ImpersonateUser';
 
 import ScanQR from '@/pages/ScanQR';
 import FamilyTree from '@/pages/User/FamilyTree';
+import TourDemo from '@/pages/User/TourDemo';
 import Favorites from '@/pages/User/Favorites';
 import SearchGrave from '@/pages/User/SearchGrave';
 import UserKariahRegistration from '@/pages/User/UserKariahRegistration';
@@ -21,13 +22,13 @@ import MyKariahMosques from '@/pages/User/MyKariahMosques.jsx';
 import GraveDetails from '@/pages/GraveDetails';
 import GraveService from '@/pages/GraveService';
 import DeadPersonDetails from '@/pages/DeadPersonDetails';
-import SearchTahfiz from '@/pages/SearchTahfiz';
+import SearchTahfiz from '@/pages/User/SearchTahfiz';
 import TahfizDetails from '@/pages/TahfizDetails';
-import SearchHeritage from '@/pages/SearchHeritage';
+import SearchHeritage from '@/pages/User/SearchHeritage';
 import HeritageDetails from '@/pages/HeritageDetails';
-import SearchWaqf from '@/pages/SearchWaqf';
+import SearchWaqf from '@/pages/User/SearchWaqf';
 import WaqfDetail from '@/pages/WaqfDetail.jsx';
-import SearchMosque from '@/pages/SearchMosque.jsx';
+import SearchMosque from '@/pages/User/SearchMosque.jsx';
 import MosqueDetails from '@/pages/MosqueDetails.jsx';
 import OrganisationDetails from '@/pages/OrganisationDetails.jsx';
 import MapView from '@/pages/MapView.jsx';
@@ -40,11 +41,11 @@ import StatusCheck from '@/pages/User/StatusCheck';
 
 import TahlilRequestPage from '@/pages/TahlilRequestPage';
 import ChooseTahfizForTahlil from '@/pages/User/ChooseTahfizForTahlil';
-import SearchTahlil from '@/pages/SearchTahlil';
+import SearchTahlil from '@/pages/User/SearchTahlil';
 import CheckTahlilStatus from '@/pages/User/CheckTahlilStatus';
 
 import SurahPage from '@/pages/User/SurahPage';
-import BurialGuidance from '@/pages/BurialGuidance.jsx';
+import BurialGuidance from '@/pages/User/BurialGuidance/BurialGuidancePage.jsx';
 import JenazahEmergencyRequest from '@/pages/User/JenazahEmergencyRequest.jsx';
 import IslamicCalendar from '@/pages/IslamicCalendar.jsx';
 import DailyDua from '@/pages/ExtraFeatures/DailyDua.jsx';
@@ -159,6 +160,7 @@ export const PAGES = {
     "CheckTahlilStatus": CheckTahlilStatus,
 
     "FamilyTree": FamilyTree,
+    "TourDemo": TourDemo,
     "SurahPage": SurahPage,
     "BurialGuidance": BurialGuidance,
     "JenazahEmergencyRequest": JenazahEmergencyRequest,

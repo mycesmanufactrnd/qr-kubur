@@ -50,6 +50,7 @@ import { translate } from "@/utils/translations";
 import { getStoredGoogleUser } from "@/utils/auth";
 import { formatRM } from "@/utils/helpers";
 import { generateJenazahCasePdf } from "@/components/PDF/JenazahCase";
+import { useAccountPhone } from "@/components/SavePhonePrompt";
 
 const toDateInputValue = (d) => d.toISOString().split("T")[0];
 
@@ -220,12 +221,11 @@ export default function JenazahEmergencyRequest() {
   const icSearch = watch("icSearch");
   const burialdate = watch("burialdate");
 
+  // heir phone pre-fill from the signed-in Google account (database)
+  const { phone: accountPhone } = useAccountPhone();
   useEffect(() => {
-    const saved = localStorage.getItem("userphoneno");
-    if (saved && !watch("heirphoneno")) {
-      setValue("heirphoneno", saved);
-    }
-  }, []);
+    if (accountPhone && !watch("heirphoneno")) setValue("heirphoneno", accountPhone);
+  }, [accountPhone]);
 
   const [pageStep, setPageStep] = useState(1);
   const [isOutOfArea, setIsOutOfArea] = useState(null);
@@ -379,7 +379,7 @@ export default function JenazahEmergencyRequest() {
     setValue("icnumber", "");
     setValue("phone", "");
     setValue("heirname", "");
-    setValue("heirphoneno", localStorage.getItem("userphoneno") || "");
+    setValue("heirphoneno", accountPhone || "");
     setValue("causeofdeath", "");
     setValue("userremarks", "");
     setValue("deathconfirmationphotourl", "");

@@ -2,6 +2,7 @@
 import z from "zod";
 import { protectedProcedure, publicProcedure, router } from "../trpc.js";
 import { rateLimited } from "../middleware/rateLimit.js";
+import { maskEmail, maskPhone } from "../helpers/maskContact.js";
 import { AppDataSource } from "../datasource.js";
 import { GoogleUserRecord, Quotation } from "../db/entities.js";
 import { quotationSchema } from "../schemas/quotationSchema.js";
@@ -50,7 +51,7 @@ export const quotationRouter = router({
     .input(z.object({ referenceno: z.string() }))
     .query(async ({ input }) => {
       const repo = AppDataSource.getRepository(Quotation);
-      return repo.findOne({
+      const quotation = await repo.findOne({
         where: { referenceno: input.referenceno },
         select: {
           id: true,
@@ -69,6 +70,13 @@ export const quotationRouter = router({
         },
         relations: { organisation: true, deadperson: true },
       });
+      if (!quotation) return quotation;
+      // public lookup by reference no — only a partial phone/email leaves the server (PDPA)
+      return {
+        ...quotation,
+        payeremail: maskEmail(quotation.payeremail),
+        payerphone: maskPhone(quotation.payerphone),
+      };
     }),
 
   getPaginated: protectedProcedure

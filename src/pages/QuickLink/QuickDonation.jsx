@@ -14,11 +14,13 @@ import { trpc } from "@/utils/trpc";
 import { validateFields } from "@/utils/validations";
 import { defaultDonationField } from "@/utils/defaultformfields";
 import PageLoadingComponent from "@/components/PageLoadingComponent";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { translate } from "@/utils/translations";
 import { getStoredGoogleUser, userGoogleAccess } from "@/utils/auth";
 import { createPageUrl } from "@/utils";
+import { useAccountPhone, useSavePhonePrompt } from "@/components/SavePhonePrompt";
+import { EmailInput, PhoneInput } from "@/components/forms/ContactInputs";
+import { isValidEmail } from "@/utils/contactFormat";
 
 function Section({
   title,
@@ -59,9 +61,12 @@ export default function QuickDonation() {
     : null;
 
   const [loadingPayment, setLoadingPayment] = useState(false);
-  const [showSavePhoneDialog, setShowSavePhoneDialog] = useState(false);
-  const [pendingPayload, setPendingPayload] = useState(null);
-  const [pendingPhone, setPendingPhone] = useState("");
+  // phone pre-fill from the signed-in Google account (database); on submit, offer to
+  // save a typed phone to the account (components/SavePhonePrompt.jsx)
+  const { phone: accountPhone } = useAccountPhone();
+  const { askToSave, prompt: savePhonePrompt } = useSavePhonePrompt((payload) =>
+    proceedToPayment(payload),
+  );
 
   const { data: mosque, isLoading: isMosqueLoading } =
     useGetMosqueById(mosqueId);
@@ -94,9 +99,8 @@ export default function QuickDonation() {
   }, [googleUser]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("userphoneno");
-    if (saved && !watch("donorphoneno")) setValue("donorphoneno", saved);
-  }, []);
+    if (accountPhone && !watch("donorphoneno")) setValue("donorphoneno", accountPhone);
+  }, [accountPhone]);
 
   const baseAmount = useMemo(
     () => Number(customAmount || amount) || 0,
@@ -234,13 +238,11 @@ export default function QuickDonation() {
       return;
     }
     const phone = (formData.donorphoneno || "").trim();
-    const savedPhone = localStorage.getItem("userphoneno");
-    if (phone && phone !== savedPhone) {
-      setPendingPayload(formData);
-      setPendingPhone(phone);
-      setShowSavePhoneDialog(true);
+    if (!isValidEmail(formData.donoremail)) {
+      showError(translate("Please enter a valid email."));
       return;
     }
+    if (askToSave(phone, formData)) return;
     await proceedToPayment(formData);
   };
 
@@ -450,16 +452,16 @@ export default function QuickDonation() {
                 onChange={(e) => setValue("donorname", e.target.value)}
                 className="h-10 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm"
               />
-              <Input
+              <EmailInput
                 placeholder={translate("Email")}
                 value={donoremail}
-                onChange={(e) => setValue("donoremail", e.target.value)}
+                onChange={(v) => setValue("donoremail", v)}
                 className="h-10 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm"
               />
-              <Input
+              <PhoneInput
                 placeholder={translate("Phone No")}
                 value={donorphoneno}
-                onChange={(e) => setValue("donorphoneno", e.target.value)}
+                onChange={(v) => setValue("donorphoneno", v)}
                 className="h-10 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm"
               />
               <Textarea
@@ -494,29 +496,7 @@ export default function QuickDonation() {
         </form>
       </div>
 
-      <ConfirmDialog
-        isMobile
-        open={showSavePhoneDialog}
-        onOpenChange={(open) => {
-          setShowSavePhoneDialog(open);
-          if (!open && pendingPayload) {
-            const payload = pendingPayload;
-            setPendingPayload(null);
-            setPendingPhone("");
-            proceedToPayment(payload);
-          }
-        }}
-        title={translate("Save Phone Number")}
-        description={translate("Save {phone} for future use?").replace(
-          "{phone}",
-          pendingPhone,
-        )}
-        confirmText={translate("Save")}
-        cancelText={translate("No")}
-        onConfirm={() => {
-          localStorage.setItem("userphoneno", pendingPhone);
-        }}
-      />
+      {savePhonePrompt}
     </div>
   );
 }

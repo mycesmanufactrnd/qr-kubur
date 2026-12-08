@@ -1,6 +1,7 @@
 // @ts-nocheck
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import {
   BookOpen,
   Star,
@@ -36,6 +37,19 @@ import { HIJRI_MONTHS, FAMILY_RELATION_LABEL_KEYS } from "@/utils/enums";
 import doaBanners from "./DailyDoaBanner";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useFirstInstallPermissions } from "@/hooks/useFirstInstallPermissions";
+import AppTour from "@/components/onboarding/AppTour";
+import {
+  ONBOARDING_PERMISSIONS_DONE_EVENT,
+  isOnboardingPermissionsDone,
+  queueTourForFreshInstall,
+  isTourActive,
+  hasStaffSession,
+  getTourResumeStep,
+  setTourResumeStep,
+  markTourDone,
+  startPageTour,
+  restartTour,
+} from "@/utils/onboarding";
 import {
   useMyKariahMembership,
   kariahStatusOf,
@@ -55,6 +69,14 @@ const KARIAH_STATUS_COLORS = {
 
 const todayDoa =
   doaBanners[Math.floor(Date.now() / 86400000) % doaBanners.length];
+
+// Google-sign-in features: during the welcome tour they open a demo page
+// (pages/User/TourDemo.jsx) with sample data instead of the sign-in gate.
+const DEMO_FEATURE_BY_PAGE = {
+  FamilyTree: "family",
+  SubmitSuggestion: "suggestion",
+  MyKariahMosques: "kariah",
+};
 
 function getHijriDate(gregorianDate) {
   const islamicEpoch = 1948440;
@@ -378,7 +400,16 @@ export default function UserDashboard() {
   const [nextGoogleLoginPage, setNextGoogleLoginPage] = useState(null);
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
   const { pullY, refreshing, threshold } = usePullToRefresh();
+  // Runs during the first render, i.e. before useFirstInstallPermissions'
+  // effect marks the prompts answered — that is how a fresh install is told
+  // apart from an existing user.
+  useState(() => queueTourForFreshInstall());
   useFirstInstallPermissions();
+  const [tourOpen, setTourOpen] = useState(false);
+  const tourOpenRef = useRef(false);
+  tourOpenRef.current = tourOpen;
+  const [signInMessage, setSignInMessage] = useState("");
+  const [tourConfirmOpen, setTourConfirmOpen] = useState(false);
   // the signed-in Google user's kariah membership (pending or approved)
   const { data: myKariah } = useMyKariahMembership();
   // main member + family, one card per mosque (members can sit at different mosques)
@@ -399,8 +430,236 @@ export default function UserDashboard() {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
+  // ── Welcome tour (public users only) ──────────────────────────────────
+  // Starts on a fresh install (or after "Replay app tour" in Settings). On
+  // Android it waits until the location + notification prompts are answered,
+  // since a permission dialog would sit on top of it.
   useEffect(() => {
-    const handleExitRequest = () => setExitConfirmOpen(true);
+    if (!isTourActive() || hasStaffSession()) return;
+    let timer;
+    const start = () => {
+      timer = setTimeout(() => setTourOpen(true), 600);
+    };
+    if (!Capacitor.isNativePlatform() || isOnboardingPermissionsDone()) {
+      start();
+    } else {
+      window.addEventListener(ONBOARDING_PERMISSIONS_DONE_EVENT, start, {
+        once: true,
+      });
+    }
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(ONBOARDING_PERMISSIONS_DONE_EVENT, start);
+    };
+  }, []);
+
+  const openSignIn = (page, message = "") => {
+    setNextGoogleLoginPage(page);
+    setSignInMessage(message);
+    setGoogleAuthGateOpen(true);
+  };
+
+  // Finished or skipped: both count as "seen", so it never auto-runs again.
+  // Either way, offer the Google sign-in (closing it is fine — every gated
+  // feature still asks again later).
+  const closeTour = () => {
+    markTourDone();
+    setTourOpen(false);
+    if (!getStoredGoogleUser()?.id) {
+      openSignIn(
+        null,
+        translate(
+          "Sign in with Google to save your late family members, register as a Kariah member and send suggestions.",
+        ),
+      );
+    }
+  };
+
+  // demo: { page, kind } — "page" opens the real page with its walkthrough
+  // (components/onboarding/pageTours.jsx); "sample" opens the sample-data TourDemo page
+  // for features that need a Google sign-in.
+  const realPage = (page) => ({ page, kind: "page" });
+  const sample = (page) => ({ page, kind: "sample" });
+
+  const tourSteps = [
+    {
+      id: "welcome",
+      title: translate("Welcome to QubuR"),
+      body: translate(
+        "Find graves, get funeral help and stay connected with your mosque, all in one app. Here is a quick look around.",
+      ),
+    },
+    {
+      id: "emergency",
+      target: "emergency",
+      title: translate("Permohonan Pengurusan Jenazah"),
+      body: translate(
+        "When a family member passes away, submit an urgent funeral management request here.",
+      ),
+    },
+    {
+      id: "quick-actions",
+      target: "quick-actions",
+      title: translate("Quick Actions"),
+      body: translate(
+        "Request tahlil, book grave services, register as a Kariah member, check the status of your requests and more.",
+      ),
+    },
+    {
+      id: "tahlil",
+      target: "qa-SearchTahlil",
+      demo: realPage("SearchTahlil"),
+      title: translate("Request Tahlil"),
+      body: translate("Ask a tahfiz centre to hold a tahlil for your late family member."),
+    },
+    {
+      id: "grave-service",
+      target: "qa-GraveService",
+      demo: realPage("GraveService"),
+      title: translate("Grave Service"),
+      body: translate("Find organisations that offer grave services at a cemetery."),
+    },
+    {
+      id: "favorites",
+      target: "qa-Favorites",
+      demo: realPage("Favorites"),
+      title: translate("Favorites"),
+      body: translate("Quickly reopen the graves, mosques and tahfiz centres you saved."),
+    },
+    {
+      id: "suggestion",
+      target: "qa-SubmitSuggestion",
+      demo: sample("SubmitSuggestion"),
+      title: translate("Suggestion"),
+      body: translate(
+        "Spotted a wrong name or grave record? Send a correction to the admin.",
+      ),
+    },
+    {
+      id: "map",
+      target: "qa-MapView",
+      demo: realPage("MapView"),
+      title: translate("Map"),
+      body: translate("See mosques, graves and tahfiz centres around you on a map."),
+    },
+    {
+      id: "family",
+      target: "qa-FamilyTree",
+      demo: sample("FamilyTree"),
+      title: translate("Late Family Members"),
+      body: translate(
+        "Save your late family members and find their graves quickly. This needs a Google sign-in.",
+      ),
+    },
+    {
+      id: "status",
+      target: "qa-StatusCheck",
+      demo: realPage("StatusCheck"),
+      title: translate("Status Check"),
+      body: translate("Check the status of your tahlil, grave service or funeral requests."),
+    },
+    {
+      id: "guidance",
+      target: "guidance",
+      title: translate("Guidance"),
+      body: translate(
+        "Surah, doa and tahlil, plus a step-by-step funeral management guide.",
+      ),
+    },
+    {
+      id: "places",
+      target: "places",
+      title: translate("Location & Places"),
+      body: translate(
+        "Find nearby mosques, tahfiz centres and Islamic heritage sites.",
+      ),
+    },
+    {
+      id: "enrolled",
+      target: "enrolled-mosques",
+      demo: sample("MyKariahMosques"),
+      title: translate("Enrolled Mosques"),
+      body: translate(
+        "See the mosques where you and your family are Kariah members.",
+      ),
+    },
+    // bottom bar (phones only — hidden steps are skipped on wide screens)
+    {
+      id: "qubur",
+      target: "nav-SearchGrave",
+      demo: realPage("SearchGrave"),
+      title: translate("QubuR"),
+      body: translate("Search for a cemetery and the deceased buried there."),
+    },
+    {
+      id: "scan",
+      target: "nav-ScanQR",
+      demo: realPage("ScanQR"),
+      title: translate("Scan QR"),
+      body: translate("Scan the QR code on a grave to see who is buried there."),
+    },
+    {
+      id: "donation",
+      target: "nav-DonationPage",
+      demo: realPage("DonationPage"),
+      title: translate("Donation"),
+      body: translate("Donate to a mosque or tahfiz centre."),
+    },
+    {
+      id: "settings",
+      target: "nav-SettingsPage",
+      title: translate("Settings"),
+      body: translate("Change the language, sign in with Google, and replay this tour."),
+    },
+    {
+      id: "finish",
+      title: translate("You're all set!"),
+      body: googleUser?.id
+        ? translate("You can replay this tour any time from Settings.")
+        : translate(
+            "Sign in with Google to unlock every feature. You can replay this tour any time from Settings.",
+          ),
+      nextLabel: googleUser?.id ? undefined : translate("Sign in"),
+    },
+  ].map((step, i, all) =>
+    step.demo
+      ? {
+          ...step,
+          // dashboard tiles can be tapped to open the demo; bottom-bar links can't
+          // (they would navigate without the tour state), so those use the button
+          allowTargetClick: !step.target.startsWith("nav-"),
+          action: {
+            label: translate("Show me"),
+            onClick: () => openDemo(step.demo, all[i + 1]?.id),
+          },
+        }
+      : step,
+  );
+
+  // Leave the tour for a demo; coming back to the dashboard resumes it at `resumeStepId`.
+  function openDemo(demo, resumeStepId) {
+    if (resumeStepId) setTourResumeStep(resumeStepId);
+    setTourOpen(false);
+    if (demo.kind === "sample") {
+      navigate(`${createPageUrl("TourDemo")}?feature=${DEMO_FEATURE_BY_PAGE[demo.page]}`);
+    } else {
+      startPageTour(demo.page);
+      navigate(createPageUrl(demo.page));
+    }
+  }
+
+  // A tap on a highlighted tile while the tour is open = its "Show me".
+  const openDemoFromTile = (page) => {
+    const i = tourSteps.findIndex((s) => s.demo?.page === page);
+    if (i >= 0) openDemo(tourSteps[i].demo, tourSteps[i + 1]?.id);
+  };
+
+  useEffect(() => {
+    const handleExitRequest = () => {
+      // Android back during the tour skips it instead of asking to exit
+      if (tourOpenRef.current) closeTour();
+      else setExitConfirmOpen(true);
+    };
     window.addEventListener("nativeBackExitRequest", handleExitRequest);
     return () =>
       window.removeEventListener("nativeBackExitRequest", handleExitRequest);
@@ -465,17 +724,30 @@ export default function UserDashboard() {
               {translate("Funeral Guide & Management")}
             </div>
           </div>
-          <button
-            className="db-moonbtn"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-          >
-            {theme === "dark" ? (
-              <Sun style={{ width: 22, height: 22, color: "#fff" }} />
-            ) : (
-              <MoonStar style={{ width: 22, height: 22, color: "#fff" }} />
+          <div style={{ display: "flex", gap: 8, position: "relative", zIndex: 1 }}>
+            {!hasStaffSession() && (
+              <button
+                className="db-moonbtn"
+                onClick={() => setTourConfirmOpen(true)}
+                aria-label={translate("Page guide")}
+                title={translate("Page guide")}
+                style={{ color: "#fff", fontSize: 19, fontWeight: 800 }}
+              >
+                ?
+              </button>
             )}
-          </button>
+            <button
+              className="db-moonbtn"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+            >
+              {theme === "dark" ? (
+                <Sun style={{ width: 22, height: 22, color: "#fff" }} />
+              ) : (
+                <MoonStar style={{ width: 22, height: 22, color: "#fff" }} />
+              )}
+            </button>
+          </div>
         </div>
 
         <div className="db-ayah-banner">
@@ -485,7 +757,7 @@ export default function UserDashboard() {
         </div>
       </div>
 
-      <div className="db-quick-wrap">
+      <div className="db-quick-wrap" data-tour="quick-actions">
         <div className="db-quick-title">{translate("Quick Actions")}</div>
         <div className="db-quick-grid">
           {[
@@ -550,12 +822,11 @@ export default function UserDashboard() {
                 key={page}
                 type="button"
                 className="db-qbtn"
+                data-tour={`qa-${page}`}
                 onClick={() => {
-                  if (googleUser?.id) navigate(createPageUrl(page));
-                  else {
-                    setNextGoogleLoginPage(page);
-                    setGoogleAuthGateOpen(true);
-                  }
+                  if (tourOpen) openDemoFromTile(page);
+                  else if (googleUser?.id) navigate(createPageUrl(page));
+                  else openSignIn(page);
                 }}
               >
                 <div className="db-qicon" style={{ background: g }}>
@@ -564,7 +835,17 @@ export default function UserDashboard() {
                 <div className="db-qlabel">{label}</div>
               </button>
             ) : (
-              <Link key={page} to={createPageUrl(page)} className="db-qbtn">
+              <Link
+                key={page}
+                to={createPageUrl(page)}
+                className="db-qbtn"
+                data-tour={`qa-${page}`}
+                onClick={(e) => {
+                  if (!tourOpen) return;
+                  e.preventDefault();
+                  openDemoFromTile(page);
+                }}
+              >
                 <div className="db-qicon" style={{ background: g }}>
                   <Icon style={{ width: iconSize, height: iconSize, color: "#fff" }} />
                 </div>
@@ -578,11 +859,38 @@ export default function UserDashboard() {
       <GoogleSignInDialog
         open={googleAuthGateOpen}
         onOpenChange={setGoogleAuthGateOpen}
-        message={translate("Please sign in with Google to continue.")}
+        message={
+          signInMessage || translate("Please sign in with Google to continue.")
+        }
         onLoginSuccess={(user) => {
           setGoogleUser(user);
-          navigate(createPageUrl(nextGoogleLoginPage));
+          // null after the tour: just sign in, stay on the dashboard
+          if (nextGoogleLoginPage) navigate(createPageUrl(nextGoogleLoginPage));
         }}
+      />
+
+      {tourOpen && (
+        <AppTour
+          steps={tourSteps}
+          startId={getTourResumeStep()}
+          onClose={closeTour}
+        />
+      )}
+
+      {/* "?" in the header: replay the welcome tour from the start */}
+      <ConfirmDialog
+        open={tourConfirmOpen}
+        onOpenChange={setTourConfirmOpen}
+        title={translate("Page guide")}
+        description={translate("Start a short tour of this page?")}
+        confirmText={translate("Start tour")}
+        cancelText={translate("Cancel")}
+        onConfirm={() => {
+          setTourConfirmOpen(false);
+          restartTour();
+          setTimeout(() => setTourOpen(true), 250);
+        }}
+        isMobile
       />
 
       <ConfirmDialog
@@ -646,6 +954,7 @@ export default function UserDashboard() {
       <div className="mx-4 mt-4">
         <Link
           to={createPageUrl("JenazahEmergencyRequest")}
+          data-tour="emergency"
           className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-[22px] border border-rose-100 dark:border-rose-900/30 shadow-sm p-4 no-underline"
         >
           <div className="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center shrink-0">
@@ -664,7 +973,7 @@ export default function UserDashboard() {
       </div>
 
       <div className="db-body">
-        <div className="db-sec">
+        <div className="db-sec" data-tour="guidance">
           <div className="db-ns-head">
             <div className="db-ns-dot" style={{ background: "#14a07a" }} />
             <div className="db-ns-label">{translate("Guidance")}</div>
@@ -737,7 +1046,7 @@ export default function UserDashboard() {
           </Link>
         </div>
 
-        <div className="db-sec">
+        <div className="db-sec" data-tour="places">
           <div className="db-ns-head">
             <div className="db-ns-dot" style={{ background: "#c97000" }} />
             <div className="db-ns-label">{translate("Location & Places")}</div>
@@ -819,21 +1128,30 @@ export default function UserDashboard() {
                   />
                 </>
               );
-              // same Google gate as the Quick Actions above
-              return requiresGoogleAuth && !googleUser?.id ? (
+              const tourTarget =
+                page === "MyKariahMosques" ? "enrolled-mosques" : undefined;
+              // same Google gate as the Quick Actions above; during the tour
+              // the gated row opens its demo instead
+              return requiresGoogleAuth && (tourOpen || !googleUser?.id) ? (
                 <button
                   key={page}
                   type="button"
                   className="db-row-card w-full text-left"
+                  data-tour={tourTarget}
                   onClick={() => {
-                    setNextGoogleLoginPage(page);
-                    setGoogleAuthGateOpen(true);
+                    if (tourOpen) openDemoFromTile(page);
+                    else openSignIn(page);
                   }}
                 >
                   {content}
                 </button>
               ) : (
-                <Link key={page} to={createPageUrl(page)} className="db-row-card">
+                <Link
+                  key={page}
+                  to={createPageUrl(page)}
+                  className="db-row-card"
+                  data-tour={tourTarget}
+                >
                   {content}
                 </Link>
               );

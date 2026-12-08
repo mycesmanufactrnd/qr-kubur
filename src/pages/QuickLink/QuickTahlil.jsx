@@ -24,12 +24,12 @@ import { validateFields } from "@/utils/validations";
 import { defaultTahlilRequestField } from "@/utils/defaultformfields";
 import { trimEmptyArray } from "@/utils/helpers";
 import PageLoadingComponent from "@/components/PageLoadingComponent";
-import ConfirmDialog from "@/components/ConfirmDialog";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import TextInputForm from "@/components/forms/TextInputForm.jsx";
 import { translate } from "@/utils/translations";
 import { getStoredGoogleUser, userGoogleAccess } from "@/utils/auth";
 import { createPageUrl } from "@/utils";
+import { useAccountPhone, useSavePhonePrompt } from "@/components/SavePhonePrompt";
 
 const CUSTOM_SERVICE_KEY = "custom";
 
@@ -65,9 +65,12 @@ export default function QuickTahlil() {
     : null;
 
   const [loadingPayment, setLoadingPayment] = useState(false);
-  const [showSavePhoneDialog, setShowSavePhoneDialog] = useState(false);
-  const [pendingPayload, setPendingPayload] = useState(null);
-  const [pendingPhone, setPendingPhone] = useState("");
+  // phone pre-fill from the signed-in Google account (database); on submit, offer to
+  // save a typed phone to the account (components/SavePhonePrompt.jsx)
+  const { phone: accountPhone } = useAccountPhone();
+  const { askToSave, prompt: savePhonePrompt } = useSavePhonePrompt((payload) =>
+    proceedToPayment(payload),
+  );
 
   const { data: tahfiz, isLoading: isTahfizLoading } =
     useGetTahfizById(tahfizId);
@@ -104,10 +107,8 @@ export default function QuickTahlil() {
   }, [googleUser]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("userphoneno");
-    if (saved && !watch("requestorphoneno"))
-      setValue("requestorphoneno", saved);
-  }, []);
+    if (accountPhone && !watch("requestorphoneno")) setValue("requestorphoneno", accountPhone);
+  }, [accountPhone]);
 
   const selectedTahfizServices = useMemo(
     () => (Array.isArray(tahfiz?.services) ? tahfiz.services : []),
@@ -339,13 +340,7 @@ export default function QuickTahlil() {
     };
 
     const phone = formData.requestorphoneno?.trim();
-    const savedPhone = localStorage.getItem("userphoneno");
-    if (phone && phone !== savedPhone) {
-      setPendingPayload(tahlilRequest);
-      setPendingPhone(phone);
-      setShowSavePhoneDialog(true);
-      return;
-    }
+    if (askToSave(phone, tahlilRequest)) return;
     await proceedToPayment(tahlilRequest);
   };
 
@@ -534,6 +529,7 @@ export default function QuickTahlil() {
                 name="requestoremail"
                 control={control}
                 label={translate("Email")}
+                isEmail
                 required
                 errors={errors}
               />
@@ -541,6 +537,7 @@ export default function QuickTahlil() {
                 name="requestorphoneno"
                 control={control}
                 label={translate("Phone No")}
+                isPhone
                 required
                 errors={errors}
               />
@@ -728,29 +725,7 @@ export default function QuickTahlil() {
         </form>
       </div>
 
-      <ConfirmDialog
-        isMobile
-        open={showSavePhoneDialog}
-        onOpenChange={(open) => {
-          setShowSavePhoneDialog(open);
-          if (!open && pendingPayload) {
-            const payload = pendingPayload;
-            setPendingPayload(null);
-            setPendingPhone("");
-            proceedToPayment(payload);
-          }
-        }}
-        title={translate("Save Phone Number")}
-        description={translate("Save {phone} for future use?").replace(
-          "{phone}",
-          pendingPhone,
-        )}
-        confirmText={translate("Save")}
-        cancelText={translate("No")}
-        onConfirm={() => {
-          localStorage.setItem("userphoneno", pendingPhone);
-        }}
-      />
+      {savePhonePrompt}
     </div>
   );
 }

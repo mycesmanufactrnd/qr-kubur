@@ -16,6 +16,7 @@ import { showEarthDistance, openDirections } from '@/utils/helpers';
 import { MapPin, Navigation, Phone } from 'lucide-react';
 import BannerImageWithFallback from '@/components/BannerImageWithFallback';
 import { useLocation } from 'react-router-dom';
+import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
 
 export default function SearchTahlil() {
   const navigate = useNavigate();
@@ -110,9 +111,10 @@ export default function SearchTahlil() {
 
   return (
     <div className="space-y-3 pb-8 px-3">
-      <BackNavigation title={translate('Request Tahlil')} />
+      <BackNavigation title={translate('Request Tahlil')} rightAction={<TourHelpButton id="SearchTahlil" />} />
+      <PageTour id="SearchTahlil" />
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" data-tour="tahlil-filter">
         <AdvancedFilters
           parameter={[
             { label: translate('Name'), type: 'text', searchColumn: 'name' },
@@ -150,9 +152,10 @@ export default function SearchTahlil() {
         />
       ) : (
         <div className="space-y-3">
-          {visibleList.slice(0, displayedCount).map((tahfiz) => (
+          {visibleList.slice(0, displayedCount).map((tahfiz, i) => (
             <TahlilQuickCard
               key={tahfiz.id}
+              tourTarget={i === 0 ? 'tahlil-card' : undefined}
               tahfiz={tahfiz}
               onRequest={() =>
                 navigate(createPageUrl(`TahlilRequestPage?tahfiz=${tahfiz.id}`))
@@ -170,9 +173,9 @@ export default function SearchTahlil() {
   );
 }
 
-function TahlilQuickCard({ tahfiz, onRequest }) {
+function TahlilQuickCard({ tahfiz, onRequest, tourTarget }) {
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+    <div data-tour={tourTarget} className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
       <div className="relative h-28 bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-500 overflow-hidden">
         <BannerImageWithFallback
           src={resolveFileUrl(tahfiz.photourl, 'bucket-tahfiz-center')}

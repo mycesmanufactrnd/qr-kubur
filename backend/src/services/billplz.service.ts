@@ -62,6 +62,21 @@ function decodeAccountRef(ref?: string | null) {
   return match ? { table: match[1], id: match[2] } : null;
 }
 
+// Billplz wants the mobile with its country code, digits only (e.g. 60123456789) and
+// rejects the whole bill otherwise ("Mobile is invalid"). Local Malaysian numbers
+// ("012-345 6789") become 60…; anything that still doesn't look like a phone is
+// dropped — the bill can be created with the email alone.
+export function toBillplzMobile(phone?: string | null) {
+  let digits = String(phone ?? "").replace(/[^\d+]/g, "");
+  if (digits.startsWith("+")) digits = digits.slice(1);
+  if (digits.startsWith("0")) digits = `6${digits}`; // 012… → 6012…
+  else if (/^1\d{8,9}$/.test(digits)) digits = `60${digits}`; // 12… → 6012…
+  return /^\d{10,15}$/.test(digits) ? digits : null;
+}
+
+const isMobileError = (error: any) =>
+  JSON.stringify(error?.response?.data?.error?.message ?? "").toLowerCase().includes("mobile");
+
 export async function createBill({
   amount,
   referenceNo,
@@ -95,7 +110,8 @@ export async function createBill({
     reference_1_label: "Order No",
     reference_1: referenceNo,
   };
-  if (phone) payload.mobile = phone;
+  const mobile = toBillplzMobile(phone);
+  if (mobile) payload.mobile = mobile;
 
   const accountRef = encodeAccountRef(userTable, userId);
   if (accountRef) {
@@ -103,10 +119,23 @@ export async function createBill({
     payload.reference_2 = accountRef;
   }
 
-  try {
-    const res = await axios.post(`${config.baseUrl}/bills`, payload, {
+  const post = (body: Record<string, any>) =>
+    axios.post(`${config.baseUrl}/bills`, body, {
       headers: { Authorization: authHeader(), "Content-Type": "application/json" },
     });
+
+  try {
+    let res;
+    try {
+      res = await post(payload);
+    } catch (error: any) {
+      // A phone Billplz still won't accept must not block the payment: retry once
+      // without it (email is enough for the bill).
+      if (!payload.mobile || !isMobileError(error)) throw error;
+      console.warn("Billplz rejected the mobile number; retrying the bill without it.");
+      const { mobile: _dropped, ...withoutMobile } = payload;
+      res = await post(withoutMobile);
+    }
     return { status: true, message: "Success", data: res.data };
   } catch (error: any) {
     console.error(

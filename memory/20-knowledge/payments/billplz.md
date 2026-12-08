@@ -49,10 +49,25 @@ accounts. `db/seeder/gateway/billplzSeeder.ts`
   code-unit order — not `localeCompare`. Verified against the docs example.
 - `BILLPLZ_BASE_URL` must end in `/api/v3` (code appends `/bills`).
 - Billplz amount is in cents; `OnlineTransaction.orderamount` stores RM.
+- **Mobile must carry the country code** (`60123456789`): a local `0123456789` makes Billplz
+  reject the whole bill (422 "Mobile is invalid" → the page shows "Payment Failed / No payment URL
+  returned"). `toBillplzMobile()` in `billplz.service.ts` converts, and a still-rejected mobile is
+  retried once without it (email alone is enough). Forms mask/validate phones with
+  `src/utils/contactFormat.js` (fixed 2026-12-07).
 - Billplz only calls back on payment; a failed attempt is recorded via the redirect instead. A late
   unpaid record never downgrades a `success` row.
 - Bill creation fails (422) if `callback_url` is not a valid URL, so in dev `BACKEND_NGROK_URL` must
   be set.
 - Prod `.env` is written from the `PROD_ENV_FILE` GitHub secret — Billplz vars must be added there.
+- Write Billplz URLs literally, not `${LIVE_URL}/...`: the backend loads `.env` with plain `dotenv`
+  (no `dotenv-expand`), so `${...}` is not expanded when it runs outside Docker.
+- `BILLPLZ_REDIRECT_URL` = `<domain>/api/payment/billplz/redirect` (no trailing slash; code appends
+  `/<returnTo>`). Every `BILLPLZ_RETURN_URL_*` must be set, or the redirect route answers 500.
+  Unlike ToyyibPay, one redirect URL serves every page; `returnTo` picks the return page
+  (`/donationpage`, `/tahlilrequestpage`, `/organisationdetails`, `/deathcharityuserpayment`,
+  `/billplzconfigpage`). Pages rebuild their ids from their localStorage `*Pending` record, so the bare
+  path is enough. QuickDonation/QuickTahlil return to the donation/tahlil pages on purpose.
+- On the live domain `/api/*` is already proxied to Fastify; a 404 JSON from Fastify there means the
+  deployed backend (`live` branch) predates the route, not a proxy problem.
 
 Parent: [[index|payments/]].
