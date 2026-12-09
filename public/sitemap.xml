@@ -1,159 +1,253 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  QubuR sitemap. Only public pages that make sense to land on from a search result.
+  - Paths are case-sensitive and must match a route in src/pages.config.js (or App.jsx).
+  - Left out on purpose: admin/management screens, signed-in-only screens, pages about an
+    individual deceased person (GraveDetails, DeadPersonDetails — PDPA), and QuickDonation /
+    QuickTahlil (empty without a ?mosqueId / ?tahfizId from a printed QR code).
+  - Update <lastmod> when a page's content really changes; search engines ignore it otherwise.
+  Keep in step with public/robots.txt, public/llms.txt and src/utils/seoConfig.js.
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
-  <!-- Homepage -->
+  <!-- Home -->
   <url>
     <loc>https://qubur.mycesgroup.com/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
-  <!-- Search & Discovery -->
+  <!-- Funeral / burial guidance (Panduan Pengurusan Jenazah) -->
+  <url>
+    <loc>https://qubur.mycesgroup.com/BurialGuidance</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/JenazahEmergencyRequest</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/Panduan_Mandi_Jenazah_Lelaki.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/Panduan_Mandi_Jenazah_Wanita.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/Panduan_Kafan_Jenazah_Lelaki.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/Panduan_Kafan_Jenazah_Wanita.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/PanduanSolatJenazah.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/PanduanPengebumianJenazah.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/Tahlil.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/Talqin.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/DoaTahlil.pdf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- Search & discovery -->
   <url>
     <loc>https://qubur.mycesgroup.com/SearchGrave</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/SearchTahfiz</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://qubur.mycesgroup.com/ScanQR</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/SearchHeritage</loc>
+    <loc>https://qubur.mycesgroup.com/MapView</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/SearchWaqf</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://qubur.mycesgroup.com/SearchMosque</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/SearchTahfiz</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://qubur.mycesgroup.com/SearchTahlil</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/MapView</loc>
+    <loc>https://qubur.mycesgroup.com/SearchWaqf</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/ScanQR</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <!-- Islamic Content -->
-  <url>
-    <loc>https://qubur.mycesgroup.com/SurahPage</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/DailyDua</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/Asmaulhusna</loc>
-    <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/Tasbih</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/PrayerTimes</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/IslamicCalendar</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/RukunIslam</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/BurialGuidance</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/JenazahEmergency</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://qubur.mycesgroup.com/SearchHeritage</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <!-- Services -->
   <url>
     <loc>https://qubur.mycesgroup.com/TahlilRequestPage</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://qubur.mycesgroup.com/DonationPage</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/QuickDonation</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://qubur.mycesgroup.com/UserKariahRegistration</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/QuickTahlil</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/CheckServiceStatus</loc>
+    <loc>https://qubur.mycesgroup.com/CheckTahlilStatus</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/CheckTahlilStatus</loc>
+    <loc>https://qubur.mycesgroup.com/CheckServiceStatus</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://qubur.mycesgroup.com/OrganisationQuickRegister</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
 
-  <!-- Legal & Info -->
+  <!-- Islamic content -->
   <url>
-    <loc>https://qubur.mycesgroup.com/PrivacyPolicy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <loc>https://qubur.mycesgroup.com/PrayerTimes</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/TermsAndConditions</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.4</priority>
+    <loc>https://qubur.mycesgroup.com/SurahPage</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/DailyDua</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/Asmaulhusna</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/Tasbih</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/IslamicCalendar</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/RukunIslam</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- Help & legal -->
   <url>
     <loc>https://qubur.mycesgroup.com/FAQ</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/UserManual</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://qubur.mycesgroup.com/SubmitSuggestion</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/PrivacyPolicy</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://qubur.mycesgroup.com/TermsAndConditions</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 
 </urlset>

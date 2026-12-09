@@ -15,6 +15,7 @@ import { AudioPlayerProvider } from "./providers/AudioPlayerProvider";
 import AudioMiniPlayer from "./components/AudioMiniPlayer";
 import ForceUpdateScreen from "./components/ForceUpdateScreen";
 import PageLoadingComponent from "./components/PageLoadingComponent";
+import SeoMeta from "./components/SeoMeta";
 import { useFCM } from "./firebase/useFCM";
 import { useLoginGoogle } from "./utils/auth";
 import { useNativeBackButton } from "./hooks/useNativeBackButton";
@@ -121,6 +122,7 @@ function App() {
       <AudioPlayerProvider>
         <Router>
           <ScrollToTop />
+          <SeoMeta />
           <AuthenticatedApp />
           <AudioMiniPlayer />
         </Router>

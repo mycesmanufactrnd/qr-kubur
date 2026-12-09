@@ -1,4 +1,65 @@
+# QubuR — https://qubur.mycesgroup.com
+# Search engines and AI assistants are welcome to read the public pages.
+#
+# All user-agents below share ONE group on purpose: a crawler that has its own named group
+# ignores the "*" group, so splitting them would silently drop the Disallow rules for that bot.
+
+# Search engines
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: YandexBot
+# OpenAI (ChatGPT search, ChatGPT browsing, model training)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+# Anthropic (Claude search, Claude browsing, model training)
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+# Perplexity
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+# Google Gemini / AI Overviews, Apple Intelligence
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+# Common Crawl — the open web dataset used to train many models (incl. DeepSeek, Llama, Mistral)
+User-agent: CCBot
+# Other AI assistants
+User-agent: Meta-ExternalAgent
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: cohere-ai
+User-agent: Amazonbot
 User-agent: *
 Allow: /
+# Admin, management and signed-in-only screens — no public content
+Disallow: /Manage
+Disallow: /Inventory
+Disallow: /AdminDashboard
+Disallow: /ParentAdminDashboard
+Disallow: /SuperadminDashboard
+Disallow: /TahfizDashboard
+Disallow: /StatisticDashboard
+Disallow: /JenazahCaseDashboard
+Disallow: /FinancialReports
+Disallow: /BillplzConfigPage
+Disallow: /ViewLogs
+Disallow: /IconLibrary
+Disallow: /Ollama
+Disallow: /ImpersonateUser
+Disallow: /AppUserLogin
+Disallow: /UserTransactionRecords
+Disallow: /AdminOrganisationManual
+Disallow: /AdminTahfizManual
+Disallow: /JitsiRoom
+Disallow: /DeathCharityUserPayment
+# Pages about an individual deceased person — kept out of search/AI indexes (PDPA, see
+# memory/60-compliance/pdpa-malaysia.md)
+Disallow: /GraveDetails
+Disallow: /DeadPersonDetails
+Disallow: /DetailJenazah
+Disallow: /FamilyTree
 
 Sitemap: https://qubur.mycesgroup.com/sitemap.xml

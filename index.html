@@ -1,27 +1,171 @@
 <!doctype html>
-<html lang="en">
+<html lang="ms">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#7c3aed" />
     <meta name="google-site-verification" content="X139nlCjpaps_HrnaeOIxBZjcdCc95kmygkEn9_4VC4" />
-    <meta name="description" content="QubuR - Sistem pengurusan kubur digital. Cari maklumat kubur, perkhidmatan jenazah, tahlil, dan warisan Islam di Malaysia." />
-    <meta name="keywords" content="kubur, pengurusan kubur, jenazah, tahlil, tanah perkuburan, Islam, Malaysia, qubur" />
+    <!--
+      SEO defaults (home page). src/components/SeoMeta.jsx replaces title, description, canonical
+      and og:* per route at runtime (route table: src/utils/seoConfig.js). No static canonical /
+      og:url here on purpose: nginx serves this same file for every route, so a hard-coded
+      canonical would tell search engines every page is a duplicate of "/".
+    -->
+    <title>QubuR – Kubur App Malaysia: Cari Kubur, Panduan Jenazah &amp; Tahlil</title>
+    <meta name="description" content="QubuR (Qubur) ialah aplikasi kubur percuma di Malaysia: cari kubur, imbas QR batu nisan, panduan pengurusan jenazah (mandi, kafan, solat jenazah, pengebumian), kecemasan jenazah, tahlil, derma dan waktu solat. Free Muslim grave finder &amp; burial guidance app." />
+    <meta name="keywords" content="kubur app, qubur app, qubur, kubur, cari kubur, tanah perkuburan, panduan jenazah, pengurusan jenazah, mandi jenazah, kafan jenazah, solat jenazah, pengebumian, burial guidance, Islamic funeral guide, Muslim grave finder Malaysia, tahlil, khairat kematian" />
     <meta name="author" content="MYCES Group" />
-    <meta property="og:title" content="QubuR - Sistem Pengurusan Kubur Digital" />
-    <meta property="og:description" content="Cari maklumat kubur, perkhidmatan jenazah, tahlil, dan warisan Islam di Malaysia." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="application-name" content="QubuR" />
+    <meta name="apple-mobile-web-app-title" content="QubuR" />
+
+    <meta property="og:site_name" content="QubuR" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://qubur.mycesgroup.com" />
+    <meta property="og:locale" content="ms_MY" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+    <meta property="og:title" content="QubuR – Kubur App Malaysia: Cari Kubur, Panduan Jenazah &amp; Tahlil" />
+    <meta property="og:description" content="Cari kubur, imbas QR batu nisan, panduan pengurusan jenazah langkah demi langkah, kecemasan jenazah, tahlil dan derma — dalam satu aplikasi percuma." />
     <meta property="og:image" content="https://qubur.mycesgroup.com/Logo.jpg" />
+    <meta property="og:image:alt" content="QubuR logo" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="QubuR - Sistem Pengurusan Kubur Digital" />
-    <meta name="twitter:description" content="Cari maklumat kubur, perkhidmatan jenazah, tahlil, dan warisan Islam di Malaysia." />
+    <meta name="twitter:title" content="QubuR – Kubur App Malaysia: Cari Kubur, Panduan Jenazah &amp; Tahlil" />
+    <meta name="twitter:description" content="Cari kubur, imbas QR batu nisan, panduan pengurusan jenazah langkah demi langkah, kecemasan jenazah, tahlil dan derma — dalam satu aplikasi percuma." />
+    <meta name="twitter:image" content="https://qubur.mycesgroup.com/Logo.jpg" />
+
     <link rel="manifest" href="/manifest.json" />
-    <link rel="canonical" href="https://qubur.mycesgroup.com" />
-    <title>QubuR - Sistem Pengurusan Kubur Digital</title>
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <!-- Plain-text site summary for AI assistants (https://llmstxt.org) -->
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://qubur.mycesgroup.com/#organization",
+            "name": "MYCES Group",
+            "url": "https://qubur.mycesgroup.com/",
+            "logo": "https://qubur.mycesgroup.com/Logo.jpg"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://qubur.mycesgroup.com/#website",
+            "name": "QubuR",
+            "alternateName": ["Qubur", "Kubur App", "QubuR Kubur App"],
+            "url": "https://qubur.mycesgroup.com/",
+            "inLanguage": ["ms", "en", "ar"],
+            "publisher": { "@id": "https://qubur.mycesgroup.com/#organization" }
+          },
+          {
+            "@type": ["MobileApplication", "WebApplication"],
+            "@id": "https://qubur.mycesgroup.com/#app",
+            "name": "QubuR",
+            "alternateName": ["Qubur", "Kubur App"],
+            "description": "Free Malaysian Muslim grave and funeral app: search for a grave (cari kubur), scan a gravestone QR code, step-by-step Islamic funeral and burial guidance (mandi, kafan, solat jenazah, pengebumian), jenazah emergency requests, tahlil requests, donations to mosques and tahfiz centres, prayer times, Quran surahs and daily dua.",
+            "url": "https://qubur.mycesgroup.com/",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Android, Web",
+            "installUrl": "https://play.google.com/store/apps/details?id=com.myces.qubur",
+            "downloadUrl": "https://play.google.com/store/apps/details?id=com.myces.qubur",
+            "image": "https://qubur.mycesgroup.com/Logo.jpg",
+            "inLanguage": ["ms", "en", "ar"],
+            "areaServed": { "@type": "Country", "name": "Malaysia" },
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "MYR" },
+            "featureList": [
+              "Search grave / cari kubur",
+              "Scan gravestone QR code",
+              "Funeral and burial guidance (panduan pengurusan jenazah)",
+              "Jenazah emergency request",
+              "Tahlil request with live viewing",
+              "Donations to mosques and tahfiz centres",
+              "Prayer times, Quran surahs, daily dua, tasbih, Islamic calendar",
+              "Mosque, cemetery and tahfiz centre management"
+            ],
+            "publisher": { "@id": "https://qubur.mycesgroup.com/#organization" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        Static, crawlable content. React's createRoot().render() replaces everything inside
+        #root on first mount, so real users only glimpse the logo block (it fills the first
+        screen, like a splash). It exists for crawlers that do not run JavaScript — most AI
+        crawlers (GPTBot, ClaudeBot, PerplexityBot, CCBot). Keep it truthful and in step with
+        public/llms.txt; never hide it with CSS (that is cloaking).
+        Styled with inline style attributes: a <style> block breaks `vite build` on Windows when the
+        drive letter is lower-case (vite:html-inline-proxy).
+      -->
+      <div id="seo-static" style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;background:#fff;line-height:1.6">
+        <header style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px">
+          <img src="/Logo-No_Background.png" alt="QubuR" width="96" height="96" style="object-fit:contain" />
+          <h1 style="font-size:1.5rem;margin:12px 0 4px;color:#5b21b6">QubuR – Kubur App Malaysia</h1>
+          <p style="margin:0;color:#6b7280;max-width:32rem">Cari kubur, panduan pengurusan jenazah, tahlil &amp; derma — dalam satu aplikasi.<br />Grave finder, Islamic burial guidance, tahlil &amp; donations — in one app.</p>
+        </header>
+        <main style="max-width:48rem;margin:0 auto;padding:0 20px 48px">
+          <p>
+            <strong>QubuR</strong> (Qubur) ialah aplikasi percuma untuk komuniti Muslim di Malaysia
+            bagi mencari kubur, mempelajari cara menguruskan jenazah, dan mengatur perkhidmatan
+            seperti tahlil dan kecemasan jenazah. QubuR is a free Malaysian Muslim app to find a
+            grave, learn the Islamic funeral and burial steps, and arrange tahlil and funeral
+            services. Available on the web and on
+            <a href="https://play.google.com/store/apps/details?id=com.myces.qubur">Google Play (Android)</a>,
+            in Malay, English and Arabic. By MYCES Group.
+          </p>
+
+          <h2 style="font-size:1.15rem;margin:28px 0 8px;color:#5b21b6">Panduan Pengurusan Jenazah / Burial Guidance</h2>
+          <p>
+            Langkah demi langkah dengan gambar dan audio, berasingan untuk jenazah lelaki dan wanita.
+            Step-by-step, illustrated and narrated, with separate steps for a male and a female
+            deceased. Based on JAKIM's <em>Panduan Mengurus Jenazah</em> and Jabatan Mufti Negeri Selangor.
+          </p>
+          <ul>
+            <li><a href="/BurialGuidance">Panduan Pengurusan Jenazah</a> — mandi jenazah (bathing), kafan (shrouding), solat jenazah (funeral prayer), pengebumian (burial)</li>
+            <li><a href="/JenazahEmergencyRequest">Kecemasan Jenazah / Jenazah Emergency</a> — minta bantuan pasukan pengurusan jenazah berdekatan</li>
+            <li>PDF: <a href="/Panduan_Mandi_Jenazah_Lelaki.pdf">mandi jenazah lelaki</a>, <a href="/Panduan_Mandi_Jenazah_Wanita.pdf">mandi jenazah wanita</a>, <a href="/Panduan_Kafan_Jenazah_Lelaki.pdf">kafan lelaki</a>, <a href="/Panduan_Kafan_Jenazah_Wanita.pdf">kafan wanita</a>, <a href="/PanduanSolatJenazah.pdf">solat jenazah</a>, <a href="/PanduanPengebumianJenazah.pdf">pengebumian</a>, <a href="/Tahlil.pdf">tahlil</a>, <a href="/Talqin.pdf">talqin</a></li>
+          </ul>
+
+          <h2 style="font-size:1.15rem;margin:28px 0 8px;color:#5b21b6">Cari Kubur / Find a Grave</h2>
+          <ul>
+            <li><a href="/SearchGrave">Cari Kubur</a> — cari mengikut nama si mati, nombor kubur atau lokasi / search by name, grave number or location</li>
+            <li><a href="/ScanQR">Imbas QR</a> — imbas kod QR pada batu nisan / scan the QR code on a gravestone</li>
+            <li><a href="/MapView">Peta</a> — tanah perkuburan, masjid dan pusat tahfiz berdekatan</li>
+            <li><a href="/SearchMosque">Masjid</a>, <a href="/SearchTahfiz">Pusat Tahfiz</a>, <a href="/SearchWaqf">Wakaf</a>, <a href="/SearchHeritage">Warisan</a></li>
+          </ul>
+
+          <h2 style="font-size:1.15rem;margin:28px 0 8px;color:#5b21b6">Perkhidmatan / Services</h2>
+          <ul>
+            <li><a href="/TahlilRequestPage">Permohonan Tahlil</a> — mohon bacaan tahlil di pusat tahfiz, bayar dalam talian, tonton secara langsung</li>
+            <li><a href="/DonationPage">Derma</a> — derma kepada masjid, organisasi dan pusat tahfiz (FPX / kad)</li>
+            <li><a href="/UserKariahRegistration">Pendaftaran Kariah</a> — daftar sebagai ahli kariah masjid</li>
+            <li><a href="/OrganisationQuickRegister">Daftar Organisasi</a> — untuk masjid, pengurusan tanah perkuburan dan pusat tahfiz: pemetaan kubur, rekod jenazah, khairat kematian, inventori</li>
+          </ul>
+
+          <h2 style="font-size:1.15rem;margin:28px 0 8px;color:#5b21b6">Ciri Islam / Islamic Tools</h2>
+          <p>
+            <a href="/PrayerTimes">Waktu Solat</a> · <a href="/SurahPage">Surah Al-Quran</a> ·
+            <a href="/DailyDua">Doa Harian</a> · <a href="/Asmaulhusna">Asmaul Husna</a> ·
+            <a href="/Tasbih">Tasbih Digital</a> · <a href="/IslamicCalendar">Kalendar Islam</a> ·
+            <a href="/RukunIslam">Rukun Islam</a>
+          </p>
+
+          <h2 style="font-size:1.15rem;margin:28px 0 8px;color:#5b21b6">Soalan Lazim / FAQ</h2>
+          <p><strong>Adakah QubuR percuma? / Is QubuR free?</strong><br />
+            Ya, penggunaan asas adalah percuma. Yes — tahlil, service quotations and donations may involve charges.</p>
+          <p><strong>Bagaimana mencari kubur? / How do I find a grave?</strong><br />
+            Buka <a href="/SearchGrave">Cari Kubur</a> dan cari mengikut nama, nombor kubur atau lokasi, atau imbas kod QR pada batu nisan.</p>
+          <p><strong>Apa yang perlu dibuat apabila berlaku kematian? / What to do when someone dies?</strong><br />
+            Rujuk <a href="/BurialGuidance">Panduan Pengurusan Jenazah</a> dan hantar <a href="/JenazahEmergencyRequest">permohonan kecemasan jenazah</a> kepada pasukan berdekatan.</p>
+          <p><a href="/FAQ">Semua soalan lazim / All FAQ</a> · <a href="/UserManual">Manual Pengguna</a> · <a href="/PrivacyPolicy">Dasar Privasi</a> · <a href="/TermsAndConditions">Terma &amp; Syarat</a></p>
+        </main>
+      </div>
+    </div>
+    <noscript>QubuR memerlukan JavaScript. Please enable JavaScript to use the QubuR app.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

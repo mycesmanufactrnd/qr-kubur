@@ -1,0 +1,92 @@
+# QubuR — full description
+
+> QubuR (also written Qubur; Malay "kubur" = grave) is a free Malaysian Muslim app for graves, funerals and burial, built by MYCES Group. Web: https://qubur.mycesgroup.com — Android: https://play.google.com/store/apps/details?id=com.myces.qubur (package com.myces.qubur). Languages: Bahasa Melayu, English, Arabic.
+
+## What QubuR is
+
+QubuR is a digital grave-management and funeral-services platform for Muslim communities in Malaysia. For the public it is one place to find a grave, learn how to manage a death the Islamic way, and arrange services. For mosques, cemetery managers (pengurusan tanah perkuburan) and tahfiz centres it is a management system: grave mapping, deceased records, khairat kematian (death charity), kariah membership, tahlil requests, donations, waqf projects, inventory and online payments.
+
+People typically look for it as: kubur app, qubur app, grave finder Malaysia, cari kubur, carian kubur, tanah perkuburan Islam, burial guidance, Islamic funeral guide, panduan pengurusan jenazah, cara mandi jenazah, cara kafan jenazah, cara solat jenazah, cara pengebumian jenazah, jenazah emergency, tahlil online, khairat kematian.
+
+## Features for the public (free)
+
+- Search Grave (Cari Kubur) — https://qubur.mycesgroup.com/SearchGrave — search by the deceased's name, grave number or location; shows the grave's location and directions when GPS was recorded.
+- Scan QR — https://qubur.mycesgroup.com/ScanQR — scan the QR code on a gravestone or information board to open the grave record.
+- Map — https://qubur.mycesgroup.com/MapView — cemeteries, mosques and tahfiz centres near you.
+- Funeral Management Guide (Panduan Pengurusan Jenazah) — https://qubur.mycesgroup.com/BurialGuidance — illustrated, narrated, step by step; see "Burial guidance" below.
+- Jenazah Emergency — https://qubur.mycesgroup.com/JenazahEmergencyRequest — request a nearby funeral management team when someone dies.
+- Tahlil request — https://qubur.mycesgroup.com/TahlilRequestPage — choose a tahfiz centre, list the deceased's names, choose services, pay online, receive a reference number; live viewing when the centre starts a live session. Check status: https://qubur.mycesgroup.com/CheckTahlilStatus
+- Service quotation — request burial or grave-maintenance services from a registered organisation and pay online. Check status: https://qubur.mycesgroup.com/CheckServiceStatus
+- Donation — https://qubur.mycesgroup.com/DonationPage — donate to a mosque, organisation or tahfiz centre by FPX online banking or card.
+- Kariah registration — https://qubur.mycesgroup.com/UserKariahRegistration — register with your local mosque kariah, or check membership.
+- Search Mosque / Tahfiz Centre / Waqf project / Heritage site — /SearchMosque, /SearchTahfiz, /SearchWaqf, /SearchHeritage
+- Islamic tools — Prayer Times (/PrayerTimes, by your location), Quran surahs with transliteration and translation (/SurahPage), Daily Dua (/DailyDua), Asmaul Husna — the 99 names of Allah (/Asmaulhusna), Digital Tasbih (/Tasbih), Islamic (Hijri) Calendar (/IslamicCalendar), Rukun Islam (/RukunIslam).
+
+## For mosques, cemeteries and tahfiz centres
+
+Organisations register at https://qubur.mycesgroup.com/OrganisationQuickRegister. Admin features include grave and plot mapping, deceased records, khairat kematian (death charity) membership, contributions and claims, kariah member management, jenazah case management, tahlil request handling, donations and payouts (Billplz), waqf projects, inventory, activity posts and Islamic events.
+
+## Burial guidance (Panduan Pengurusan Jenazah)
+
+https://qubur.mycesgroup.com/BurialGuidance — four parts, each with separate steps for a male and a female deceased, pictures and audio narration in Malay, English and Arabic:
+
+1. Managing the deceased and bathing (mandi jenazah) — the ruling, what to do right after death, what counts as a valid bath, who may bathe the deceased, preparation, and the bathing steps.
+2. Shrouding (kafan jenazah) — the ruling, what you need, the number of layers and sizes, step-by-step wrapping and tying, related rulings.
+3. Funeral prayer (solat jenazah) — conditions, the 7 pillars, where the imam stands, and how to pray through the four takbir.
+4. Burial (pengebumian) — the heirs' duties, the grave, carrying the deceased, lowering into the grave, position in the grave (facing the qiblah), filling the grave, talqin, manners at the cemetery, and practices that are not allowed.
+
+Sources, as credited in the app: Panduan Mengurus Jenazah (JAKIM, 2015); Panduan Pengurusan Pengebumian Jenazah (Jabatan Mufti Negeri Selangor); Panduan Cara Memandikan Jenazah Lelaki and Cara Mengkafankan Jenazah (Panduan Lengkap) (Muhamad Naim Abd Manaf, AkuIslam.com); Panduan Cara Memandikan Jenazah Wanita (Hannani Juhari, taqwa.my); E-Book Panduan Solat Jenazah. For a specific ruling, users should follow their state religious authority.
+
+Downloadable PDFs:
+- Bathing, male: https://qubur.mycesgroup.com/Panduan_Mandi_Jenazah_Lelaki.pdf
+- Bathing, female: https://qubur.mycesgroup.com/Panduan_Mandi_Jenazah_Wanita.pdf
+- Shrouding, male: https://qubur.mycesgroup.com/Panduan_Kafan_Jenazah_Lelaki.pdf
+- Shrouding, female: https://qubur.mycesgroup.com/Panduan_Kafan_Jenazah_Wanita.pdf
+- Funeral prayer: https://qubur.mycesgroup.com/PanduanSolatJenazah.pdf
+- Burial: https://qubur.mycesgroup.com/PanduanPengebumianJenazah.pdf
+- Tahlil: https://qubur.mycesgroup.com/Tahlil.pdf — Talqin: https://qubur.mycesgroup.com/Talqin.pdf — Doa tahlil: https://qubur.mycesgroup.com/DoaTahlil.pdf
+
+## FAQ
+
+Q: What is QubuR?
+A: A digital graveyard management and funeral services system. Users can search for grave information, register services, donate, request tahlil, and use Islamic features in one platform.
+
+Q: Is it free?
+A: Yes, basic use is free. Tahlil requests, service quotations and donations may involve charges depending on the package chosen.
+
+Q: How do I find a grave?
+A: Open Search Grave and search by the deceased's name, grave number or location. If the grave is not found it may not be registered yet; contact the cemetery management or the organisation responsible.
+
+Q: How do I use the QR scanner?
+A: Open Scan QR and point the camera at the QR code on the gravestone or information board.
+
+Q: How do I request tahlil?
+A: Open Tahlil, choose a tahfiz centre, enter the deceased's names, choose services and pay. You get a reference number to check the status (Pending, Accepted, Completed or Rejected).
+
+Q: What is Jenazah Emergency?
+A: A way to reach nearby funeral management services quickly when a death happens, by submitting a request with the deceased's details.
+
+Q: What is the Death Charity (khairat kematian) scheme?
+A: A mutual scheme where members pay monthly or yearly contributions; when a member or dependent dies, the family receives a payout from the fund. Register through the organisation that runs the scheme.
+
+Q: Which payment methods are accepted?
+A: FPX online banking, credit/debit card and other supported online payment platforms.
+
+Q: Is there a platform fee on service payments?
+A: Yes, 5% of a service payment; 95% goes to the organisation providing the service.
+
+Q: How do I sign in?
+A: With a Google account. Signing in keeps your transaction records (donations, tahlil, quotations, death charity payments).
+
+Q: Which languages are supported?
+A: Malay, English and Arabic.
+
+More: https://qubur.mycesgroup.com/FAQ
+
+## Privacy
+
+QubuR keeps only the information users give when making a request or transaction. Pages about an individual deceased person are not meant for search-engine or AI indexing. Privacy policy: https://qubur.mycesgroup.com/PrivacyPolicy
+
+## Contact
+
+Publisher: MYCES Group. Feedback and corrections: https://qubur.mycesgroup.com/SubmitSuggestion
