@@ -47,6 +47,18 @@ pip install faster-whisper
 python scripts/burial-narration/generate.py --verify
 ```
 
+**Then trim the tails.** `--verify` misses short noise after the speech (a click, a burst of
+babble, a hum): the recogniser stretches the last word's timestamp over it and doesn't
+transcribe short bursts. `trim.py` finds where the speech really ends from the loudness and
+cuts anything audible after it. The cut is lossless (no re-encoding) and is kept only if
+the clip still ends with its last word; it also fixes the lengths in `manifest.json`.
+Running it again finds nothing new.
+
+```bash
+python scripts/burial-narration/trim.py --dry-run   # list what would be cut
+python scripts/burial-narration/trim.py             # cut it
+```
+
 Run only one generator at a time: two runs at once overwrite each other's `manifest.json`.
 
 Output goes to `public/burial-narration/<lang>/<key>.mp3` + `manifest.json` — commit

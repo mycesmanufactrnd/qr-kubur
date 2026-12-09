@@ -12,6 +12,7 @@ Used by generate.py --verify (pip install faster-whisper).
 """
 
 import re
+import unicodedata
 from difflib import SequenceMatcher
 
 TAIL_S = 0.7  # this much audible sound after the text's last word → noise tail
@@ -19,7 +20,10 @@ LOUD_DB = -38  # louder than this (RMS, 50 ms windows) counts as sound, not sile
 
 
 def words(text):
-    # letters/digits of any script (Malay, English, Arabic); punctuation and dashes dropped
+    # letters/digits of any script (Malay, English, Arabic); punctuation and dashes dropped.
+    # Combining marks (Arabic harakat, e.g. the tanween in ثلاثًا) go first: \w doesn't match
+    # them, so they would split one word in two.
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
     return re.findall(r"[^\W_]+", text.lower())
 
 

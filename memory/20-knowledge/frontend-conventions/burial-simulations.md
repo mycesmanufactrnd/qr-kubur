@@ -30,7 +30,7 @@ Folder `src/pages/User/BurialGuidance/`:
   Arabic niat/doa never voiced): `narration/narration.js` builds the spoken line (translated
   title + text) and its clip key = FNV-1a of `lang|text`. Clips are pre-made offline with
   Chatterbox Multilingual (MIT; ms/en/ar) via `scripts/burial-narration/` (`npm run
-  narration:texts` → `generate.py`, see its README) into `public/burial-narration/<lang>/<key>.mp3`
+  narration:texts` → `generate.py` → `trim.py`, see its README) into `public/burial-narration/<lang>/<key>.mp3`
   + `manifest.json` (key → length ms). The player plays a clip only if the manifest lists it.
   Voice plays at `VOICE_RATE` 0.9 (pitch kept). A step's motion (`k`) runs for
   max(`step.action` or 72% of 5.2 s, voice length), then holds ~0.7 s — multi-pour steps set
@@ -38,7 +38,13 @@ Folder `src/pages/User/BurialGuidance/`:
   (`burialNarrationMuted`). **Pitfall:** Chatterbox sometimes keeps talking after the sentence
   (stray word, made-up words, noise) and clip length doesn't reveal it; `generate.py --verify`
   transcribes each clip (faster-whisper, `verify.py`) and remakes those with sound after the
-  text. A manifest missing entries = silent steps (it was once overwritten by overlapping runs;
+  text — but it **misses short tails** (Whisper stretches the last word's end timestamp over
+  the noise and skips short bursts): on 2026-12-09 every clip passed `--verify`, yet 124/270
+  had clicks/babble/hum after the speech. Always run `trim.py` after generating: it finds the
+  speech end from the loudness envelope (the -40 dB island under the last word) and
+  stream-copies (`-c copy`, lossless) up to 0.2 s past it, then re-transcribes to confirm the
+  last word survived. `verify.words()` strips Arabic harakat (Mn) first, since `\w` splits on
+  them (ثلاثًا → ثلاث + ا). A manifest missing entries = silent steps (it was once overwritten by overlapping runs;
   generate.py now re-lists clips found on disk). Rejected: MMS-TTS (CC-BY-NC), Piper (no Malay, mostly non-commercial
   voices), Mesolitica models (no stated licence), cloud TTS (user wanted free/open source).
   Changing any caption → re-run both steps; stale clips are pruned.
