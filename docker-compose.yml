@@ -48,6 +48,8 @@ services:
         - VITE_FIREBASE_APP_ID=${VITE_FIREBASE_APP_ID}
         - VITE_FIREBASE_MEASUREMENT_ID=${VITE_FIREBASE_MEASUREMENT_ID}
         - VITE_FIREBASE_VAPID_KEY=${VITE_FIREBASE_VAPID_KEY}
+        # "true" shows "Sign in with Apple" — only after markdown_files/APPLE_SIGN_IN.md is done
+        - VITE_APPLE_SIGN_IN_ENABLED=${VITE_APPLE_SIGN_IN_ENABLED:-false}
     container_name: frontend
     restart: unless-stopped
     ports:

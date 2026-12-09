@@ -2711,5 +2711,20 @@
   "Services and their prices. When you open this page from Grave Service, tick the ones you need and tap Get Quotation.": "Perkhidmatan dan harganya. Jika anda membuka halaman ini dari Perkhidmatan Kubur, tandakan yang anda perlukan dan tekan Dapatkan Sebut Harga.",
   "The organisation's page lists its services and prices. Tick the ones you need, then tap Get Quotation.": "Halaman organisasi menyenaraikan perkhidmatan dan harganya. Tandakan yang anda perlukan, kemudian tekan Dapatkan Sebut Harga.",
   "Tombstone Installation": "Pemasangan Batu Nisan",
-  "Upload a photo of the location": "Muat naik gambar lokasi"
+  "Upload a photo of the location": "Muat naik gambar lokasi",
+  "Sign in with Apple": "Log masuk dengan Apple",
+  "Sign out of Apple": "Log Keluar Apple",
+  "Email comes from your Apple account and cannot be changed here.": "E-mel diambil daripada akaun Apple anda dan tidak boleh ditukar di sini.",
+  "Update the details saved with your Apple account.": "Kemas kini butiran yang disimpan bersama akaun Apple anda.",
+  "Sign-in failed. Please try again.": "Log masuk gagal. Sila cuba lagi.",
+  "This email is already registered with Google sign-in. Sign in with Google, or delete that account first (Settings > Edit Profile > Delete Account) to use Apple.": "E-mel ini sudah didaftarkan dengan log masuk Google. Log masuk dengan Google, atau padam akaun itu dahulu (Tetapan > Sunting Profil > Padam Akaun) untuk menggunakan Apple.",
+  "This email is already registered with Apple sign-in. Sign in with Apple, or delete that account first (Settings > Edit Profile > Delete Account) to use Google.": "E-mel ini sudah didaftarkan dengan log masuk Apple. Log masuk dengan Apple, atau padam akaun itu dahulu (Tetapan > Sunting Profil > Padam Akaun) untuk menggunakan Google.",
+  "Delete Account": "Padam Akaun",
+  "Delete your account?": "Padam akaun anda?",
+  "This permanently deletes your account, the details saved with it (name, phone, address, IC number), your saved late family members and the devices registered for notifications. It cannot be undone.": "Tindakan ini memadam akaun anda secara kekal, termasuk butiran yang disimpan bersamanya (nama, telefon, alamat, nombor IC), senarai arwah keluarga yang disimpan dan peranti yang didaftarkan untuk notifikasi. Ia tidak boleh dibatalkan.",
+  "Your kariah registration and payments stay with the mosque, but you will no longer see them in the app. Contact your mosque if you also want those removed.": "Pendaftaran kariah dan pembayaran anda kekal di masjid, tetapi anda tidak akan dapat melihatnya lagi dalam aplikasi. Hubungi masjid anda jika anda juga mahu ia dipadam.",
+  "Apple will ask you to confirm once more, to disconnect QubuR from your Apple ID.": "Apple akan meminta anda mengesahkan sekali lagi untuk memutuskan sambungan QubuR daripada Apple ID anda.",
+  "Account deleted": "Akaun dipadam",
+  "Your account has been deleted. You can sign in again at any time; it will be a new account.": "Akaun anda telah dipadam. Anda boleh log masuk semula pada bila-bila masa; ia akan menjadi akaun baharu.",
+  "OK": "Baik"
 }

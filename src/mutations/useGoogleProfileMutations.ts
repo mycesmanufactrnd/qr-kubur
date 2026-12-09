@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { trpcClient } from '@/utils/trpc';
-import { getGoogleIdToken, getStoredGoogleUser, setStoredGoogleAuth } from '@/utils/auth';
+import {
+  clearStoredGoogleAuth,
+  getGoogleIdToken,
+  getStoredGoogleUser,
+  setStoredGoogleAuth,
+} from '@/utils/auth';
+import { revokeAppleSignIn, signOutFirebase } from '@/utils/firebaseSignIn';
+import { captureError } from '@/utils/helpers';
 import { showError, showSuccess } from '@/components/ToastrNotification';
 import { translate } from '@/utils/translations';
 import { GOOGLE_SESSION_EXPIRED } from '@/mutations/useDeathCharityMemberMutations';
@@ -97,6 +104,39 @@ export function useSaveMyPhone() {
         err?.message === GOOGLE_SESSION_EXPIRED
           ? translate('Your phone number was not saved. Please sign in with Google again.')
           : `${translate(readableError(err?.message))} ${translate('Your phone number was not saved.')}`,
+      ),
+  });
+}
+
+// Settings > Edit Profile > Delete Account (google.deleteMyAccount — see the
+// server comment for what is removed and what the mosque keeps). Afterwards
+// the device is signed out; the dialog then reloads the app (DeleteAccountDialog).
+export function useDeleteMyAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      // Taken first: it names the account to delete, whatever the Apple step does.
+      const googleIdToken = await getGoogleIdToken();
+      if (!googleIdToken) throw new Error(GOOGLE_SESSION_EXPIRED);
+      // Apple requires revoking its tokens on account deletion. Best effort:
+      // a cancelled or failed Apple prompt never blocks the deletion itself.
+      if (getStoredGoogleUser()?.provider === 'apple.com') {
+        await revokeAppleSignIn().catch((e) =>
+          captureError('Apple token revoke failed', { action: 'deleteMyAccount' }, { message: e?.message }),
+        );
+      }
+      return trpcClient.google.deleteMyAccount.mutate({ googleIdToken });
+    },
+    onSuccess: async () => {
+      await signOutFirebase();
+      clearStoredGoogleAuth();
+      queryClient.removeQueries({ queryKey: MY_PROFILE_QUERY_KEY });
+    },
+    onError: (err: any) =>
+      showError(
+        err?.message === GOOGLE_SESSION_EXPIRED
+          ? 'Please sign in with Google to continue.'
+          : readableError(err?.message),
       ),
   });
 }

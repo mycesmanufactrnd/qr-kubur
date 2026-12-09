@@ -2829,5 +2829,20 @@
   "Services and their prices. When you open this page from Grave Service, tick the ones you need and tap Get Quotation.": "Services and their prices. When you open this page from Grave Service, tick the ones you need and tap Get Quotation.",
   "The organisation's page lists its services and prices. Tick the ones you need, then tap Get Quotation.": "The organisation's page lists its services and prices. Tick the ones you need, then tap Get Quotation.",
   "Tombstone Installation": "Tombstone Installation",
-  "Upload a photo of the location": "Upload a photo of the location"
+  "Upload a photo of the location": "Upload a photo of the location",
+  "Sign in with Apple": "Sign in with Apple",
+  "Sign out of Apple": "Sign out of Apple",
+  "Email comes from your Apple account and cannot be changed here.": "Email comes from your Apple account and cannot be changed here.",
+  "Update the details saved with your Apple account.": "Update the details saved with your Apple account.",
+  "Sign-in failed. Please try again.": "Sign-in failed. Please try again.",
+  "This email is already registered with Google sign-in. Sign in with Google, or delete that account first (Settings > Edit Profile > Delete Account) to use Apple.": "This email is already registered with Google sign-in. Sign in with Google, or delete that account first (Settings > Edit Profile > Delete Account) to use Apple.",
+  "This email is already registered with Apple sign-in. Sign in with Apple, or delete that account first (Settings > Edit Profile > Delete Account) to use Google.": "This email is already registered with Apple sign-in. Sign in with Apple, or delete that account first (Settings > Edit Profile > Delete Account) to use Google.",
+  "Delete Account": "Delete Account",
+  "Delete your account?": "Delete your account?",
+  "This permanently deletes your account, the details saved with it (name, phone, address, IC number), your saved late family members and the devices registered for notifications. It cannot be undone.": "This permanently deletes your account, the details saved with it (name, phone, address, IC number), your saved late family members and the devices registered for notifications. It cannot be undone.",
+  "Your kariah registration and payments stay with the mosque, but you will no longer see them in the app. Contact your mosque if you also want those removed.": "Your kariah registration and payments stay with the mosque, but you will no longer see them in the app. Contact your mosque if you also want those removed.",
+  "Apple will ask you to confirm once more, to disconnect QubuR from your Apple ID.": "Apple will ask you to confirm once more, to disconnect QubuR from your Apple ID.",
+  "Account deleted": "Account deleted",
+  "Your account has been deleted. You can sign in again at any time; it will be a new account.": "Your account has been deleted. You can sign in again at any time; it will be a new account.",
+  "OK": "OK"
 }

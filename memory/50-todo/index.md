@@ -16,5 +16,8 @@ lives here once, gets deleted once done).
   steps (drop table, hash backfill), the 2026-12-01 family-member design (`parentId` /
   `relationship`, max 10, pending-only self-delete), the held Reject decision, remaining unguarded
   death-charity endpoints, kariah PII gaps, and the orphan `qariah*` tables.
+- **[[apple-sign-in-launch|apple-sign-in-launch.md]]** -> Apple sign-in is coded but hidden behind
+  `VITE_APPLE_SIGN_IN_ENABLED`; pointer to the launch checklist (`markdown_files/APPLE_SIGN_IN.md`)
+  plus the open code items (Google-only wording, iOS push, kariah re-link after a provider switch).
 
 Parent: [[../index|memory root]].

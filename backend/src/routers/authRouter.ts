@@ -19,7 +19,9 @@ import {
   Mosque,
   UserDevice,
 } from "../db/entities.js";
-import { verifyFirebaseIdToken } from "../services/firebase.service.js";
+import { TRPCError } from "@trpc/server";
+import { findAccount, verifySignIn } from "../helpers/googleIdToken.js";
+import { emailRegisteredMessage } from "../helpers/accountMatch.js";
 
 /**
  * Helper function to set secure httpOnly cookies
@@ -195,43 +197,70 @@ export const authRouter = router({
   }),
 
   /**
-   * Google login for public users - NO TOKENS required
+   * Google or Apple login for public users - NO TOKENS required
    * Returns only user info, no authentication tokens
    * Used for public access/viewing without admin privileges
+   *
+   * One account per email (helpers/accountMatch.ts): an email first used with
+   * Google is refused for Apple (and the reverse) with CONFLICT, until that
+   * account is deleted (google.deleteMyAccount).
    */
   loginGoogle: publicProcedure
     .input(
       z.object({
         credential: z.string(),
+        // Apple shares the user's name only on the very first sign-in, and it
+        // is not always in the ID token — the app passes it along. Only used
+        // to fill an empty name; the user can change it in Settings anyway.
+        name: z.string().trim().max(100).optional(),
       }),
     )
     .mutation(async ({ input }) => {
       const googleUserRepo = AppDataSource.getRepository(GoogleUser);
 
-      const decoded = await verifyFirebaseIdToken(input.credential);
-
-      if (!decoded?.email) {
-        throw new Error("Invalid Google token");
+      // FORBIDDEN, not UNAUTHORIZED: the frontend treats UNAUTHORIZED as an
+      // expired *admin* session.
+      const signIn = await verifySignIn(input.credential);
+      if (!signIn) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Sign-in failed. Please try again." });
       }
 
-      const { email, name, picture } = decoded;
+      const match = await findAccount(signIn);
+      if (match.kind === "other-provider") {
+        throw new TRPCError({ code: "CONFLICT", message: emailRegisteredMessage(match.provider) });
+      }
 
-      let user = await googleUserRepo.findOne({
-        where: { email },
-      });
-
-      if (!user) {
-        user = googleUserRepo.create({ email, name, picture });
+      const name = signIn.name || input.name || null;
+      let user;
+      if (match.kind === "new") {
+        user = await googleUserRepo.save(
+          googleUserRepo.create({
+            email: signIn.email,
+            name,
+            picture: signIn.picture ?? null,
+            firebaseuid: signIn.uid,
+            provider: signIn.provider,
+          }),
+        );
       } else {
-        // only fill an empty name: the user may have edited it in Settings
-        // (google.updateMyProfile), and Google would overwrite it every login
-        user.name = user.name || name;
-        user.picture = picture ?? user.picture;
+        const current = match.account;
+        const patch = {
+          // only fill an empty name: the user may have edited it in Settings
+          // (google.updateMyProfile), and the provider would overwrite it every login
+          name: current.name || name,
+          picture: signIn.picture ?? current.picture,
+          // fills both in on pre-Apple rows; a uid change keeps the account
+          // (same email + same provider = same person)
+          firebaseuid: signIn.uid,
+          provider: current.provider ?? signIn.provider,
+        };
+        // update, not save: never re-writes the encrypted IC/phone/address
+        await googleUserRepo.update({ id: current.id }, patch);
+        user = { ...current, ...patch };
       }
-      await googleUserRepo.save(user);
 
       /**
-       * No tokens returned for public Google users
+       * No tokens returned for public Google/Apple users
        * Public access only - no auth needed for viewing content
        */
       // Only profile fields: the client keeps this object in localStorage,
@@ -242,6 +271,7 @@ export const authRouter = router({
           name: user.name,
           email: user.email,
           picture: user.picture,
+          provider: user.provider,
           createdat: user.createdat,
         },
         message: "Public login successful - no token required",

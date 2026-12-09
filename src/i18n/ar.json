@@ -2703,5 +2703,20 @@
   "Services and their prices. When you open this page from Grave Service, tick the ones you need and tap Get Quotation.": "الخدمات وأسعارها. عند فتح هذه الصفحة من خدمة القبور، اختر ما تحتاجه واضغط «احصل على عرض السعر».",
   "The organisation's page lists its services and prices. Tick the ones you need, then tap Get Quotation.": "تعرض صفحة المؤسسة خدماتها وأسعارها. اختر ما تحتاجه ثم اضغط «احصل على عرض السعر».",
   "Tombstone Installation": "تركيب شاهد القبر",
-  "Upload a photo of the location": "ارفع صورة للموقع"
+  "Upload a photo of the location": "ارفع صورة للموقع",
+  "Sign in with Apple": "تسجيل الدخول باستخدام Apple",
+  "Sign out of Apple": "تسجيل الخروج من Apple",
+  "Email comes from your Apple account and cannot be changed here.": "البريد الإلكتروني مأخوذ من حساب Apple الخاص بك ولا يمكن تغييره هنا.",
+  "Update the details saved with your Apple account.": "حدّث البيانات المحفوظة مع حساب Apple الخاص بك.",
+  "Sign-in failed. Please try again.": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+  "This email is already registered with Google sign-in. Sign in with Google, or delete that account first (Settings > Edit Profile > Delete Account) to use Apple.": "هذا البريد الإلكتروني مسجّل بالفعل عبر تسجيل الدخول بـ Google. سجّل الدخول باستخدام Google، أو احذف ذلك الحساب أولًا (الإعدادات > تعديل الملف الشخصي > حذف الحساب) لاستخدام Apple.",
+  "This email is already registered with Apple sign-in. Sign in with Apple, or delete that account first (Settings > Edit Profile > Delete Account) to use Google.": "هذا البريد الإلكتروني مسجّل بالفعل عبر تسجيل الدخول بـ Apple. سجّل الدخول باستخدام Apple، أو احذف ذلك الحساب أولًا (الإعدادات > تعديل الملف الشخصي > حذف الحساب) لاستخدام Google.",
+  "Delete Account": "حذف الحساب",
+  "Delete your account?": "هل تريد حذف حسابك؟",
+  "This permanently deletes your account, the details saved with it (name, phone, address, IC number), your saved late family members and the devices registered for notifications. It cannot be undone.": "سيؤدي هذا إلى حذف حسابك نهائيًا، مع البيانات المحفوظة فيه (الاسم والهاتف والعنوان ورقم الهوية)، وأقاربك المرحومين المحفوظين، والأجهزة المسجّلة للإشعارات. لا يمكن التراجع عن ذلك.",
+  "Your kariah registration and payments stay with the mosque, but you will no longer see them in the app. Contact your mosque if you also want those removed.": "يبقى تسجيلك في القارية ومدفوعاتك لدى المسجد، لكنك لن تراها في التطبيق بعد الآن. تواصل مع مسجدك إذا أردت حذفها أيضًا.",
+  "Apple will ask you to confirm once more, to disconnect QubuR from your Apple ID.": "ستطلب منك Apple التأكيد مرة أخرى لفصل QubuR عن معرّف Apple الخاص بك.",
+  "Account deleted": "تم حذف الحساب",
+  "Your account has been deleted. You can sign in again at any time; it will be a new account.": "تم حذف حسابك. يمكنك تسجيل الدخول مجددًا في أي وقت، وسيكون حسابًا جديدًا.",
+  "OK": "حسنًا"
 }

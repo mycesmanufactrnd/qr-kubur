@@ -40,6 +40,10 @@ named-as-such PDPA remediation effort, not incidental.
 `icnumberhash` and `deathCharityMemberId` FK; `auth.loginGoogle` returns only profile fields so
 they never reach the client's stored Google user), `GoogleUser.address` (2026-12-03, `text`), `Quotation.payerphone`/`payeremail`,
 `TahlilRequest.requestorphoneno`/`requestoremail`, `Donation.donorphoneno`/`donoremail`.
+`GoogleUser.firebaseuid`/`provider` (2026-12-09, Apple sign-in) are deliberately plaintext: a
+pseudonymous Firebase uid used for lookup, and the sign-in method (`google.com`/`apple.com`).
+`GoogleUser.email` stays plaintext as before; for Apple "Hide My Email" users it is an
+`@privaterelay.appleid.com` relay address (still personal data).
 
 **Not yet encrypted** (full list + reasoning per field in
 [[../50-todo/pdpa-gaps|50-todo/pdpa-gaps.md]]): `DeadPerson.name`/`heirname`/`heirphoneno`/
@@ -125,8 +129,23 @@ ID token — see [[../90-reference/trpc-routers|90-reference/trpc-routers.md]]).
 answer to the Access/Data Integrity principle for the account's *own* data only. The IC is
 read-only (UI and server) once the account is linked to a kariah registration — the kariah record
 is corrected by the mosque. `DeathCharityMember` rows are never changed by this flow, so the
-account copy and the kariah record can diverge for name/phone/address. Not done: deleting the
-account's data.
+account copy and the kariah record can diverge for name/phone/address. Deleting the account: see
+the next section.
+
+## Self-service account deletion (2026-12-09)
+
+Settings > Edit Profile > **Delete Account** (`google.deleteMyAccount`, verified Firebase ID token
+only) — for Google and Apple accounts; also how a user moves an email between the two (one account
+per email, [[../20-knowledge/security/public-sign-in|20-knowledge/security/public-sign-in.md]]).
+**Deleted:** the `googleuser` row (name, email, picture, encrypted IC/phone/address), its Firebase
+Auth user, `googleuserdevice` push tokens and `familytree` rows (FK CASCADE); Apple accounts also
+revoke the app's Apple tokens (best effort). **Kept, unlinked:** `googleuserrecord` and
+`suggestion` (FK SET NULL); **not touched:** the mosque's `deathcharitymember` registrations
+(incl. family members this account registered) and payment records — the dialog tells the user to
+contact the mosque for those. Answers the deletion promise in `PrivacyPolicy.jsx` for the app
+account only; the policy text still says "by contacting us" (unchanged — legal copy, needs
+sign-off). Still not done: deletion of the mosque-held kariah record by its own subject, and any
+retention policy.
 
 **Payer phone is no longer kept on the device (2026-12-07).** The old Settings "Phone Number" card
 and the `localStorage.userphoneno` plaintext copy are gone (`main.jsx` deletes any leftover on

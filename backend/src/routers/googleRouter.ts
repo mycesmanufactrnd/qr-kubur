@@ -8,6 +8,7 @@ import { IsNull } from "typeorm";
 import { rateLimited } from "../middleware/rateLimit.js";
 import { hashForSearch } from "../helpers/cryptoHelper.js";
 import { resolveGoogleUserFromIdToken } from "../helpers/googleIdToken.js";
+import { deleteFirebaseUser } from "../services/firebase.service.js";
 
 // FORBIDDEN, not UNAUTHORIZED: the frontend's global handler treats
 // UNAUTHORIZED as an expired *admin* session (same as deathCharityMemberRouter).
@@ -118,6 +119,28 @@ export const googleRouter = router({
             }
 
             return toProfile({ ...current, ...patch });
+        }),
+
+    // Settings > Edit Profile > Delete Account — to leave, or to switch the
+    // email to the other sign-in method (one account per email, see
+    // helpers/accountMatch.ts). Deleted with the googleuser row through its
+    // foreign keys: device tokens and saved late family members (CASCADE).
+    // Kept but unlinked (SET NULL): transaction records and suggestions. Not
+    // touched: what the mosque owns — the kariah registration
+    // (deathcharitymember) and payments (onlinetransaction).
+    deleteMyAccount: rateLimited(5, 60 * 1000, "Too many requests. Please try again shortly.")
+        .input(z.object({ googleIdToken: z.string().min(1) }))
+        .mutation(async ({ input }) => {
+            const googleUser = await resolveGoogleUserFromIdToken(input.googleIdToken);
+            if (!googleUser) throw googleSignInRequired();
+
+            // The Firebase user first: while it exists, Firebase keeps the
+            // email tied to the old provider and refuses the other one. If the
+            // row delete below fails, signing in again finds the same row
+            // (same email + provider), so the user can simply retry.
+            await deleteFirebaseUser(googleUser.uid);
+            await AppDataSource.getRepository(GoogleUser).delete({ id: googleUser.id });
+            return { success: true };
         }),
 
     create: publicProcedure

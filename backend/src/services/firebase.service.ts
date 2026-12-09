@@ -90,6 +90,23 @@ export const verifyFirebaseIdToken = async (
   return admin.auth().verifyIdToken(idToken);
 };
 
+/**
+ * Deletes a Firebase Auth user (google.deleteMyAccount). An already-deleted
+ * user counts as done. With FIREBASE_AUTH_EMULATOR_HOST set (local testing)
+ * the Admin SDK talks to the Auth emulator instead of the real project.
+ */
+export const deleteFirebaseUser = async (uid: string): Promise<void> => {
+  if (!initialized || admin.apps.length === 0) {
+    throw new Error("Firebase not initialized");
+  }
+  try {
+    await admin.auth().deleteUser(uid);
+  } catch (e) {
+    if (e?.code === "auth/user-not-found") return;
+    throw e;
+  }
+};
+
 export const sendPushNotifications = async (
   tokens: string[],
   notification: { title: string; body: string },

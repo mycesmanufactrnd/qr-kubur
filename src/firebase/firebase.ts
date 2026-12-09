@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { initializeApp } from "firebase/app";
 import { getMessaging, getToken } from "firebase/messaging";
-import { getAuth } from "firebase/auth";
+import { connectAuthEmulator, getAuth } from "firebase/auth";
 import { Capacitor } from "@capacitor/core";
 
 export { getToken };
@@ -19,6 +19,15 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const messaging = getMessaging(app);
 export const auth = getAuth(app);
+
+// Local testing only (markdown_files/APPLE_SIGN_IN.md): with
+// VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099, web sign-in goes to the
+// Firebase Auth emulator, with fake Google/Apple accounts. Dev server only —
+// never in a `vite build` (web deploy or the Android/iOS bundle).
+const authEmulatorHost = import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_HOST;
+if (import.meta.env.DEV && authEmulatorHost) {
+  connectAuthEmulator(auth, `http://${authEmulatorHost}`);
+}
 
 export type FCMResult = { token: string | null; reason?: string };
 

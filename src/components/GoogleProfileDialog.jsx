@@ -19,6 +19,8 @@ import {
   useUpdateMyGoogleProfile,
 } from "@/mutations/useGoogleProfileMutations";
 import { GOOGLE_SESSION_EXPIRED } from "@/mutations/useDeathCharityMemberMutations";
+import DeleteAccountDialog from "@/components/DeleteAccountDialog";
+import { getStoredGoogleUser } from "@/utils/auth";
 import { formatICNumber } from "@/utils/helpers";
 import { translate } from "@/utils/translations";
 import { formatMyPhone, isValidPhone } from "@/utils/contactFormat";
@@ -74,14 +76,18 @@ function Field({ id, label, error, hint, children }) {
   );
 }
 
-// The signed-in Google user's own profile (Settings > Account), shared by the
-// desktop and mobile settings pages. onSaved(profile) lets the page refresh
-// what it shows (name, the "Phone Number" card).
+// The signed-in Google/Apple user's own profile (Settings > Account), shared
+// by the desktop and mobile settings pages. onSaved(profile) lets the page
+// refresh what it shows (name, the "Phone Number" card). Also holds
+// Delete Account.
 export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
   const profileQuery = useMyGoogleProfile({ enabled: open });
   const updateProfile = useUpdateMyGoogleProfile();
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  // sessions from before Apple sign-in existed have no provider: all Google
+  const isApple = getStoredGoogleUser()?.provider === "apple.com";
 
   const profile = profileQuery.data;
   const icLocked = !!profile?.icLocked;
@@ -202,7 +208,11 @@ export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
         <Field
           id="profile-email"
           label={translate("Email")}
-          hint={translate("Email comes from your Google account and cannot be changed here.")}
+          hint={translate(
+            isApple
+              ? "Email comes from your Apple account and cannot be changed here."
+              : "Email comes from your Google account and cannot be changed here.",
+          )}
         >
           <Input
             id="profile-email"
@@ -284,13 +294,28 @@ export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
         <DialogHeader>
           <DialogTitle>{translate("Edit Profile")}</DialogTitle>
           <DialogDescription>
-            {translate("Update the details saved with your Google account.")}
+            {translate(
+              isApple
+                ? "Update the details saved with your Apple account."
+                : "Update the details saved with your Google account.",
+            )}
           </DialogDescription>
         </DialogHeader>
 
         {renderBody()}
 
         <DialogFooter className="gap-2">
+          {profile && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setDeleteOpen(true)}
+              disabled={updateProfile.isPending}
+              className="sm:mr-auto text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
+            >
+              {translate("Delete Account")}
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -310,6 +335,11 @@ export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
           </Button>
         </DialogFooter>
       </DialogContent>
+      <DeleteAccountDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        provider={isApple ? "apple.com" : "google.com"}
+      />
     </Dialog>
   );
 }

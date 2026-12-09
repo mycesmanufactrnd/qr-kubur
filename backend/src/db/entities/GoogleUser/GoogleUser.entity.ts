@@ -16,6 +16,8 @@ import {
   decryptField,
 } from "../../../helpers/cryptoHelper.js";
 
+// A public (non-admin) account. Despite the name it holds Google AND Apple
+// sign-ins (Apple added 2026-12-09) — see helpers/googleIdToken.ts.
 @Entity("googleuser")
 export class GoogleUser {
     @PrimaryGeneratedColumn()
@@ -26,6 +28,19 @@ export class GoogleUser {
 
     @Column("varchar", { length: 255, nullable: true })
     email?: string;
+
+    // Firebase Auth uid of the sign-in that owns this account. NULL on rows
+    // from before 2026-12-09 until that user signs in again (matched by email,
+    // then filled in by auth.loginGoogle).
+    @Index({ unique: true })
+    @Column("varchar", { length: 128, nullable: true })
+    firebaseuid?: string | null;
+
+    // "google.com" | "apple.com" — the sign-in method that created the account.
+    // One account per email: the other method is refused for the same email
+    // until this account is deleted. NULL = a pre-Apple row, i.e. Google.
+    @Column("varchar", { length: 32, nullable: true })
+    provider?: string | null;
 
     @Column("varchar", { length: 255, nullable: true })
     picture?: string;

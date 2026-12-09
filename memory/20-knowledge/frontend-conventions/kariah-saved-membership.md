@@ -29,9 +29,12 @@ Masjid · Negeri · IC summary after Cari (inputs stay mounted but hidden so the
   the main card (slip each; Remove → `deleteMyKariahFamilyMember`, pending only).
 - **Nothing is saved on the device** any more. The old "Simpan" feature stored the IC in plain
   text (`kariahRegisteredMember*`); `src/main.jsx` deletes those keys on every app load.
-- **`loginGoogle` returns only id/name/email/picture/createdat** — the client stores that object in
-  localStorage, and `googleuser` now also holds the (decrypted-on-read) IC and phone. Never return
-  the whole `GoogleUser` entity.
+- **`loginGoogle` returns only id/name/email/picture/provider/createdat** — the client stores that
+  object in localStorage, and `googleuser` now also holds the (decrypted-on-read) IC and phone.
+  Never return the whole `GoogleUser` entity.
+- **Deleting the account doesn't free the IC** (2026-12-09): the `deathcharitymember` row stays with
+  the mosque, so a new account (e.g. after switching Google → Apple) gets "IC number is already
+  registered." — no re-link tool yet. See [[../security/public-sign-in|security/public-sign-in.md]].
 - **Admin**: `ManageQariahRegistration` (desktop + `Mobile/`) lists `getKariahPaginated`
   (pending first), Approve → `approveMember`, which sets `approvedat` once (added 2026-12-01; NULL
   for members approved earlier — `updatedat` is not an approval date, any edit moves it; admin

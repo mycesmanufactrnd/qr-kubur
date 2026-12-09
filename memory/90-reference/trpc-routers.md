@@ -49,6 +49,14 @@ clear; IC 12 digits after stripping dashes, sets `icnumberhash`). IC lock is ser
 change on an account with `deathCharityMemberId` is `FORBIDDEN`, and the UPDATE's WHERE repeats
 `deathCharityMemberId IS NULL`. Hooks: `src/mutations/useGoogleProfileMutations.ts`; UI:
 `src/components/GoogleProfileDialog.jsx`. `auth.loginGoogle` now fills `name` only when empty.
+`deleteMyAccount({ googleIdToken })` (added 2026-12-09, Edit Profile > Delete Account, 5/min):
+deletes the Firebase user, then the `googleuser` row (FK cascades). Hook `useDeleteMyAccount`;
+UI `src/components/DeleteAccountDialog.jsx`.
+
+`auth.loginGoogle({ credential, name? })` since 2026-12-09 accepts Google **and Apple** Firebase
+tokens (`FORBIDDEN` for a bad token or another provider), finds the row by `firebaseuid` then
+email, returns `CONFLICT` when the email's account uses the other provider, and returns
+`provider` with the user. Rule: [[../20-knowledge/security/public-sign-in|20-knowledge/security/public-sign-in.md]].
 
 Not tRPC but kariah PII (added 2026-12-02): `POST /api/upload/kariah/bulk?mosqueId=` in
 `backend/src/api/upload.ts` — CSV/Excel import of approved main members, superadmin or staff with an

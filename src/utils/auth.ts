@@ -7,6 +7,7 @@ import { captureError } from "./helpers";
 import { enableBiometricLogin } from "./biometricAuth";
 import { ipAddressQueryOptions } from "./queryOptions";
 import { Capacitor } from "@capacitor/core";
+import { translate } from "./translations";
 
 const GOOGLE_AUTH_KEY = "googleAuth";
 const GOOGLE_SIGNED_OUT_KEY = "googleSignedOut";
@@ -599,16 +600,22 @@ export function useLoginGoogle(options?: {
     },
     onError: (err) => {
       setLoading(false);
-      setError(err.message);
+      // the server's messages are English i18n keys (e.g. the "already
+      // registered with Google/Apple sign-in" CONFLICT); unknown ones pass through
+      setError(translate(err.message));
     },
   });
 
-  const login = (credential: any) => {
+  // credential: Firebase ID token from signInWithFirebase (utils/firebaseSignIn.ts).
+  // name: the provider's display name — Apple sends it only on the first
+  // sign-in; the server uses it only to fill an empty name.
+  const login = (credential: any, name?: string | null) => {
     setError("");
     setLoading(true);
 
     loginGoogleMutation.mutate({
       credential,
+      ...(name?.trim() ? { name: name.trim().slice(0, 100) } : {}),
     });
   };
 

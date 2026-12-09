@@ -1,8 +1,17 @@
-# Google Sign-In Flow
+# Google (and Apple) Sign-In Flow
 
 ## Overview
 
 Sign-in is Firebase-based end-to-end. The frontend gets a **Firebase ID token** (not a raw Google OAuth token) and the backend verifies it with Firebase Admin SDK.
+
+**Since 2026-12-09 the same flow also does Apple sign-in**, and the frontend part lives in one
+place: `src/utils/firebaseSignIn.ts` (`signInWithFirebase("google.com" | "apple.com")`), rendered
+by `src/components/SignInButtons.jsx`. The Apple button is hidden unless
+`VITE_APPLE_SIGN_IN_ENABLED=true`. **One account per email**: an email first used with Google is
+refused for Apple (and the reverse) until the account is deleted
+(Settings > Edit Profile > Delete Account). Setup steps, local testing and next steps:
+`markdown_files/APPLE_SIGN_IN.md`. Steps 2–4 below describe the original Google-only code; the
+logic is the same, now in those files.
 
 Two entry paths share the same backend:
 - **Web browser** — `signInWithPopup` via Firebase Web SDK
@@ -12,12 +21,17 @@ Two entry paths share the same backend:
 
 ## Entry Points (UI)
 
+All of them render `SignInButtons` (Google, + Apple when enabled), which picks the web popup or
+the native plugin itself:
+
 | View | File |
 |------|------|
-| Mobile | `src/pages/Mobile/SettingsPage.jsx` |
-| Desktop | `src/pages/SettingsPage.jsx` |
+| Mobile settings | `src/pages/Mobile/SettingsPage.jsx` |
+| Desktop settings | `src/pages/SettingsPage.jsx` |
+| "Sign in required" gate (kariah registration, save phone, …) | `src/components/GoogleSignInDialog.jsx` |
+| Late family members | `src/pages/User/FamilyTree.jsx` |
 
-Both pages render a "Sign in with Google" button only when `authMode === "guest"`.
+The settings pages render it only when no Google/Apple user is stored.
 
 ---
 
@@ -61,15 +75,17 @@ import { getAuth } from "firebase/auth";
 export const auth = getAuth(app);
 ```
 
-**Config (hardcoded in firebase.ts — no env):**
+**Config (from `VITE_FIREBASE_*` env vars in firebase.ts):**
 ```ts
 const firebaseConfig = {
-  apiKey: "AIzaSy...",
-  authDomain: "myces-qr-kubur.firebaseapp.com",
-  projectId: "myces-qr-kubur",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN, // myces-qr-kubur.firebaseapp.com
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,   // myces-qr-kubur
   ...
 };
 ```
+With `VITE_FIREBASE_AUTH_EMULATOR_HOST` set, the dev server (never a build) connects `auth` to the
+Firebase Auth emulator — local testing only, see `markdown_files/APPLE_SIGN_IN.md`.
 
 **Firebase popup opens:**
 ```js
@@ -187,6 +203,13 @@ export const verifyFirebaseIdToken = async (idToken: string): Promise<DecodedIdT
 Verifies signature, expiry, and that the token belongs to the Firebase project.
 Returns `{ email, name, picture, uid, ... }`.
 
+**Since 2026-12-09** `loginGoogle` goes through `verifySignIn` + `findAccount`
+(`backend/src/helpers/googleIdToken.ts`): only `google.com`/`apple.com` sign-ins are accepted; the
+row is found by `googleuser.firebaseuid` first, then by email (case-insensitive); an email whose
+account has the other `provider` gets `CONFLICT` (the rule: `helpers/accountMatch.ts`). New
+rows store `firebaseuid` and `provider`; old rows get them filled on their next sign-in.
+`resolveGoogleUserFromIdToken` (every token-protected Google-user procedure) uses the same lookup.
+
 ---
 
 ### Step 6 — Store user, navigate
@@ -216,6 +239,9 @@ Navigate → `UserDashboard`.
 |----------|-------|---------|
 | `FIREBASE_SERVICE_ACCOUNT` | `backend/src/services/firebase.service.ts` | Firebase Admin SDK init — used to verify ID tokens AND send FCM push notifications |
 | `VITE_FIREBASE_VAPID_KEY` | `src/firebase/firebase.ts` → `initFCM()` | FCM push notification registration (unrelated to sign-in) |
+| `VITE_APPLE_SIGN_IN_ENABLED` | `src/utils/firebaseSignIn.ts` | `"true"` shows the Apple button (default hidden) |
+| `VITE_FIREBASE_AUTH_EMULATOR_HOST` | `src/firebase/firebase.ts` | Local testing only — dev server talks to the Auth emulator |
+| `FIREBASE_AUTH_EMULATOR_HOST` | Firebase Admin SDK (backend) | Local testing only — backend verifies/deletes emulator users |
 
 ---
 
@@ -242,7 +268,7 @@ backend/src/
 
 | Key | Storage | Value |
 |-----|---------|-------|
-| `googleAuth` | `localStorage` + `sessionStorage` | `{ email, name, picture, id }` |
+| `googleAuth` | `localStorage` + `sessionStorage` | `{ email, name, picture, id, provider }` (`provider` since 2026-12-09; missing on older sessions = Google) |
 | `googleSignedOut` | `localStorage` | `"1"` when explicitly signed out |
 
 Read via `getStoredGoogleUser()` in `src/utils/auth.ts`.

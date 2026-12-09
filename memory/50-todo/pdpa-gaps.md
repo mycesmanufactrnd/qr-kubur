@@ -41,6 +41,9 @@ sensitive enough to justify encryption overhead / query-ability loss?) before ch
 - [ ] **No confirmed Data Subject Access/Correction/Deletion Request workflow** — `PrivacyPolicy.jsx`
   promises users the right to access/correct/delete their data "by contacting us," but no in-app
   self-service flow or admin tooling for fulfilling such a request was found in this survey.
+  *Partly addressed:* a signed-in user can now correct (2026-12-03) and delete (2026-12-09) their
+  own app account — see `60-compliance/pdpa-malaysia.md`. Still open: mosque-held records
+  (`deathcharitymember`, `deadperson`) and an admin tool for requests about them.
 - [ ] `FIELD_ENCRYPTION_KEY` backup/escrow process not confirmed — losing this key permanently loses
   the ability to decrypt every encrypted PII column. See
   [[../10-architecture/best-practices|10-architecture/best-practices.md]].
