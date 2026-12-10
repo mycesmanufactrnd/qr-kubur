@@ -18,7 +18,10 @@
 - **[[burial-simulations|burial-simulations.md]]** -> Animated step simulations on the Burial
   Guidance page: page wrapper + controlled guide, the shared SVG design system, captions resolved
   from `TABS` by `ref`, the player clock, modesty rules and the qiblah geometry.
-- **[[contact-inputs|contact-inputs.md]]** -> Phone/email masks + live validity on user pages
+- **[[desktop-web-layout|desktop-web-layout.md]]** -> Web/desktop (lg ≥ 1024px) look for user
+  pages in the same files: phones must stay pixel-identical, `DesktopSidebar` shell, page widths,
+  dark-mode primary/button fixes, Scan QR image upload (zxing pitfall), how to verify.
+- **[[contact-inputs|contact-inputs.md]]** -> Phone/email masks + live validity on user pages
   (`contactFormat.js`, `ContactInputs.jsx`, TextInputForm isPhone/isEmail) and the account-phone save
   prompt.
 

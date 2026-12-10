@@ -433,7 +433,7 @@ export default function OrganisationDetails() {
   return (
     <div className="min-h-screen">
       <PageTour id="OrganisationDetails" />
-      <div className="relative h-64 md:h-80 overflow-hidden">
+      <div className="relative h-64 md:h-80 overflow-hidden lg:max-w-6xl lg:mx-auto lg:rounded-3xl lg:shadow-sm">
         {imageSrc ? (
           <img
             src={imageSrc}
@@ -449,12 +449,12 @@ export default function OrganisationDetails() {
 
         <button
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity"
+          className="absolute top-4 left-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity lg:top-5 lg:left-5 lg:w-10 lg:h-10 lg:hover:bg-black/50"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
 
-        <div className="absolute top-4 right-4 flex items-center gap-2">
+        <div className="absolute top-4 right-4 flex items-center gap-2 lg:top-5 lg:right-5">
           <TourHelpButton id="OrganisationDetails" />
           <button
             onClick={() =>
@@ -464,13 +464,13 @@ export default function OrganisationDetails() {
                 url: window.location.href,
               })
             }
-            className="w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity"
+            className="w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity lg:w-10 lg:h-10 lg:hover:bg-black/50"
           >
             <Share2 className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 px-5 pb-5 md:px-8 md:pb-8">
+        <div className="absolute bottom-0 left-0 right-0 px-5 pb-5 md:px-8 md:pb-8 lg:px-10 lg:pb-9">
           <div className="max-w-6xl mx-auto">
             <div className="flex flex-wrap gap-2 mb-2">
               {organisation.organisationtype?.name && (
@@ -485,11 +485,11 @@ export default function OrganisationDetails() {
                 </span>
               )}
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white leading-tight">
+            <h1 className="text-2xl md:text-3xl font-bold text-white leading-tight lg:text-4xl">
               {organisation.name}
             </h1>
             {organisation.address && (
-              <p className="text-white/70 text-xs mt-1 flex items-center gap-1">
+              <p className="text-white/70 text-xs mt-1 flex items-center gap-1 lg:text-sm lg:mt-2">
                 <MapPin className="w-3 h-3" />
                 {organisation.address}
               </p>
@@ -497,8 +497,8 @@ export default function OrganisationDetails() {
           </div>
         </div>
       </div>
-      <div className="max-w-6xl mx-auto px-2 pt-4 pb-12">
-        <div data-tour="org-actions" className="flex flex-wrap gap-2 mb-4 w-fit">
+      <div className="max-w-6xl mx-auto px-2 pt-4 pb-12 lg:px-0 lg:pt-6 lg:pb-0">
+        <div data-tour="org-actions" className="flex flex-wrap gap-2 mb-4 w-fit lg:mb-6">
           <DirectionButton
             latitude={organisation.latitude}
             longitude={organisation.longitude}
@@ -516,20 +516,20 @@ export default function OrganisationDetails() {
           )}
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 space-y-4">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-3 gap-4 lg:gap-6 lg:items-start">
+          <div className="lg:col-span-1 xl:col-span-2 space-y-4 lg:space-y-6">
             {organisation.serviceoffered?.length > 0 && (
-              <div data-tour="org-services" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100">
+              <div data-tour="org-services" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden dark:bg-slate-800 dark:border-slate-700">
+                <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
                   <FileText className="w-4 h-4 text-violet-600" />
-                  <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                     Services Offered
                   </p>
                 </div>
 
                 <div className="p-4">
                   {isFromDeadPerson || isFromGrave ? (
-                    <div className="space-y-2">
+                    <div className="space-y-2 lg:space-y-0 lg:grid lg:gap-3 xl:grid-cols-2">
                       {serviceItems.map((serviceItem) => {
                         const isSelected = selectedServices.includes(
                           serviceItem.name,
@@ -543,26 +543,26 @@ export default function OrganisationDetails() {
                             }
                             className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl border text-left transition-all active:scale-[0.99] ${
                               isSelected
-                                ? "border-violet-400 bg-violet-50"
-                                : "border-slate-200 bg-slate-50 hover:bg-slate-100"
+                                ? "border-violet-400 bg-violet-50 dark:border-violet-500 dark:bg-violet-900/30"
+                                : "border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-700/40 lg:hover:border-violet-300 lg:dark:hover:border-violet-500"
                             }`}
                           >
                             <div
                               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
                                 isSelected
                                   ? "border-violet-500 bg-violet-500"
-                                  : "border-slate-300"
+                                  : "border-slate-300 dark:border-slate-500"
                               }`}
                             >
                               {isSelected && (
                                 <CheckCircle2 className="w-3.5 h-3.5 text-white" />
                               )}
                             </div>
-                            <span className="flex-1 text-sm font-medium text-slate-700">
+                            <span className="flex-1 text-sm font-medium text-slate-700 dark:text-slate-200">
                               {serviceItem.name}
                             </span>
                             <span
-                              className={`text-sm font-bold ${isSelected ? "text-violet-600" : "text-slate-500"}`}
+                              className={`text-sm font-bold ${isSelected ? "text-violet-600 dark:text-violet-300" : "text-slate-500 dark:text-slate-400"}`}
                             >
                               RM {serviceItem.price.toFixed(2)}
                             </span>
@@ -573,7 +573,7 @@ export default function OrganisationDetails() {
                       {selectedServices.length > 0 && (
                         <button
                           onClick={() => setIsQuotationDialogOpen(true)}
-                          className="w-full mt-1 h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-500 text-white text-sm font-semibold shadow-lg shadow-violet-200 active:opacity-80 transition-all"
+                          className="w-full mt-1 h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-500 text-white text-sm font-semibold shadow-lg shadow-violet-200 active:opacity-80 transition-all dark:shadow-none lg:hidden"
                         >
                           {translate("Get Quotation")} ({selectedServices.length} {translate("selected")})
                         </button>
@@ -584,7 +584,7 @@ export default function OrganisationDetails() {
                       {organisation.serviceoffered.map((name) => (
                         <span
                           key={name}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-violet-50 border border-violet-100 text-violet-700"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-violet-50 border border-violet-100 text-violet-700 dark:bg-violet-900/30 dark:border-violet-800 dark:text-violet-300"
                         >
                           {name}
                           {Number(organisation.serviceprice?.[name] || 0) >
@@ -604,14 +604,14 @@ export default function OrganisationDetails() {
 
             {organisation.latitude != null &&
               organisation.longitude != null && (
-                <div data-tour="org-location" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                  <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100">
+                <div data-tour="org-location" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden dark:bg-slate-800 dark:border-slate-700">
+                  <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
                     <MapPin className="w-4 h-4 text-violet-600" />
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                       Location
                     </p>
                   </div>
-                  <div className="h-56">
+                  <div className="h-56 lg:h-80">
                     <MapBox
                       dataMap={organisation}
                       userLocation={userLocation}
@@ -622,28 +622,28 @@ export default function OrganisationDetails() {
               )}
           </div>
 
-          <div className="space-y-4">
-            <div data-tour="org-contact" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-              <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100">
+          <div className="space-y-4 lg:space-y-0 lg:flex lg:flex-col lg:gap-6 lg:sticky lg:top-6">
+            <div data-tour="org-contact" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden dark:bg-slate-800 dark:border-slate-700">
+              <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
                 <Building2 className="w-4 h-4 text-violet-600" />
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                   Contact Information
                 </p>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-700">
                 {organisation.phone && (
                   <a
                     href={`tel:${organisation.phone}`}
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors dark:hover:bg-slate-700/40"
                   >
-                    <div className="w-8 h-8 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0 dark:bg-violet-900/30 dark:border-violet-800">
                       <Phone className="w-3.5 h-3.5 text-violet-600" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] text-slate-400 uppercase tracking-wide">
                         Phone
                       </p>
-                      <p className="text-sm font-semibold text-slate-700">
+                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                         {organisation.phone}
                       </p>
                     </div>
@@ -653,16 +653,16 @@ export default function OrganisationDetails() {
                 {organisation.email && (
                   <a
                     href={`mailto:${organisation.email}`}
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors dark:hover:bg-slate-700/40"
                   >
-                    <div className="w-8 h-8 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0 dark:bg-violet-900/30 dark:border-violet-800">
                       <Mail className="w-3.5 h-3.5 text-violet-600" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] text-slate-400 uppercase tracking-wide">
                         Email
                       </p>
-                      <p className="text-sm font-semibold text-slate-700 truncate">
+                      <p className="text-sm font-semibold text-slate-700 truncate dark:text-slate-200">
                         {organisation.email}
                       </p>
                     </div>
@@ -674,16 +674,16 @@ export default function OrganisationDetails() {
                     href={organisation.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors"
+                    className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors dark:hover:bg-slate-700/40"
                   >
-                    <div className="w-8 h-8 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0 dark:bg-violet-900/30 dark:border-violet-800">
                       <Globe className="w-3.5 h-3.5 text-violet-600" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] text-slate-400 uppercase tracking-wide">
                         Website
                       </p>
-                      <p className="text-sm font-semibold text-violet-600 flex items-center gap-1">
+                      <p className="text-sm font-semibold text-violet-600 flex items-center gap-1 dark:text-violet-400">
                         Visit <ExternalLink className="w-3 h-3" />
                       </p>
                     </div>
@@ -692,14 +692,14 @@ export default function OrganisationDetails() {
                 )}
                 {organisation.address && (
                   <div className="flex items-start gap-3 px-4 py-3">
-                    <div className="w-8 h-8 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-full bg-violet-50 border border-violet-100 flex items-center justify-center shrink-0 mt-0.5 dark:bg-violet-900/30 dark:border-violet-800">
                       <MapPin className="w-3.5 h-3.5 text-violet-600" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] text-slate-400 uppercase tracking-wide">
                         Address
                       </p>
-                      <p className="text-sm font-semibold text-slate-700">
+                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                         {organisation.address}
                       </p>
                     </div>
@@ -707,6 +707,78 @@ export default function OrganisationDetails() {
                 )}
               </div>
             </div>
+            {(isFromDeadPerson || isFromGrave) &&
+              organisation.serviceoffered?.length > 0 && (
+                <div className="hidden lg:block lg:order-first bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                  <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+                    <CreditCard className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
+                      {translate("Quotation")}
+                    </p>
+                  </div>
+                  <div className="p-4 space-y-3">
+                    {graveRecord?.name && (
+                      <p className="text-xs text-slate-400">
+                        {translate("Grave")}:{" "}
+                        <span className="font-semibold text-slate-600 dark:text-slate-300">
+                          {graveRecord.name}
+                        </span>
+                      </p>
+                    )}
+                    {selectedServiceItems.length === 0 ? (
+                      <p className="py-6 text-center text-sm text-slate-400 dark:text-slate-500 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                        {translate("Choose a service")}
+                      </p>
+                    ) : (
+                      <div className="bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-100 dark:border-slate-700 overflow-hidden divide-y divide-slate-100 dark:divide-slate-700">
+                        {selectedServiceItems.map((item) => (
+                          <div
+                            key={item.name}
+                            className="flex items-center justify-between gap-3 px-4 py-2.5"
+                          >
+                            <span className="text-sm text-slate-700 dark:text-slate-200">
+                              {item.name}
+                            </span>
+                            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                              RM {item.price.toFixed(2)}
+                            </span>
+                          </div>
+                        ))}
+                        <div className="flex items-center justify-between px-4 py-2.5">
+                          <span className="text-xs text-slate-400">{translate("Subtotal")}</span>
+                          <span className="text-sm font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                            RM {quotationSubtotal.toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between px-4 py-2.5">
+                          <span className="text-xs text-slate-400">{translate("Maintenance Fee")}</span>
+                          <span className="text-sm font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                            RM {PLATFORM_FEE.toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between px-4 py-3 bg-violet-50 dark:bg-violet-900/30">
+                          <span className="text-sm font-bold text-violet-700 dark:text-violet-300">
+                            {translate("Total")}
+                          </span>
+                          <span className="text-base font-bold text-violet-700 dark:text-violet-300 whitespace-nowrap">
+                            RM {quotationTotal.toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      disabled={selectedServices.length === 0}
+                      onClick={() => setIsQuotationDialogOpen(true)}
+                      className="w-full h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-500 text-white text-sm font-semibold shadow-lg shadow-violet-200 dark:shadow-none hover:from-violet-700 hover:to-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                    >
+                      {translate("Get Quotation")}
+                      {selectedServices.length > 0 &&
+                        ` (${selectedServices.length} ${translate("selected")})`}
+                    </button>
+                  </div>
+                </div>
+              )}
           </div>
         </div>
       </div>
@@ -715,20 +787,20 @@ export default function OrganisationDetails() {
         open={isQuotationDialogOpen}
         onOpenChange={setIsQuotationDialogOpen}
       >
-        <DialogContent className="max-w-lg w-[calc(100%-2rem)] max-h-[80vh] overflow-y-auto rounded-2xl p-0 border-0 shadow-2xl bg-white">
-          <div className="px-5 pt-5 pb-2 border-b border-slate-100">
+        <DialogContent className="max-w-lg w-[calc(100%-2rem)] max-h-[80vh] overflow-y-auto rounded-2xl p-0 border-0 shadow-2xl bg-white dark:bg-slate-900 lg:max-w-3xl lg:max-h-[85vh]">
+          <div className="px-5 pt-5 pb-2 border-b border-slate-100 dark:border-slate-700 lg:px-6 lg:pb-4">
             <DialogTitle className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mb-1">
               {translate("Quotation")}
             </DialogTitle>
-            <p className="text-base font-bold text-slate-800">
+            <p className="text-base font-bold text-slate-800 dark:text-slate-100 lg:text-lg">
               {organisation.name}
             </p>
           </div>
 
-          <div className="px-5 pb-4 space-y-4">
-            <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-              <div className="space-y-3">
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
+          <div className="px-5 pb-4 space-y-4 lg:px-6 lg:pt-5 lg:pb-6">
+            <form className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-5 lg:items-start" onSubmit={handleSubmit(onSubmit)}>
+              <div className="space-y-3 lg:col-start-1 lg:row-start-1">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                   {translate("Requester Information")}
                 </p>
                 <TextInputForm
@@ -756,14 +828,14 @@ export default function OrganisationDetails() {
                 />
               </div>
 
-              <div className="space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
+              <div className="space-y-2 lg:col-start-2 lg:row-start-1">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                   {translate("Service")}
                 </p>
                 {deadPerson?.name && (
                   <p className="text-xs text-slate-400 mt-0.5">
                     {translate("For")}:{" "}
-                    <span className="font-semibold text-slate-600">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
                       {deadPerson.name}
                     </span>
                   </p>
@@ -771,44 +843,44 @@ export default function OrganisationDetails() {
                 {graveRecord?.name && (
                   <p className="text-xs text-slate-400 mt-0.5">
                     {translate("Grave")}:{" "}
-                    <span className="font-semibold text-slate-600">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
                       {graveRecord.name}
                     </span>
                   </p>
                 )}
-                <div className="bg-slate-50 rounded-xl border border-slate-100 overflow-hidden divide-y divide-slate-100">
+                <div className="bg-slate-50 rounded-xl border border-slate-100 overflow-hidden divide-y divide-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:divide-slate-700">
                   {selectedServiceItems.map((item) => (
                     <div
                       key={item.name}
                       className="flex items-center justify-between px-4 py-3"
                     >
-                      <span className="text-sm text-slate-700">
+                      <span className="text-sm text-slate-700 dark:text-slate-200">
                         {item.name}
                       </span>
-                      <span className="text-sm font-bold text-slate-700">
+                      <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
                         RM {item.price.toFixed(2)}
                       </span>
                     </div>
                   ))}
-                  <div className="flex items-center justify-between px-4 py-3 bg-white">
+                  <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900">
                     <span className="text-xs text-slate-400">{translate("Subtotal")}</span>
-                    <span className="text-sm font-semibold text-slate-600">
+                    <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">
                       RM {quotationSubtotal.toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between px-4 py-3 bg-white">
+                  <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900">
                     <span className="text-xs text-slate-400">
                       {translate("Maintenance Fee")}
                     </span>
-                    <span className="text-sm font-semibold text-slate-600">
+                    <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">
                       RM {PLATFORM_FEE.toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between px-4 py-3 bg-violet-50">
-                    <span className="text-sm font-bold text-violet-700">
+                  <div className="flex items-center justify-between px-4 py-3 bg-violet-50 dark:bg-violet-900/30">
+                    <span className="text-sm font-bold text-violet-700 dark:text-violet-300">
                       {translate("Total")}
                     </span>
-                    <span className="text-base font-bold text-violet-700">
+                    <span className="text-base font-bold text-violet-700 dark:text-violet-300">
                       RM {quotationTotal.toFixed(2)}
                     </span>
                   </div>
@@ -816,8 +888,8 @@ export default function OrganisationDetails() {
               </div>
 
               {isFromGrave && (
-                <div className="space-y-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
+                <div className="space-y-3 lg:col-start-1 lg:row-start-2 lg:row-span-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                     {translate("Service Information")}
                   </p>
                   <FileUploadForm
@@ -833,7 +905,7 @@ export default function OrganisationDetails() {
                     isNeedPasteURL={false}
                   />
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-slate-700">
+                    <label className="text-xs font-medium text-slate-700 dark:text-slate-200">
                       {translate("Brief Description")}
                     </label>
                     <Controller
@@ -844,7 +916,7 @@ export default function OrganisationDetails() {
                           {...field}
                           rows={3}
                           placeholder={translate("Specify your needs or a brief description...")}
-                          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-300 resize-none"
+                          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-300 resize-none dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100 dark:placeholder:text-slate-500"
                         />
                       )}
                     />
@@ -853,8 +925,8 @@ export default function OrganisationDetails() {
               )}
 
               {paymentPlatforms.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600">
+                <div className="space-y-2 lg:col-start-2 lg:row-start-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                     {translate("Payment Method")}
                   </p>
                   <RadioGroup
@@ -869,8 +941,8 @@ export default function OrganisationDetails() {
                             key={platform.code}
                             className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-all ${
                               isActive
-                                ? "border-violet-400 bg-violet-50"
-                                : "border-slate-200 bg-slate-50"
+                                ? "border-violet-400 bg-violet-50 dark:border-violet-500 dark:bg-violet-900/30"
+                                : "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800 lg:hover:border-violet-300"
                             }`}
                           >
                             <RadioGroupItem value={platform.code} />
@@ -878,7 +950,7 @@ export default function OrganisationDetails() {
                               className={`w-4 h-4 ${isActive ? "text-violet-600" : "text-slate-400"}`}
                             />
                             <span
-                              className={`text-sm font-semibold ${isActive ? "text-violet-700" : "text-slate-600"}`}
+                              className={`text-sm font-semibold ${isActive ? "text-violet-700 dark:text-violet-300" : "text-slate-600 dark:text-slate-300"}`}
                             >
                               {platform.name}
                             </span>
@@ -901,12 +973,12 @@ export default function OrganisationDetails() {
                         ) : (
                           <div
                             key={field.key}
-                            className="flex justify-between items-center px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-100"
+                            className="flex justify-between items-center px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-100 dark:bg-slate-800 dark:border-slate-700"
                           >
                             <span className="text-xs text-slate-400 uppercase tracking-wide">
                               {field.label}
                             </span>
-                            <span className="text-sm font-semibold text-slate-700">
+                            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                               {field.value}
                             </span>
                           </div>
@@ -918,14 +990,14 @@ export default function OrganisationDetails() {
               )}
 
               {paymentPlatforms.length === 0 && (
-                <p className="text-xs text-red-500 bg-red-50 border border-red-100 rounded-xl px-3 py-2">
+                <p className="text-xs text-red-500 bg-red-50 border border-red-100 rounded-xl px-3 py-2 dark:bg-red-900/20 dark:border-red-800 dark:text-red-400 lg:col-start-2 lg:row-start-2">
                   {translate("Payment method is not configured for this organisation.")}
                 </p>
               )}
 
               <button
                 type="submit"
-                className="w-full h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-500 text-white text-sm font-semibold shadow-lg shadow-violet-200 active:opacity-80 transition-all"
+                className="w-full h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-500 text-white text-sm font-semibold shadow-lg shadow-violet-200 active:opacity-80 transition-all dark:shadow-none lg:col-start-2 lg:row-start-3 lg:hover:from-violet-700 lg:hover:to-purple-600"
               >
                 {translate("Pay Now")}
               </button>

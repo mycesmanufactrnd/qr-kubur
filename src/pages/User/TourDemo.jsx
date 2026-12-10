@@ -61,7 +61,7 @@ const demoToast = () =>
 
 function DemoBanner({ onContinue, tourActive }) {
   return (
-    <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 flex flex-col gap-3">
+    <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 flex flex-col gap-3 lg:col-start-2 lg:row-start-1">
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
           <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -89,7 +89,7 @@ function DemoBanner({ onContinue, tourActive }) {
 
 function HowTo({ steps }) {
   return (
-    <ol className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-2.5">
+    <ol className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-2.5 lg:col-start-2 lg:row-start-2 lg:p-5 lg:space-y-3 lg:shadow-sm">
       {steps.map((text, i) => (
         <li key={i} className="flex items-start gap-3">
           <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
@@ -103,6 +103,10 @@ function HowTo({ steps }) {
     </ol>
   );
 }
+
+// lg+: each demo's interactive part fills the wide left column, spanning all rail rows
+// (the last row is 1fr, so a tall demo never stretches the banner/steps rows)
+const DEMO_MAIN = "lg:col-start-1 lg:row-start-1 lg:row-span-3";
 
 // a pulsing ring that points at the button to try next
 const PULSE =
@@ -163,6 +167,7 @@ function FamilyDemo() {
         ]}
       />
 
+      <div className={`space-y-4 ${DEMO_MAIN}`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center">
@@ -181,11 +186,11 @@ function FamilyDemo() {
         </Button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3 lg:space-y-0 lg:grid xl:grid-cols-2 lg:gap-4">
         {members.map((m) => (
           <div
             key={m.id}
-            className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 flex items-start gap-3"
+            className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 flex items-start gap-3 lg:shadow-sm"
           >
             <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center shrink-0">
               <UserIcon className="w-5 h-5 text-emerald-600" />
@@ -206,6 +211,7 @@ function FamilyDemo() {
             </div>
           </div>
         ))}
+      </div>
       </div>
 
       <Dialog
@@ -296,8 +302,8 @@ function SuggestionDemo({ onContinue, tourActive }) {
 
   if (submitted) {
     return (
-      <Card className="border-0 shadow-lg dark:bg-gray-800">
-        <CardContent className="p-8 text-center">
+      <Card className={`border-0 shadow-lg dark:bg-gray-800 ${DEMO_MAIN}`}>
+        <CardContent className="p-8 text-center lg:py-12">
           <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-300" />
           </div>
@@ -333,10 +339,10 @@ function SuggestionDemo({ onContinue, tourActive }) {
         ]}
       />
 
-      <form onSubmit={handleSubmit(() => setSubmitted(true))}>
+      <form onSubmit={handleSubmit(() => setSubmitted(true))} className={DEMO_MAIN}>
         <Card className="border-0 shadow-sm dark:bg-gray-800">
-          <CardContent className="p-4 space-y-4">
-            <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 rounded-xl p-2.5">
+          <CardContent className="p-4 space-y-4 lg:p-6 xl:space-y-0 xl:grid xl:grid-cols-2 xl:gap-x-5 xl:gap-y-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 rounded-xl p-2.5 xl:col-span-2">
               {translate("Your name and email are filled in from your Google account.")}
             </p>
             <SelectForm
@@ -400,7 +406,7 @@ function SuggestionDemo({ onContinue, tourActive }) {
               required
               errors={errors}
             />
-            <div className="flex justify-end">
+            <div className="flex justify-end xl:col-span-2">
               <Button type="submit" className={PULSE}>
                 {translate("Submit Suggestion")}
               </Button>
@@ -444,8 +450,9 @@ function KariahDemo() {
         ]}
       />
 
+      <div className={`space-y-4 ${DEMO_MAIN}`}>
       <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 overflow-hidden shadow-sm">
-        <div className="relative h-28 flex items-center justify-center bg-gradient-to-br from-[#063d2e] via-[#0d7a58] to-[#10956a]">
+        <div className="relative h-28 flex items-center justify-center bg-gradient-to-br from-[#063d2e] via-[#0d7a58] to-[#10956a] lg:h-36">
           <Landmark className="w-9 h-9 text-white/25" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           <p className="absolute left-4 right-4 bottom-2.5 text-white text-base font-bold">
@@ -481,7 +488,7 @@ function KariahDemo() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-2">
+      <div className="grid grid-cols-1 gap-2 xl:grid-cols-2 xl:gap-3">
         <Button
           onClick={demoToast}
           className={`bg-emerald-600 hover:bg-emerald-700 text-white ${PULSE}`}
@@ -489,10 +496,11 @@ function KariahDemo() {
           <UserPlus className="w-4 h-4 mr-2" />
           {translate("Add Family Member")}
         </Button>
-        <Button variant="outline" onClick={demoToast} className="dark:bg-slate-800">
+        <Button variant="outline" onClick={demoToast} className="dark:bg-slate-800 lg:dark:border-slate-600 lg:dark:hover:bg-slate-700">
           <Download className="w-4 h-4 mr-2" />
           {translate("Download Registration Slip")}
         </Button>
+      </div>
       </div>
     </>
   );
@@ -522,9 +530,10 @@ export default function TourDemo() {
   const { Component } = feature;
 
   return (
-    <div className="min-h-screen pb-24 dark:bg-slate-900">
+    <div className="min-h-screen pb-24 dark:bg-slate-900 lg:pb-12 lg:dark:bg-transparent">
       <BackNavigation title={translate(feature.title)} />
-      <div className="max-w-2xl mx-auto px-3 space-y-4">
+      {/* lg+: demo on the left, demo banner + steps as a rail on the right */}
+      <div className="max-w-2xl mx-auto px-3 space-y-4 lg:max-w-6xl lg:px-0 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-4 lg:items-start">
         <DemoBanner onContinue={onContinue} tourActive={tourActive} />
         <Component onContinue={onContinue} tourActive={tourActive} />
       </div>

@@ -119,10 +119,22 @@ export default function AppUserLogin() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-xl dark:bg-gray-800">
-        <CardHeader className="space-y-1 text-center">
-          <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mx-auto mb-4">
+    <div className="min-h-screen flex items-center justify-center p-4 lg:min-h-[calc(100vh-10rem)] lg:p-0">
+      <Card className="w-full max-w-md shadow-xl dark:bg-gray-800 lg:max-w-4xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:overflow-hidden lg:rounded-3xl lg:border-slate-200/80 lg:dark:border-slate-700">
+        {/* Desktop: brand panel beside the form */}
+        <div className="hidden lg:flex relative flex-col justify-between gap-10 overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-10 text-white">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-white/5" />
+          <img src="/Logo.jpg" alt="Logo" className="relative h-16 w-16 rounded-2xl object-cover ring-4 ring-white/20 shadow-lg" />
+          <div className="relative space-y-2">
+            <p className="text-3xl font-bold tracking-tight">QubuR</p>
+            <p className="text-base text-emerald-50/85">{translate("Grave Management System")}</p>
+            <div className="!mt-6 h-1 w-12 rounded-full bg-white/40" />
+          </div>
+        </div>
+        <div className="contents lg:flex lg:flex-col lg:justify-center lg:px-6 lg:py-10">
+        <CardHeader className="space-y-1 text-center lg:text-left">
+          <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mx-auto mb-4 lg:hidden">
             <LogIn className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-2xl font-bold dark:text-white">
@@ -229,13 +241,14 @@ export default function AppUserLogin() {
 
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700"
+              className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 lg:h-11"
               disabled={loading}
             >
               {loading ? translate("Logging in") : translate("Log In")}
             </Button>
           </form>
         </CardContent>
+        </div>
       </Card>
     </div>
   );

@@ -28,7 +28,7 @@ const TABS = [
 ];
 
 
-function Section({ title, accent = "emerald", children }) {
+function Section({ title, accent = "emerald", className = "", children }) {
   const colors = {
     emerald: "text-emerald-600",
     violet: "text-violet-600",
@@ -36,7 +36,7 @@ function Section({ title, accent = "emerald", children }) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+    <div className={`bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden ${className}`}>
       {title && (
         <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
           <p
@@ -102,10 +102,14 @@ export default function SurahPage() {
     <div className="min-h-screen pb-10 bg-slate-50 dark:bg-slate-900">
       <BackNavigation title={translate("Surah, Doa & Tahlil")} />
 
-      <div className="max-w-2xl mx-auto px-2 space-y-4">
+      {/* xl+: a left rail (tab list; for Surah also the Qari player, sticky) beside the reading
+          column. Below xl this is the old single column (lg only widens it to the content area). */}
+      <div className="max-w-2xl mx-auto px-2 space-y-4 lg:max-w-none lg:px-0 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-8 xl:gap-y-4 xl:space-y-0 xl:items-start">
         {/* TABS */}
+        {/* xl: the rail is sticky except on the Surah tab, where the sticky Qari panel below it
+            would otherwise slide over it (both pin at top-4 in the same column) */}
         <div
-          className="
+          className={`
           bg-white
           dark:bg-slate-800
           rounded-2xl
@@ -116,7 +120,12 @@ export default function SurahPage() {
           p-1.5
           flex
           gap-1
-        "
+          xl:col-start-1
+          xl:row-start-1
+          ${activeTab === "surah" ? "" : "xl:sticky xl:top-4"}
+          xl:flex-col
+          xl:p-2
+        `}
         >
           {TABS.map(({ value, label }) => {
             const isActive = activeTab === value;
@@ -135,6 +144,11 @@ export default function SurahPage() {
                   text-xs
                   font-semibold
                   transition-all
+                  xl:flex-none
+                  xl:justify-start
+                  xl:px-4
+                  xl:py-3
+                  xl:text-sm
                   ${
                     isActive
                       ? "bg-emerald-500 text-white shadow-sm"
@@ -146,12 +160,21 @@ export default function SurahPage() {
               </button>
             );
           })}
+
+          {/* xl+: the closing du'a moves up into the rail (the footer below hides there) */}
+          <p className="hidden xl:block mt-2 border-t border-slate-100 dark:border-slate-700 px-3 pt-3 pb-1 text-xs leading-relaxed text-slate-400 dark:text-slate-500">
+            {translate("May the reward of this recitation reach the deceased")} 🤲
+          </p>
         </div>
 
         {/* SURAH */}
         {activeTab === "surah" && (
-          <div className="space-y-4">
-            <Section title={translate("Select Qari")} accent="emerald">
+          <div className="space-y-4 xl:contents xl:space-y-0">
+            <Section
+              title={translate("Select Qari")}
+              accent="emerald"
+              className="xl:col-start-1 xl:row-start-2 xl:sticky xl:top-4"
+            >
               <div className="space-y-3">
                 <Select
                   value={String(reciterId)}
@@ -198,7 +221,7 @@ export default function SurahPage() {
                       <button
                         type="button"
                         onClick={handlePlayPause}
-                        className="w-11 h-11 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm"
+                        className="w-11 h-11 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm lg:transition-colors lg:hover:bg-emerald-600"
                       >
                         {isCurrentTrackPlaying ? (
                           <Pause className="w-5 h-5" />
@@ -234,7 +257,11 @@ export default function SurahPage() {
               </div>
             </Section>
 
-            <Section title={translate("Surah")} accent="emerald">
+            <Section
+              title={translate("Surah")}
+              accent="emerald"
+              className="xl:col-start-2 xl:row-start-1 xl:row-span-2"
+            >
               <div className="space-y-4">
                 <Select
                   value={String(surahId)}
@@ -271,6 +298,7 @@ export default function SurahPage() {
                       text-center
                       text-base
                       font-bold
+                      lg:text-lg
                       text-slate-800
                       dark:text-slate-200
                       pb-2
@@ -282,7 +310,7 @@ export default function SurahPage() {
                       {surahQuery.data.transliteration}
                     </h2>
 
-                    <div className="space-y-5 pt-3">
+                    <div className="space-y-5 pt-3 lg:px-2">
                       {surahQuery.data.verses.map((v, idx) => (
                         <div key={v.id} className="space-y-2">
                           <div className="flex justify-end">
@@ -315,6 +343,7 @@ export default function SurahPage() {
                                 text-right
                                 text-2xl
                                 leading-loose
+                                lg:text-3xl
                                 text-slate-800
                                 dark:text-slate-100
                                 font-arabic
@@ -329,6 +358,7 @@ export default function SurahPage() {
                               text-slate-500
                               dark:text-slate-400
                               leading-relaxed
+                              lg:text-[15px]
                             "
                           >
                             {v.translation}
@@ -367,6 +397,7 @@ export default function SurahPage() {
           dark:text-slate-500
           text-xs
           pb-2
+          xl:hidden
         "
         >
           {translate("May the reward of this recitation reach the deceased")} 🤲

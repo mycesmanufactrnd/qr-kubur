@@ -325,14 +325,15 @@ export default function StatusCheck() {
       <BackNavigation title={translate("Status Check")} rightAction={<TourHelpButton id="StatusCheck" />} />
       <PageTour id="StatusCheck" />
 
-      <div className="max-w-2xl mx-auto px-3 space-y-4">
-        <div data-tour="status-tabs" className="flex gap-2 p-1 pb-2 bg-slate-100 dark:bg-slate-800 rounded-2xl">
+      {/* lg+: record-type tabs stay on top (left-aligned pill row), heading below, then search card (left) + tip (right) */}
+      <div className="max-w-2xl mx-auto px-3 space-y-4 lg:max-w-5xl lg:px-0 lg:pt-2 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-6 lg:gap-y-6 lg:items-start xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div data-tour="status-tabs" className="flex gap-2 p-1 pb-2 bg-slate-100 dark:bg-slate-800 rounded-2xl lg:col-span-2 lg:justify-self-start lg:gap-1 lg:pb-1">
           <button
             onClick={() => setActiveTab("tahlil")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all lg:flex-none lg:px-5 ${
               activeTab === "tahlil"
                 ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm"
-                : "text-slate-500 dark:text-slate-400"
+                : "text-slate-500 dark:text-slate-400 lg:hover:bg-white/70 lg:hover:text-slate-700 lg:dark:hover:bg-slate-700/50 lg:dark:hover:text-slate-200"
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -340,10 +341,10 @@ export default function StatusCheck() {
           </button>
           <button
             onClick={() => setActiveTab("service")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all lg:flex-none lg:px-5 ${
               activeTab === "service"
                 ? "bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-sm"
-                : "text-slate-500 dark:text-slate-400"
+                : "text-slate-500 dark:text-slate-400 lg:hover:bg-white/70 lg:hover:text-slate-700 lg:dark:hover:bg-slate-700/50 lg:dark:hover:text-slate-200"
             }`}
           >
             <Briefcase className="w-4 h-4" />
@@ -351,10 +352,10 @@ export default function StatusCheck() {
           </button>
           <button
             onClick={() => setActiveTab("jenazah")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all lg:flex-none lg:px-5 ${
               activeTab === "jenazah"
                 ? "bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-sm"
-                : "text-slate-500 dark:text-slate-400"
+                : "text-slate-500 dark:text-slate-400 lg:hover:bg-white/70 lg:hover:text-slate-700 lg:dark:hover:bg-slate-700/50 lg:dark:hover:text-slate-200"
             }`}
           >
             <HeartPulse className="w-4 h-4" />
@@ -364,22 +365,22 @@ export default function StatusCheck() {
 
         {activeTab === "tahlil" && (
           <>
-            <div className="flex flex-col items-center text-center gap-2 pb-1">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
+            <div className="flex flex-col items-center text-center gap-2 pb-1 lg:col-span-2 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:justify-items-start lg:text-left lg:gap-x-4 lg:gap-y-0.5 lg:pb-0">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center lg:row-span-2">
                 <BookOpen className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-base font-bold text-slate-800 dark:text-slate-200">
+              <h2 className="text-base font-bold text-slate-800 dark:text-slate-200 lg:text-lg lg:self-end">
                 {translate("Check Tahlil Application Status")}
               </h2>
-              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[260px] leading-relaxed">
+              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[260px] leading-relaxed lg:max-w-none lg:text-sm lg:self-start">
                 {translate(
                   "Enter reference number to check your application status.",
                 )}
               </p>
             </div>
 
-            <div data-tour="status-search" className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 space-y-3">
-              <div className="px-4 py-3 -mx-4 -mt-4 mb-0 border-b border-slate-100 dark:border-slate-700">
+            <div data-tour="status-search" className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 space-y-3 lg:col-start-1 lg:row-start-3 lg:p-5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end xl:gap-x-3 xl:gap-y-3 xl:space-y-0">
+              <div className="px-4 py-3 -mx-4 -mt-4 mb-0 border-b border-slate-100 dark:border-slate-700 lg:-mx-5 lg:-mt-5 lg:px-5 xl:col-span-2">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                   {translate("Application Search")}
                 </p>
@@ -399,7 +400,7 @@ export default function StatusCheck() {
               <Button
                 onClick={handleTahlilSearch}
                 disabled={tahlilSearching}
-                className="w-full h-12 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-white text-sm font-semibold gap-2 disabled:opacity-50"
+                className="w-full h-12 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-white text-sm font-semibold gap-2 disabled:opacity-50 lg:hover:brightness-110 xl:w-auto xl:h-11 xl:px-8 xl:rounded-xl"
               >
                 <Search className="w-4 h-4" />
                 {tahlilSearching
@@ -408,7 +409,7 @@ export default function StatusCheck() {
               </Button>
             </div>
 
-            <div className="flex gap-2.5 items-start px-4 py-3.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl">
+            <div className="flex gap-2.5 items-start px-4 py-3.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl lg:col-start-2 lg:row-start-3 lg:px-5 lg:py-4">
               <span className="text-base mt-0.5">💡</span>
               <p className="text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
                 <span className="font-bold">{translate("Tip")}:</span>{" "}
@@ -422,22 +423,22 @@ export default function StatusCheck() {
 
         {activeTab === "service" && (
           <>
-            <div className="flex flex-col items-center text-center gap-2 pb-1">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center">
+            <div className="flex flex-col items-center text-center gap-2 pb-1 lg:col-span-2 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:justify-items-start lg:text-left lg:gap-x-4 lg:gap-y-0.5 lg:pb-0">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center lg:row-span-2">
                 <Briefcase className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-base font-bold text-slate-800 dark:text-slate-200">
+              <h2 className="text-base font-bold text-slate-800 dark:text-slate-200 lg:text-lg lg:self-end">
                 {translate("Check Service Status")}
               </h2>
-              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[260px] leading-relaxed">
+              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[260px] leading-relaxed lg:max-w-none lg:text-sm lg:self-start">
                 {translate(
                   "Enter reference number to check your service status.",
                 )}
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 space-y-3">
-              <div className="px-4 py-3 -mx-4 -mt-4 mb-0 border-b border-slate-100 dark:border-slate-700">
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 space-y-3 lg:col-start-1 lg:row-start-3 lg:p-5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end xl:gap-x-3 xl:gap-y-3 xl:space-y-0">
+              <div className="px-4 py-3 -mx-4 -mt-4 mb-0 border-b border-slate-100 dark:border-slate-700 lg:-mx-5 lg:-mt-5 lg:px-5 xl:col-span-2">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-sky-600 dark:text-sky-400">
                   {translate("Service Search")}
                 </p>
@@ -457,7 +458,7 @@ export default function StatusCheck() {
               <Button
                 onClick={handleServiceSearch}
                 disabled={serviceSearching}
-                className="w-full h-12 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 text-white text-sm font-semibold gap-2 disabled:opacity-50"
+                className="w-full h-12 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 text-white text-sm font-semibold gap-2 disabled:opacity-50 lg:hover:brightness-110 xl:w-auto xl:h-11 xl:px-8 xl:rounded-xl"
               >
                 <Search className="w-4 h-4" />
                 {serviceSearching
@@ -466,7 +467,7 @@ export default function StatusCheck() {
               </Button>
             </div>
 
-            <div className="flex gap-2.5 items-start px-4 py-3.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl">
+            <div className="flex gap-2.5 items-start px-4 py-3.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl lg:col-start-2 lg:row-start-3 lg:px-5 lg:py-4">
               <span className="text-base mt-0.5">💡</span>
               <p className="text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
                 <span className="font-bold">{translate("Tip")}:</span>{" "}
@@ -480,22 +481,22 @@ export default function StatusCheck() {
 
         {activeTab === "jenazah" && (
           <>
-            <div className="flex flex-col items-center text-center gap-2 pb-1">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center">
+            <div className="flex flex-col items-center text-center gap-2 pb-1 lg:col-span-2 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:justify-items-start lg:text-left lg:gap-x-4 lg:gap-y-0.5 lg:pb-0">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center lg:row-span-2">
                 <HeartPulse className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-base font-bold text-slate-800 dark:text-slate-200">
+              <h2 className="text-base font-bold text-slate-800 dark:text-slate-200 lg:text-lg lg:self-end">
                 {translate("Check Funeral Case Status")}
               </h2>
-              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[260px] leading-relaxed">
+              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[260px] leading-relaxed lg:max-w-none lg:text-sm lg:self-start">
                 {translate(
                   "Enter reference number to check your funeral case status.",
                 )}
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 space-y-3">
-              <div className="px-4 py-3 -mx-4 -mt-4 mb-0 border-b border-slate-100 dark:border-slate-700">
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4 space-y-3 lg:col-start-1 lg:row-start-3 lg:p-5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end xl:gap-x-3 xl:gap-y-3 xl:space-y-0">
+              <div className="px-4 py-3 -mx-4 -mt-4 mb-0 border-b border-slate-100 dark:border-slate-700 lg:-mx-5 lg:-mt-5 lg:px-5 xl:col-span-2">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-rose-600 dark:text-rose-400">
                   {translate("Case Search")}
                 </p>
@@ -515,7 +516,7 @@ export default function StatusCheck() {
               <Button
                 onClick={handleJenazahSearch}
                 disabled={jenazahSearching}
-                className="w-full h-12 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 text-white text-sm font-semibold gap-2 disabled:opacity-50"
+                className="w-full h-12 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-500 text-white text-sm font-semibold gap-2 disabled:opacity-50 lg:hover:brightness-110 xl:w-auto xl:h-11 xl:px-8 xl:rounded-xl"
               >
                 <Search className="w-4 h-4" />
                 {jenazahSearching
@@ -524,7 +525,7 @@ export default function StatusCheck() {
               </Button>
             </div>
 
-            <div className="flex gap-2.5 items-start px-4 py-3.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl">
+            <div className="flex gap-2.5 items-start px-4 py-3.5 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl lg:col-start-2 lg:row-start-3 lg:px-5 lg:py-4">
               <span className="text-base mt-0.5">💡</span>
               <p className="text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
                 <span className="font-bold">{translate("Tip")}:</span>{" "}

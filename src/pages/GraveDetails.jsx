@@ -142,8 +142,8 @@ export default function GraveDetails() {
   }
 
   return (
-    <div className="min-h-screen ">
-      <div className="relative h-72 md:h-80 bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 overflow-hidden">
+    <div className="min-h-screen lg:min-h-0">
+      <div className="relative h-72 md:h-80 bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 overflow-hidden lg:max-w-6xl lg:mx-auto lg:rounded-3xl lg:shadow-sm">
         {grave.photourl ? (
           <img
             src={resolveFileUrl(grave.photourl, "bucket-grave")}
@@ -161,7 +161,7 @@ export default function GraveDetails() {
           onClick={handleBack}
           className="absolute top-4 left-4 p-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-full shadow-lg z-20 hover:bg-white dark:hover:bg-slate-800 transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 text-stone-700" />
+          <ArrowLeft className="w-5 h-5 text-stone-700 dark:text-slate-200" />
         </button>
 
         <button
@@ -173,12 +173,12 @@ export default function GraveDetails() {
               url: window.location.href,
             });
           }}
-          className="absolute top-4 right-4 p-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-full shadow-lg"
+          className="absolute top-4 right-4 p-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-full shadow-lg lg:hover:bg-white lg:dark:hover:bg-slate-800 lg:transition-colors"
         >
-          <Share2 className="w-5 h-5 text-stone-700" />
+          <Share2 className="w-5 h-5 text-stone-700 dark:text-slate-200" />
         </button>
 
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 lg:pr-72">
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center gap-2 mb-3">
               <Badge className="bg-white/20 backdrop-blur-sm text-white border-0 px-3 py-1">
@@ -193,8 +193,8 @@ export default function GraveDetails() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto py-8">
-        <div className="flex flex-wrap gap-3 mb-8 -mt-12 relative z-10 px-4">
+      <div className="max-w-6xl mx-auto py-8 lg:pb-0">
+        <div className="flex flex-wrap gap-3 mb-8 -mt-12 relative z-10 px-4 lg:-mt-8 lg:mb-6 lg:h-0 lg:px-8 lg:flex-nowrap lg:items-end lg:justify-end lg:-translate-y-8 lg:[&>a]:flex-none">
           <DirectionButton
             latitude={grave.latitude}
             longitude={grave.longitude}
@@ -208,8 +208,8 @@ export default function GraveDetails() {
           )}
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-2 items-start px-1">
-          <div className="space-y-6 lg:order-2">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_260px] xl:grid-cols-[minmax(0,1fr)_320px] gap-2 items-start px-1 lg:gap-6 lg:px-0">
+          <div className="space-y-6 lg:order-2 lg:sticky lg:top-6">
             <Card className="border-0 shadow-sm overflow-hidden bg-white dark:bg-slate-800">
               <CardHeader className="bg-slate-50/50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700 py-3 px-4">
                 <CardTitle className="text-base flex items-center gap-2 text-slate-800 dark:text-slate-100">
@@ -269,7 +269,7 @@ export default function GraveDetails() {
               </CardContent>
             </Card>
           </div>
-          <div className="lg:col-span-2 space-y-4 lg:order-1">
+          <div className="space-y-4 lg:order-1">
             <Collapsible
               open={isServicesOpen}
               onOpenChange={setIsServicesOpen}
@@ -278,7 +278,7 @@ export default function GraveDetails() {
                 <CollapsibleTrigger asChild>
                   <button
                     type="button"
-                    className="w-full flex items-center justify-between gap-2 py-3 px-4 text-left"
+                    className="w-full flex items-center justify-between gap-2 py-3 px-4 text-left lg:hover:bg-slate-50 lg:dark:hover:bg-slate-700/50 lg:transition-colors"
                   >
                     <CardTitle className="text-base flex items-center gap-2 text-slate-800 dark:text-slate-100">
                       <GraveServiceIcon className="w-4 h-4 text-violet-600" />
@@ -409,7 +409,7 @@ export default function GraveDetails() {
               {personsLoading ? (
                 <ListCardSkeletonComponent />
               ) : (
-                <div className="grid gap-3">
+                <div className="grid gap-3 min-[1400px]:grid-cols-2">
                   {displayedPersons.map((person) => (
                     <Card
                       key={person.id}
@@ -474,13 +474,13 @@ export default function GraveDetails() {
                   ))}
 
                   {displayedCount < filtered.length && (
-                    <div ref={sentinelRef} className="flex justify-center py-4">
+                    <div ref={sentinelRef} className="flex justify-center py-4 min-[1400px]:col-span-2">
                       <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
                     </div>
                   )}
 
                   {filtered.length === 0 && (
-                    <div className="text-center py-16 bg-white dark:bg-slate-800 rounded-2xl border-2 border-dashed border-slate-100 dark:border-slate-700">
+                    <div className="text-center py-16 bg-white dark:bg-slate-800 rounded-2xl border-2 border-dashed border-slate-100 dark:border-slate-700 min-[1400px]:col-span-2">
                       <div className="bg-slate-50 dark:bg-slate-700 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                         <Search className="w-8 h-8 text-slate-300 dark:text-slate-600" />
                       </div>

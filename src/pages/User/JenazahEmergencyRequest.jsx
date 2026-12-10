@@ -782,9 +782,11 @@ export default function JenazahEmergencyRequest() {
         <BackNavigation title={translate("Funeral Management Application")} />
       )}
 
+      {/* xl: form left, step progress + reminder right (contents = no box on phones) */}
+      <div className="contents xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-8 xl:items-start xl:max-w-5xl xl:mx-auto xl:w-full">
       <form
         onSubmit={handleSubmit(onSubmit, onInvalid)}
-        className="flex-1 px-4 space-y-5 max-w-lg mx-auto w-full pt-3"
+        className="flex-1 px-4 space-y-5 max-w-lg mx-auto w-full pt-3 lg:flex-none lg:max-w-2xl lg:p-6 lg:bg-white lg:dark:bg-slate-800 lg:rounded-2xl lg:border lg:border-slate-100 lg:dark:border-slate-700 lg:shadow-sm xl:max-w-none xl:mx-0"
       >
         {isMosqueLocked ? (
           <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg px-3 py-2.5 space-y-0.5">
@@ -1493,7 +1495,7 @@ export default function JenazahEmergencyRequest() {
         )}
 
         {mosque && (
-          <div className="flex gap-2 pt-2 pb-6">
+          <div className="flex gap-2 pt-2 pb-6 lg:pb-0 lg:justify-end">
             {pageStep === 1 ? (
               <>
                 {!isQrView && (
@@ -1501,7 +1503,7 @@ export default function JenazahEmergencyRequest() {
                     type="button"
                     variant="outline"
                     onClick={() => navigate("/")}
-                    className="flex-1"
+                    className="flex-1 lg:flex-none lg:min-w-[140px]"
                   >
                     {translate("Cancel")}
                   </Button>
@@ -1509,7 +1511,7 @@ export default function JenazahEmergencyRequest() {
                 <Button
                   type="button"
                   onClick={handleNextStep}
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold lg:flex-none lg:min-w-[140px]"
                 >
                   {translate("Next")}
                 </Button>
@@ -1520,7 +1522,7 @@ export default function JenazahEmergencyRequest() {
                   type="button"
                   variant="outline"
                   onClick={() => setPageStep(1)}
-                  className="flex-1"
+                  className="flex-1 lg:flex-none lg:min-w-[140px]"
                 >
                   {translate("Back")}
                 </Button>
@@ -1534,7 +1536,7 @@ export default function JenazahEmergencyRequest() {
                     isCaseBlocking ||
                     isDeceasedBlocking
                   }
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold lg:flex-none lg:min-w-[140px]"
                 >
                   {translate("Next")}
                 </Button>
@@ -1545,7 +1547,7 @@ export default function JenazahEmergencyRequest() {
                   type="button"
                   variant="outline"
                   onClick={() => setPageStep(2)}
-                  className="flex-1"
+                  className="flex-1 lg:flex-none lg:min-w-[140px]"
                 >
                   {translate("Back")}
                 </Button>
@@ -1559,7 +1561,7 @@ export default function JenazahEmergencyRequest() {
                     isCaseBlocking ||
                     isDeceasedBlocking
                   }
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold lg:flex-none lg:min-w-[140px]"
                 >
                   {createCase.isPending ? (
                     <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -1571,6 +1573,59 @@ export default function JenazahEmergencyRequest() {
           </div>
         )}
       </form>
+
+      <aside className="hidden xl:block space-y-4 sticky top-6">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-4">
+            {translate("Steps")}
+          </p>
+          <ol className="space-y-3">
+            {[
+              translate("Location & Procedure"),
+              translate("Deceased Details"),
+              translate("Review & Confirmation"),
+            ].map((label, i) => {
+              const step = i + 1;
+              const active = !!mosque && step === pageStep;
+              const done = !!mosque && step < pageStep;
+              return (
+                <li key={step} className="flex items-center gap-3">
+                  <span
+                    className={`w-7 h-7 shrink-0 rounded-full text-xs font-semibold flex items-center justify-center ${
+                      done || active
+                        ? "bg-emerald-600 text-white"
+                        : "bg-slate-100 text-slate-400 dark:bg-slate-700 dark:text-slate-400"
+                    }`}
+                  >
+                    {done ? <CheckCircle2 className="w-4 h-4" /> : step}
+                  </span>
+                  <span
+                    className={`text-sm ${
+                      active
+                        ? "font-semibold text-slate-800 dark:text-slate-100"
+                        : done
+                          ? "text-slate-600 dark:text-slate-300"
+                          : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl px-4 py-3">
+          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+          <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
+            {translate(
+              "Please bring a softcopy of the Death Confirmation letter and Police Report along with any related supporting documents when you go to the mosque",
+            )}
+          </p>
+        </div>
+      </aside>
+      </div>
 
       {isQrView && <AppDownloadFooter />}
     </div>

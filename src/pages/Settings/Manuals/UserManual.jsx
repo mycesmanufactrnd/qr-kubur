@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Smartphone, Search, QrCode, Heart, BookOpen, Bell, Settings, MapPin, Clock, Star, AlertTriangle, CheckCircle, User, Home } from "lucide-react";
 import BackNavigation from "@/components/BackNavigation";
+import { useIsNarrow } from "@/hooks/useIsNarrow";
+import { translate } from "@/utils/translations";
 
 const SECTIONS = [
   {
@@ -36,11 +38,7 @@ const SECTIONS = [
     steps: [
       {
         title: "What You See on the Dashboard",
-        content: "The dashboard shows:\n• Quick-access cards for Search, QR Scan, Donate, and Tahlil\n• Featured organisations and activity posts\n• Islamic features panel (Prayer Times, Daily Dua, Tasbih, Surah)\n• Islamic Calendar and upcoming events\n• Nearby map view (if location is enabled)",
-      },
-      {
-        title: "Prayer Times Card",
-        content: "Tap the Prayer Times card to view today's solat schedule based on your location. Enable GPS in Settings for accurate times.",
+        content: "The dashboard shows:\n• Quick-access cards for Search, QR Scan, Donate, and Tahlil\n• Featured organisations and activity posts\n• Islamic features panel (Daily Dua, Surah)\n• Islamic Calendar and upcoming events\n• Nearby map view (if location is enabled)",
       },
       {
         title: "Islamic Calendar",
@@ -169,16 +167,8 @@ const SECTIONS = [
     iconColor: "text-teal-600",
     steps: [
       {
-        title: "Prayer Times (Waktu Solat)",
-        content: "From the dashboard, tap 'Prayer Times' → View today's complete solat schedule based on your location. Enable GPS in Settings for automatic location detection.",
-      },
-      {
         title: "Daily Dua",
         content: "Tap 'Daily Dua' from the dashboard or Settings → Browse categorised supplications (morning, evening, before sleep, meals, etc.) with Arabic text, transliteration, and translation.",
-      },
-      {
-        title: "Tasbih (Dhikr Counter)",
-        content: "Tap 'Tasbih' → Tap the screen to count your dhikr (remembrance of Allah). The counter resets each session. Use it for Subhanallah, Alhamdulillah, or Allahu Akbar.",
       },
       {
         title: "Surah & Prayer Guides",
@@ -187,10 +177,6 @@ const SECTIONS = [
       {
         title: "Asmaul Husna (99 Names of Allah)",
         content: "View and recite the 99 beautiful names of Allah with Arabic text, transliteration, and meaning for each name.",
-      },
-      {
-        title: "Rukun Islam & Iman",
-        content: "Access a quick reference guide to the 5 Pillars of Islam and the 6 Pillars of Faith with explanations.",
       },
     ],
   },
@@ -248,7 +234,7 @@ const SECTIONS = [
       },
       {
         title: "Set Your Location",
-        content: "Go to Settings → Tap 'Location' → Allow GPS permission for automatic detection, or select your state and district manually. Location is used for accurate prayer times and nearby search results.",
+        content: "Go to Settings → Tap 'Location' → Allow GPS permission for automatic detection, or select your state and district manually. Location is used for nearby search results.",
       },
       {
         title: "Save Phone Number",
@@ -276,38 +262,44 @@ const SECTIONS = [
 
 function StepItem({ step, index }) {
   return (
-    <div className="flex gap-3 py-3 border-b border-gray-100 last:border-0">
-      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600 mt-0.5">
+    <div className="flex gap-3 py-3 border-b border-gray-100 last:border-0 dark:border-slate-700 lg:gap-4 lg:py-4">
+      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600 mt-0.5 dark:bg-slate-700 dark:text-slate-300">
         {index + 1}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-gray-800 text-sm mb-1">{step.title}</p>
-        <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">{step.content}</p>
+        <p className="font-semibold text-gray-800 text-sm mb-1 dark:text-slate-100 lg:text-base">{step.title}</p>
+        <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line dark:text-slate-300 lg:text-[15px]">{step.content}</p>
       </div>
     </div>
   );
 }
 
 function Section({ section }) {
-  const [open, setOpen] = useState(false);
+  const isNarrow = useIsNarrow();
+  // Phones keep every section collapsed at first; on wide screens the guide reads as
+  // one article (with the "On this page" list beside it), so sections start open.
+  const [open, setOpen] = useState(() => !isNarrow);
   return (
-    <div className={`rounded-xl border ${section.color} overflow-hidden mb-3`}>
+    <div
+      id={`guide-${section.id}`}
+      className={`rounded-xl border ${section.color} overflow-hidden mb-3 dark:bg-slate-800/60 dark:border-slate-700 lg:mb-4 lg:scroll-mt-6`}
+    >
       <button
-        className={`w-full flex items-center justify-between px-4 py-3 ${section.headerColor} text-left`}
+        className={`w-full flex items-center justify-between px-4 py-3 ${section.headerColor} text-left dark:bg-slate-800 lg:px-5 lg:py-3.5 lg:transition-[filter] lg:hover:brightness-95 lg:dark:hover:brightness-125`}
         onClick={() => setOpen((v) => !v)}
       >
         <div className="flex items-center gap-2">
           <span className={section.iconColor}>{section.icon}</span>
-          <span className="font-semibold text-gray-800">{section.title}</span>
+          <span className="font-semibold text-gray-800 dark:text-slate-100">{section.title}</span>
         </div>
         {open ? (
-          <ChevronUp className="w-4 h-4 text-gray-500 flex-shrink-0" />
+          <ChevronUp className="w-4 h-4 text-gray-500 flex-shrink-0 dark:text-slate-400" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-gray-500 flex-shrink-0" />
+          <ChevronDown className="w-4 h-4 text-gray-500 flex-shrink-0 dark:text-slate-400" />
         )}
       </button>
       {open && (
-        <div className="px-4 py-2">
+        <div className="px-4 py-2 lg:px-5">
           {section.steps.map((step, i) => (
             <StepItem key={i} step={step} index={i} />
           ))}
@@ -318,38 +310,68 @@ function Section({ section }) {
 }
 
 export default function UserManual() {
+  const scrollToSection = (id) => {
+    document
+      .getElementById(`guide-${id}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-transparent lg:min-h-0 lg:bg-transparent">
       <BackNavigation title="User Guide" />
-      <div className="max-w-lg mx-auto px-4 pb-8 pt-2">
-        {/* Header */}
-        <div className="text-center py-5">
-          <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3">
-            <Smartphone className="w-7 h-7 text-emerald-600" />
+      <div className="max-w-lg mx-auto px-4 pb-8 pt-2 lg:max-w-4xl lg:px-0 lg:pt-0 xl:max-w-6xl xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-10 xl:items-start">
+        <div className="contents xl:block xl:min-w-0">
+          {/* Header */}
+          <div className="text-center py-5 lg:flex lg:items-center lg:gap-4 lg:text-left lg:pt-0">
+            <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3 dark:bg-emerald-900/30 lg:mx-0 lg:mb-0 lg:shrink-0 lg:rounded-2xl">
+              <Smartphone className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div className="contents lg:block">
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white lg:text-2xl">QubuR User Guide</h1>
+              <p className="text-gray-500 text-sm mt-1 dark:text-slate-400">Mobile guide for all users</p>
+            </div>
           </div>
-          <h1 className="text-xl font-bold text-gray-900">QubuR User Guide</h1>
-          <p className="text-gray-500 text-sm mt-1">Mobile guide for all users</p>
+
+          {/* Quick tips banner */}
+          <div className="bg-emerald-600 text-white rounded-xl p-4 mb-5 flex gap-3 lg:p-5 lg:mb-6">
+            <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-sm">Tip: Sign in with Google</p>
+              <p className="text-emerald-100 text-xs mt-0.5 lg:text-sm">
+                Signing in lets you save donations, tahlil requests, and transaction history. You can still browse without signing in.
+              </p>
+            </div>
+          </div>
+
+          {/* Sections */}
+          {SECTIONS.map((section) => (
+            <Section key={section.id} section={section} />
+          ))}
+
+          <p className="text-center text-xs text-gray-400 mt-6 dark:text-slate-500">
+            QubuR — Grave Management & Islamic Services Platform
+          </p>
         </div>
 
-        {/* Quick tips banner */}
-        <div className="bg-emerald-600 text-white rounded-xl p-4 mb-5 flex gap-3">
-          <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-sm">Tip: Sign in with Google</p>
-            <p className="text-emerald-100 text-xs mt-0.5">
-              Signing in lets you save donations, tahlil requests, and transaction history. You can still browse without signing in.
-            </p>
-          </div>
-        </div>
-
-        {/* Sections */}
-        {SECTIONS.map((section) => (
-          <Section key={section.id} section={section} />
-        ))}
-
-        <p className="text-center text-xs text-gray-400 mt-6">
-          QubuR — Grave Management & Islamic Services Platform
-        </p>
+        {/* Desktop (xl): sticky "On this page" list */}
+        <aside className="hidden xl:block sticky top-8 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/60">
+          <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+            {translate("On this page")}
+          </p>
+          <nav className="space-y-0.5">
+            {SECTIONS.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                onClick={() => scrollToSection(section.id)}
+                className="w-full flex items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-300"
+              >
+                <span className={`${section.iconColor} [&>svg]:w-4 [&>svg]:h-4`}>{section.icon}</span>
+                <span className="truncate">{section.title}</span>
+              </button>
+            ))}
+          </nav>
+        </aside>
       </div>
     </div>
   );

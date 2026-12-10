@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useState, useEffect, useMemo, useRef } from "react";
 import { openPaymentUrl } from "@/utils/payment";
-import { Heart, Building2, CreditCard, User, XCircle } from "lucide-react";
+import { Heart, Building2, CreditCard, User, XCircle, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -495,8 +495,8 @@ export default function DonationPage() {
       <BackNavigation title={translate("Donation")} rightAction={<TourHelpButton id="DonationPage" />} />
       <PageTour id="DonationPage" />
 
-      <div className="max-w-2xl mx-auto px-2 space-y-4">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="max-w-2xl mx-auto px-2 space-y-4 lg:max-w-5xl lg:px-0">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] xl:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_auto_auto_auto_1fr] lg:gap-x-6 lg:gap-y-4 lg:items-start">
           <Section
             tour="donation-recipient"
             title={translate("Donation Recipient")}
@@ -541,7 +541,7 @@ export default function DonationPage() {
                 <button
                   type="button"
                   onClick={() => setFilterOpen(true)}
-                  className="text-xs font-semibold text-rose-500 hover:text-rose-700 shrink-0"
+                  className="text-xs font-semibold text-rose-500 hover:text-rose-700 dark:hover:text-rose-400 shrink-0"
                 >
                   {translate("Change")}
                 </button>
@@ -556,7 +556,7 @@ export default function DonationPage() {
                 <button
                   type="button"
                   onClick={() => setFilterOpen(true)}
-                  className="text-xs font-semibold text-rose-500 hover:text-rose-700"
+                  className="text-xs font-semibold text-rose-500 hover:text-rose-700 dark:hover:text-rose-400"
                 >
                   {translate("Choose Recipient")}
                 </button>
@@ -662,8 +662,8 @@ export default function DonationPage() {
                       }}
                       className={`py-2.5 rounded-xl text-sm font-semibold border transition-all active:scale-95 ${
                         isActive
-                          ? "bg-amber-500 border-amber-500 text-white shadow-sm"
-                          : "bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-amber-300 hover:bg-amber-50"
+                          ? "bg-amber-500 border-amber-500 text-white shadow-sm lg:hover:bg-amber-600"
+                          : "bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-amber-300 hover:bg-amber-50 dark:hover:border-amber-500/60 dark:hover:text-amber-200"
                       }`}
                     >
                       RM {amt}
@@ -684,7 +684,7 @@ export default function DonationPage() {
               />
 
               {baseAmount > 0 && (
-                <div className="rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700">
+                <div className="rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700 lg:hidden">
                   <div className="flex justify-between items-center px-3 py-2 bg-slate-50 dark:bg-slate-700 text-sm">
                     <span className="text-slate-500 dark:text-slate-400">
                       {translate("Donation Amount")}
@@ -725,18 +725,18 @@ export default function DonationPage() {
                 disabled={!hasDonorInfo}
                 title={translate("Clear")}
                 aria-label={translate("Clear donor information")}
-                className="inline-flex items-center justify-center text-slate-400 hover:text-red-500 disabled:text-slate-300 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center justify-center text-slate-400 hover:text-red-500 disabled:text-slate-300 dark:disabled:text-slate-600 disabled:cursor-not-allowed transition-colors"
               >
                 <XCircle className="w-4 h-4" />
               </button>
             }
           >
-            <div className="space-y-3">
+            <div className="space-y-3 xl:space-y-0 xl:grid xl:grid-cols-2 xl:gap-3">
               <Input
                 placeholder={translate("Name")}
                 value={donorname}
                 onChange={(e) => setValue("donorname", e.target.value)}
-                className="h-10 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm"
+                className="h-10 rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm xl:col-span-2"
               />
               <EmailInput
                 placeholder={translate("Email")}
@@ -754,10 +754,10 @@ export default function DonationPage() {
                 placeholder={translate("Notes")}
                 value={notes}
                 onChange={(e) => setValue("notes", e.target.value)}
-                className="rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm resize-none"
+                className="rounded-xl border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 text-sm resize-none xl:col-span-2"
                 rows={3}
               />
-              <div className="flex gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
+              <div className="xl:col-span-2 flex gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
                 <span className="text-base leading-none mt-0.5">📩</span>
                 <span>
                   {translate(
@@ -772,11 +772,11 @@ export default function DonationPage() {
             data-tour="donation-submit"
             type="submit"
             disabled={!selectedPlatform || selectedPlatform.unavailable || paymentPlatforms.length === 0 || createDonation.isPending}
-            className={`w-full h-12 rounded-2xl font-semibold text-sm shadow-lg transition-all
+            className={`w-full h-12 rounded-2xl font-semibold text-sm shadow-lg transition-all lg:hidden
             ${
               paymentPlatforms.length > 0 && selectedPlatform && !selectedPlatform.unavailable
                 ? "bg-gradient-to-r from-emerald-600 to-emerald-500 text-white active:opacity-80"
-                : "bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-600 cursor-not-allowed"
+                : "bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
             }
           `}
           >
@@ -785,6 +785,64 @@ export default function DonationPage() {
               : translate("Submit Donation")}
           </button>
           </>}
+
+          {/* Desktop (lg+) only: sticky order summary + pay button beside the form. */}
+          <aside className="hidden lg:block lg:col-start-2 lg:row-start-1 lg:row-span-5 lg:sticky lg:top-8">
+            <Section title={translate("Summary")} icon={Receipt} accent="emerald">
+              <div className="space-y-4">
+                <dl className="space-y-3 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-500 dark:text-slate-400 shrink-0">{translate("Recipient")}</dt>
+                    <dd className="font-semibold text-slate-800 dark:text-slate-100 text-right min-w-0 break-words">
+                      {selectedRecipientObj?.name ?? "—"}
+                    </dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-500 dark:text-slate-400 shrink-0">{translate("Payment Method")}</dt>
+                    <dd className="font-semibold text-slate-800 dark:text-slate-100 text-right min-w-0 break-words">
+                      {selectedPlatform ? translate(selectedPlatform.kind === 'qr' ? 'QR Payment' : selectedPlatform.name) : "—"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {selectedPlatform?.kind !== 'qr' && (
+                  <>
+                    <div className="rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700 text-sm">
+                      <div className="flex justify-between items-center px-3 py-2 bg-slate-50 dark:bg-slate-700/60">
+                        <span className="text-slate-500 dark:text-slate-400">{translate("Donation Amount")}</span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">RM {baseAmount.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between items-center px-3 py-2 border-t border-slate-100 dark:border-slate-700">
+                        <span className="text-slate-500 dark:text-slate-400">{translate("Platform Fee")}</span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">
+                          {baseAmount > 0 ? `RM ${Number(PLATFORM_DONATION_FEE).toFixed(2)}` : "—"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center px-3 py-3 bg-emerald-50 dark:bg-emerald-900/20 border-t border-slate-100 dark:border-slate-700">
+                        <span className="font-bold text-emerald-800 dark:text-emerald-300">{translate("Total Amount")}</span>
+                        <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">RM {payableAmount.toFixed(2)}</span>
+                      </div>
+                    </div>
+
+                    <button
+                      data-tour="donation-submit"
+                      type="submit"
+                      disabled={!selectedPlatform || selectedPlatform.unavailable || paymentPlatforms.length === 0 || createDonation.isPending}
+                      className={`w-full h-12 rounded-xl font-semibold text-sm shadow-md transition-all ${
+                        paymentPlatforms.length > 0 && selectedPlatform && !selectedPlatform.unavailable
+                          ? "bg-gradient-to-r from-emerald-600 to-emerald-500 text-white hover:brightness-110 active:opacity-80"
+                          : "bg-gray-200 dark:bg-slate-700 text-gray-500 dark:text-slate-400 cursor-not-allowed shadow-none"
+                      }`}
+                    >
+                      {createDonation.isPending
+                        ? translate("Submitting...")
+                        : translate("Submit Donation")}
+                    </button>
+                  </>
+                )}
+              </div>
+            </Section>
+          </aside>
         </form>
       </div>
 

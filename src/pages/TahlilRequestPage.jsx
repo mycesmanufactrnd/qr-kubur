@@ -582,11 +582,14 @@ export default function TahlilRequestPage() {
   const deceasedNames = watch("deceasednames");
 
   return (
-    <div className="min-h-screen pb-10 bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen pb-10 bg-slate-50 dark:bg-slate-900 lg:min-h-0 lg:bg-transparent lg:dark:bg-transparent">
       <BackNavigation title={translate("Request Service")} />
 
-      <div className="max-w-2xl mx-auto px-2 space-y-4">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="max-w-2xl mx-auto px-2 space-y-4 lg:max-w-6xl lg:px-0 lg:pt-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 xl:space-y-0 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6 xl:items-start">
+          {/* xl: left column (tahfiz, services, deceased, requester); phones: a plain
+              space-y-4 block, so spacing is identical to the old flat list */}
+          <div className="space-y-4 xl:min-w-0">
           <Section
             title={translate("Select Tahfiz Center")}
             icon={Building2}
@@ -615,7 +618,7 @@ export default function TahlilRequestPage() {
               icon={CheckCircle2}
               accent="violet"
             >
-              <div className="space-y-2">
+              <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-2">
                 {selectableTahfizServices.map((serviceValue) => {
                   const isSelected = (selectedservices || []).includes(
                     serviceValue,
@@ -693,7 +696,7 @@ export default function TahlilRequestPage() {
                   <button
                     type="button"
                     onClick={() => setFamilyPickerOpen(true)}
-                    className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800 active:opacity-70 transition-opacity"
+                    className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800 active:opacity-70 transition-opacity lg:transition-colors lg:hover:bg-emerald-100 lg:dark:hover:bg-emerald-900/40"
                   >
                     <Users className="w-3 h-3" /> {translate("Late Family Members")}
                   </button>
@@ -701,15 +704,15 @@ export default function TahlilRequestPage() {
                 <button
                   type="button"
                   onClick={handleAddDeceased}
-                  className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-800 active:opacity-70 transition-opacity"
+                  className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-800 active:opacity-70 transition-opacity lg:transition-colors lg:hover:bg-rose-100 lg:dark:hover:bg-rose-900/40"
                 >
                   <Plus className="w-3 h-3" /> {translate("Add")}
                 </button>
               </div>
             </div>
-            <div className="p-4 space-y-2">
+            <div className="p-4 space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-2">
               {deceasedNames && deceasedNames.length === 0 ? (
-                <div className="text-sm text-slate-400 dark:text-slate-500 text-center py-2">
+                <div className="text-sm text-slate-400 dark:text-slate-500 text-center py-2 lg:col-span-2">
                   {translate("No deceased names")}
                 </div>
               ) : (
@@ -748,7 +751,7 @@ export default function TahlilRequestPage() {
             icon={Info}
             accent="blue"
           >
-            <div className="space-y-3">
+            <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:[&>*:first-child]:col-span-2">
               <TextInputForm
                 name="requestorname"
                 control={control}
@@ -772,7 +775,7 @@ export default function TahlilRequestPage() {
                 required
                 errors={errors}
               />
-              <div className="flex gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
+              <div className="flex gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl text-xs text-blue-600 dark:text-blue-400 leading-relaxed lg:col-span-2">
                 <span className="text-base leading-none mt-0.5">📩</span>
                 <span>
                   {translate(
@@ -782,13 +785,16 @@ export default function TahlilRequestPage() {
               </div>
             </div>
           </Section>
+          </div>
 
+          {/* xl: sticky right column (donation, payment summary, submit) */}
+          <div className="space-y-4 xl:sticky xl:top-6">
           <Section
             title={translate("Donation Amount")}
             icon={null}
             accent="amber"
           >
-            <div className="grid grid-cols-3 gap-2 mb-3">
+            <div className="grid grid-cols-3 gap-2 mb-3 lg:grid-cols-4">
               {DONATION_AMOUNTS.map((amt) => {
                 const isActive = amount === String(amt);
                 return (
@@ -956,10 +962,11 @@ export default function TahlilRequestPage() {
           )}
           <Button
             type="submit"
-            className="w-full h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-violet-500 text-white font-semibold text-sm shadow-lg shadow-violet-200 active:opacity-80 transition-all"
+            className="w-full h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-violet-500 text-white font-semibold text-sm shadow-lg shadow-violet-200 active:opacity-80 transition-all lg:hover:from-violet-700 lg:hover:to-violet-600 lg:dark:shadow-violet-950/40"
           >
             {translate("Submit Application")}
           </Button>
+          </div>
         </form>
       </div>
 

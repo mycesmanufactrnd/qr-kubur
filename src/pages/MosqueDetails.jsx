@@ -67,8 +67,8 @@ export default function MosqueDetailsPage() {
     );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="relative h-64 md:h-80 overflow-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 lg:min-h-0 lg:bg-transparent lg:dark:bg-transparent">
+      <div className="relative h-64 md:h-80 overflow-hidden lg:max-w-6xl lg:mx-auto lg:rounded-3xl lg:shadow-sm">
         {mosque.photourl ? (
           <img
             src={resolveFileUrl(mosque.photourl, "bucket-mosque")}
@@ -129,8 +129,9 @@ export default function MosqueDetailsPage() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 pt-4 pb-12 space-y-4">
-        <div className="flex flex-wrap gap-2">
+      <div className="max-w-6xl mx-auto px-4 pt-4 pb-12 space-y-4 lg:px-0 lg:pt-6 lg:pb-0 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-6 lg:space-y-0 lg:items-start">
+        <div className="contents space-y-4 lg:flex lg:flex-col lg:gap-3 lg:space-y-0 lg:[&:has(>div:only-child:empty)]:hidden lg:col-start-2 lg:row-start-1 lg:p-4 lg:rounded-2xl lg:bg-white lg:dark:bg-slate-800 lg:border lg:border-slate-100 lg:dark:border-slate-700 lg:shadow-sm">
+        <div className="flex flex-wrap gap-2 lg:[&>*]:flex-1 lg:[&_button]:h-9">
           <DirectionButton
             latitude={mosque.latitude}
             longitude={mosque.longitude}
@@ -146,7 +147,7 @@ export default function MosqueDetailsPage() {
 
         {mosque.canarrangefuneral && (
           <Button
-            className="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow-md"
+            className="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow-md lg:h-auto lg:min-h-9 lg:py-2 lg:whitespace-normal lg:text-left"
             size="sm"
             onClick={() =>
               navigate(createPageUrl("JenazahEmergencyRequest"), {
@@ -161,7 +162,7 @@ export default function MosqueDetailsPage() {
 
         {mosque.haskariahregistration && (
           <Button
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md lg:h-auto lg:min-h-9 lg:py-2 lg:whitespace-normal lg:text-left"
             size="sm"
             onClick={() =>
               navigate(createPageUrl("UserKariahRegistration"), {
@@ -181,7 +182,7 @@ export default function MosqueDetailsPage() {
             to={`${createPageUrl(`DeathCharityUserPayment`)}?mosque=${mosque.id}`}
           >
             <Button
-              className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold shadow-md"
+              className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold shadow-md lg:h-auto lg:min-h-9 lg:py-2 lg:whitespace-normal lg:text-left"
               size="sm"
               onClick={(e) => {
                 e.stopPropagation();
@@ -192,9 +193,10 @@ export default function MosqueDetailsPage() {
             </Button>
           </Link>
         )}
+        </div>
 
-        <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 space-y-4">
+        <div className="grid gap-4 lg:contents">
+          <div className="space-y-4 lg:col-start-1 lg:row-start-1 lg:row-span-2">
             <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
               <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
                 <BookOpen className="w-4 h-4 text-emerald-600" />
@@ -221,7 +223,7 @@ export default function MosqueDetailsPage() {
                         <p className="text-[10px] text-slate-400 uppercase tracking-wide">
                           {translate("Email")}
                         </p>
-                        <p className="text-sm font-semibold text-slate-700 truncate">
+                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
                           {mosque.email}
                         </p>
                       </div>
@@ -368,7 +370,7 @@ export default function MosqueDetailsPage() {
                     {translate("Location")}
                   </p>
                 </div>
-                <div className="h-56">
+                <div className="h-56 lg:h-80">
                   <MapBox
                     dataMap={mosque}
                     userLocation={userLocation}
@@ -380,7 +382,7 @@ export default function MosqueDetailsPage() {
           </div>
 
           {mosquePosts?.length > 0 && (
-            <div className="space-y-4">
+            <div className="space-y-4 lg:col-start-2 lg:row-start-2">
               <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
                   <Clock className="w-4 h-4 text-emerald-600" />

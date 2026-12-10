@@ -50,9 +50,6 @@ import JenazahEmergencyRequest from '@/pages/User/JenazahEmergencyRequest.jsx';
 import IslamicCalendar from '@/pages/IslamicCalendar.jsx';
 import DailyDua from '@/pages/ExtraFeatures/DailyDua.jsx';
 import AsmaulHusna from '@/pages/ExtraFeatures/Asmaulhusna.jsx';
-import Tasbih from '@/pages/ExtraFeatures/Tasbih.jsx';
-import PrayerTimes from '@/pages/ExtraFeatures/PrayerTimes.jsx';
-import RukunIslam from '@/pages/ExtraFeatures/RukunIslam.jsx';
 
 import SubmitSuggestion from '@/pages/SubmitSuggestion';
 import JitsiRoom from '@/pages/JitsiRoom.jsx';
@@ -167,9 +164,6 @@ export const PAGES = {
     "IslamicCalendar": IslamicCalendar,
     "DailyDua": DailyDua,
     "Asmaulhusna": AsmaulHusna,
-    "Tasbih": Tasbih,
-    "PrayerTimes": PrayerTimes,
-    "RukunIslam": RukunIslam,
 
     "SubmitSuggestion": SubmitSuggestion,
     "JitsiRoom": JitsiRoom,

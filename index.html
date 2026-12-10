@@ -13,7 +13,7 @@
       canonical would tell search engines every page is a duplicate of "/".
     -->
     <title>QubuR – Kubur App Malaysia: Cari Kubur, Panduan Jenazah &amp; Tahlil</title>
-    <meta name="description" content="QubuR (Qubur) ialah aplikasi kubur percuma di Malaysia: cari kubur, imbas QR batu nisan, panduan pengurusan jenazah (mandi, kafan, solat jenazah, pengebumian), kecemasan jenazah, tahlil, derma dan waktu solat. Free Muslim grave finder &amp; burial guidance app." />
+    <meta name="description" content="QubuR (Qubur) ialah aplikasi kubur percuma di Malaysia: cari kubur, imbas QR batu nisan, panduan pengurusan jenazah (mandi, kafan, solat jenazah, pengebumian), kecemasan jenazah, tahlil dan derma. Free Muslim grave finder &amp; burial guidance app." />
     <meta name="keywords" content="kubur app, qubur app, qubur, kubur, cari kubur, tanah perkuburan, panduan jenazah, pengurusan jenazah, mandi jenazah, kafan jenazah, solat jenazah, pengebumian, burial guidance, Islamic funeral guide, Muslim grave finder Malaysia, tahlil, khairat kematian" />
     <meta name="author" content="MYCES Group" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -64,7 +64,7 @@
             "@id": "https://qubur.mycesgroup.com/#app",
             "name": "QubuR",
             "alternateName": ["Qubur", "Kubur App"],
-            "description": "Free Malaysian Muslim grave and funeral app: search for a grave (cari kubur), scan a gravestone QR code, step-by-step Islamic funeral and burial guidance (mandi, kafan, solat jenazah, pengebumian), jenazah emergency requests, tahlil requests, donations to mosques and tahfiz centres, prayer times, Quran surahs and daily dua.",
+            "description": "Free Malaysian Muslim grave and funeral app: search for a grave (cari kubur), scan a gravestone QR code, step-by-step Islamic funeral and burial guidance (mandi, kafan, solat jenazah, pengebumian), jenazah emergency requests, tahlil requests, donations to mosques and tahfiz centres, Quran surahs and daily dua.",
             "url": "https://qubur.mycesgroup.com/",
             "applicationCategory": "LifestyleApplication",
             "operatingSystem": "Android, Web",
@@ -81,7 +81,7 @@
               "Jenazah emergency request",
               "Tahlil request with live viewing",
               "Donations to mosques and tahfiz centres",
-              "Prayer times, Quran surahs, daily dua, tasbih, Islamic calendar",
+              "Quran surahs, daily dua, Islamic calendar",
               "Mosque, cemetery and tahfiz centre management"
             ],
             "publisher": { "@id": "https://qubur.mycesgroup.com/#organization" }
@@ -90,24 +90,42 @@
       }
     </script>
   </head>
-  <body>
+  <body style="margin:0">
     <div id="root">
       <!--
         Static, crawlable content. React's createRoot().render() replaces everything inside
-        #root on first mount, so real users only glimpse the logo block (it fills the first
-        screen, like a splash). It exists for crawlers that do not run JavaScript — most AI
-        crawlers (GPTBot, ClaudeBot, PerplexityBot, CCBot). Keep it truthful and in step with
-        public/llms.txt; never hide it with CSS (that is cloaking).
+        #root on first mount, so real users only see the first screen: a loading splash drawn
+        like src/components/PageLoadingComponent.jsx (logo in a spinning ring, same background,
+        same position), which App.jsx shows next while booting — so the hand-off is seamless.
+        The rest exists for crawlers that do not run JavaScript — most AI crawlers (GPTBot,
+        ClaudeBot, PerplexityBot, CCBot). Keep it truthful and in step with public/llms.txt;
+        never hide it with CSS (that is cloaking) — it sits below the splash, in plain view.
         Styled with inline style attributes: a <style> block breaks `vite build` on Windows when the
-        drive letter is lower-case (vite:html-inline-proxy).
+        drive letter is lower-case (vite:html-inline-proxy). That is also why the ring spins with
+        SVG <animateTransform> instead of CSS keyframes.
       -->
       <div id="seo-static" style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;background:#fff;line-height:1.6">
-        <header style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px">
-          <img src="/Logo-No_Background.png" alt="QubuR" width="96" height="96" style="object-fit:contain" />
-          <h1 style="font-size:1.5rem;margin:12px 0 4px;color:#5b21b6">QubuR – Kubur App Malaysia</h1>
-          <p style="margin:0;color:#6b7280;max-width:32rem">Cari kubur, panduan pengurusan jenazah, tahlil &amp; derma — dalam satu aplikasi.<br />Grave finder, Islamic burial guidance, tahlil &amp; donations — in one app.</p>
+        <header style="box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;background:#ecfdf5">
+          <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="QubuR">
+            <defs>
+              <filter id="splash-logo-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="4" stdDeviation="2" flood-color="#000" flood-opacity="0.08" />
+              </filter>
+            </defs>
+            <circle cx="56" cy="56" r="54" fill="none" stroke="#d1fae5" stroke-width="4" />
+            <circle cx="56" cy="56" r="54" fill="none" stroke="#10b981" stroke-width="4" stroke-dasharray="85 255">
+              <animateTransform attributeName="transform" type="rotate" from="-135 56 56" to="225 56 56" dur="1s" repeatCount="indefinite" />
+            </circle>
+            <image href="/Logo-No_Background.png" x="16" y="16" width="80" height="80" preserveAspectRatio="xMidYMid meet" filter="url(#splash-logo-shadow)">
+              <animate attributeName="opacity" values="1;0.5;1" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" dur="2s" repeatCount="indefinite" />
+            </image>
+          </svg>
+          <!-- same height as PageLoadingComponent's "Loading..." line, so the ring doesn't jump on hand-off -->
+          <div style="height:16px"></div>
         </header>
-        <main style="max-width:48rem;margin:0 auto;padding:0 20px 48px">
+        <main style="max-width:48rem;margin:0 auto;padding:32px 20px 48px">
+          <h1 style="font-size:1.5rem;margin:0 0 4px;color:#5b21b6;text-align:center">QubuR – Kubur App Malaysia</h1>
+          <p style="margin:0 0 24px;color:#6b7280;text-align:center">Cari kubur, panduan pengurusan jenazah, tahlil &amp; derma — dalam satu aplikasi.<br />Grave finder, Islamic burial guidance, tahlil &amp; donations — in one app.</p>
           <p>
             <strong>QubuR</strong> (Qubur) ialah aplikasi percuma untuk komuniti Muslim di Malaysia
             bagi mencari kubur, mempelajari cara menguruskan jenazah, dan mengatur perkhidmatan
@@ -148,10 +166,9 @@
 
           <h2 style="font-size:1.15rem;margin:28px 0 8px;color:#5b21b6">Ciri Islam / Islamic Tools</h2>
           <p>
-            <a href="/PrayerTimes">Waktu Solat</a> · <a href="/SurahPage">Surah Al-Quran</a> ·
+            <a href="/SurahPage">Surah Al-Quran</a> ·
             <a href="/DailyDua">Doa Harian</a> · <a href="/Asmaulhusna">Asmaul Husna</a> ·
-            <a href="/Tasbih">Tasbih Digital</a> · <a href="/IslamicCalendar">Kalendar Islam</a> ·
-            <a href="/RukunIslam">Rukun Islam</a>
+            <a href="/IslamicCalendar">Kalendar Islam</a>
           </p>
 
           <h2 style="font-size:1.15rem;margin:28px 0 8px;color:#5b21b6">Soalan Lazim / FAQ</h2>

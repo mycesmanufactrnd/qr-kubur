@@ -115,8 +115,10 @@ button:focus-visible {
     --card-foreground: 0 0% 98%;
     --popover: 0 0% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
+    /* emerald-600 + white, not shadcn's white + near-black: buttons that override the background
+       (bg-emerald-600 …) still take text-primary-foreground, which must stay readable in dark mode */
+    --primary: 161.4 93.5% 30.4%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 14.9%;
     --secondary-foreground: 0 0% 98%;
     --muted: 0 0% 14.9%;
@@ -213,3 +215,36 @@ button:focus-visible {
   }
 }
 
+/* Dark mode safety net for light-mode hover tints (hover:bg-*-50 / -100) that have no dark:hover:
+   variant: a pale block under light text is unreadable, so use a faint tint of the same hue.
+   :where(.dark) keeps this below any explicit dark:hover:bg-* class. */
+:where(.dark) .hover\:bg-slate-50:hover,
+:where(.dark) .hover\:bg-slate-100:hover,
+:where(.dark) .hover\:bg-gray-50:hover,
+:where(.dark) .hover\:bg-gray-100:hover,
+:where(.dark) .hover\:bg-stone-100:hover {
+  background-color: rgb(255 255 255 / 0.06);
+}
+:where(.dark) .hover\:bg-emerald-50:hover,
+:where(.dark) .hover\:bg-emerald-100:hover,
+:where(.dark) .hover\:bg-green-50:hover,
+:where(.dark) .hover\:bg-green-100:hover,
+:where(.dark) .hover\:bg-teal-50:hover {
+  background-color: rgb(16 185 129 / 0.12);
+}
+:where(.dark) .hover\:bg-red-50:hover,
+:where(.dark) .hover\:bg-red-100:hover,
+:where(.dark) .hover\:bg-rose-50:hover,
+:where(.dark) .hover\:bg-rose-100:hover {
+  background-color: rgb(244 63 94 / 0.12);
+}
+:where(.dark) .hover\:bg-amber-50:hover,
+:where(.dark) .hover\:bg-amber-100:hover {
+  background-color: rgb(245 158 11 / 0.12);
+}
+:where(.dark) .hover\:bg-blue-50:hover,
+:where(.dark) .hover\:bg-indigo-50:hover,
+:where(.dark) .hover\:bg-purple-50:hover,
+:where(.dark) .hover\:bg-violet-50:hover {
+  background-color: rgb(129 140 248 / 0.12);
+}

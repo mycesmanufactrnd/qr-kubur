@@ -58,8 +58,8 @@ export default function MosqueCardList({ mosque, onFavoriteChange }) {
   };
 
   return (
-    <Card className="group overflow-hidden bg-white dark:bg-slate-800 hover:shadow-xl transition-all duration-500 border-0 shadow-md">
-      <div className="relative h-40 bg-gradient-to-br from-pink-500 via-red-500 to-orange-600 overflow-hidden">
+    <Card className="group overflow-hidden bg-white dark:bg-slate-800 hover:shadow-xl transition-all duration-500 border-0 shadow-md lg:h-full lg:flex lg:flex-col">
+      <div className="relative h-40 bg-gradient-to-br from-pink-500 via-red-500 to-orange-600 overflow-hidden lg:shrink-0">
         <BannerImageWithFallback
           src={resolveFileUrl(mosque.photourl, "bucket-mosque")}
           alt={mosque.name}
@@ -100,15 +100,15 @@ export default function MosqueCardList({ mosque, onFavoriteChange }) {
         </div>
       </div>
 
-      <CardContent className="p-4 space-y-4">
+      <CardContent className="p-4 space-y-4 lg:flex-1 lg:flex lg:flex-col">
         {mosque.address && (
           <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 line-clamp-1">
-            <MapPinHouse className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+            <MapPinHouse className="w-4 h-4 text-slate-400 dark:text-slate-500 lg:shrink-0" />
             <span>{mosque.address}</span>
           </div>
         )}
 
-        <div className="flex gap-2 pt-2">
+        <div className="flex gap-2 pt-2 lg:!mt-auto">
           <Link
             to={`${createPageUrl("MosqueDetailsPage")}?id=${mosque.id}`}
             className="flex-1"

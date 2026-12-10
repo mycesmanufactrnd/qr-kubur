@@ -309,7 +309,7 @@ export default function IslamicCalendar() {
     <div className="min-h-screen pb-24 md:pb-12">
       <BackNavigation title={translate("Islamic Calendar")} />
 
-      <div className="max-w-7xl mx-auto px-4 space-y-4">
+      <div className="max-w-7xl mx-auto px-4 space-y-4 lg:px-0">
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-1.5 flex gap-1 shadow-sm">
           {TABS.map(({ value, label, icon: Icon }) => {
             const isActive = viewMode === value;
@@ -337,8 +337,8 @@ export default function IslamicCalendar() {
             <Skeleton className="h-32 rounded-2xl" />
           </div>
         ) : viewMode === "calendar" ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 min-w-0">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 xl:gap-6">
+            <div className="xl:col-span-2 min-w-0">
               <HijriCalendar
                 events={events}
                 onDateClick={handleDateClick}
@@ -373,7 +373,7 @@ export default function IslamicCalendar() {
               )}
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden self-start">
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden self-start xl:sticky xl:top-4">
               <div className="relative overflow-hidden px-4 py-4 bg-gradient-to-br from-emerald-50 via-white to-amber-50/60 dark:from-emerald-900/30 dark:via-slate-800 dark:to-slate-800 border-b border-slate-100 dark:border-slate-700">
                 <Moon className="absolute -right-4 -top-4 w-20 h-20 text-emerald-500/10 rotate-12" />
                 <div className="relative flex items-center gap-3">
@@ -395,7 +395,7 @@ export default function IslamicCalendar() {
                   )}
                 </div>
               </div>
-              <div className="p-3">
+              <div className="p-3 lg:p-4">
                 {thisMonthEvents.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-8 gap-2">
                     <Info className="w-7 h-7 text-slate-200" />
@@ -430,7 +430,7 @@ export default function IslamicCalendar() {
         ) : events.length === 0 ? (
           <EmptyState message={translate("No events found")} />
         ) : (
-          <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
+          <div className="columns-1 md:columns-2 xl:columns-3 gap-4">
             {allEventsByMonth.map(({ month, items }) => {
               const isCurrent = month === todayHijri.month;
               return (

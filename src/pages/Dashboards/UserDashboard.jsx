@@ -374,6 +374,87 @@ const css = `
   .dark .db-mem-label { color: #34d399; }
   .dark .db-mem-who { color: #f1f5f9; }
   .dark .db-mem-meta { color: #64748b; }
+
+  /* ── Wide screens (lg = 1024px+: web, tablet held sideways) ─────────────
+     Everything below only matches at 1024px and up, so the phone / upright-tablet layout
+     above is untouched. The hero stays full-bleed; content sits in a centred 1180px column
+     (--db-gutter). Layout gives the dashboard the full width beside DesktopSidebar. */
+  .db-duo { display: contents; } /* date + emergency cards: no box of its own on phones */
+
+  @media (min-width: 1024px) {
+    .db {
+      --db-gutter: max(32px, calc((100% - 1180px) / 2));
+      padding-bottom: 56px;
+    }
+
+    .db-hero { padding: 44px var(--db-gutter) 132px; }
+    .db-greeting { font-size: 12px; letter-spacing: 1.4px; }
+    .db-appname { font-size: 38px; letter-spacing: -1.2px; }
+    .db-tagline { font-size: 13px; margin-top: 6px; }
+    .db-ayah-banner { margin-top: 28px; padding: 22px 28px; border-radius: 22px; }
+    .db-arabic { font-size: 28px; }
+    .db-trans { font-size: 13px; }
+    .db-ref { font-size: 10px; }
+
+    .db-quick-wrap {
+      margin: -80px var(--db-gutter) 0;
+      padding: 24px 24px 22px;
+      border-radius: 28px;
+    }
+    .db-quick-title { font-size: 11px; margin-bottom: 14px; padding-left: 8px; }
+    .db-quick-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+    .db-qbtn { padding: 12px 4px 10px; border-radius: 18px; }
+    .db-qbtn:hover { background: #f3f7f5; }
+    .dark .db-qbtn:hover { background: #273449; }
+    .db-qicon { width: 60px; height: 60px; border-radius: 18px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .db-qbtn:hover .db-qicon { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0,0,0,0.14); }
+    .db-qlabel { font-size: 12.5px; }
+
+    .db-duo { display: block; margin: 0 var(--db-gutter); }
+    .db-duo > div { margin: 20px 0 0; }
+
+    .db-body {
+      padding: 32px var(--db-gutter) 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 24px;
+      align-items: start;
+    }
+    .db-body > .db-sec:nth-child(3) { grid-column: 1 / -1; } /* My Kariah Members: full width */
+    .db-sec { margin-bottom: 32px; }
+    .db-ns-label { font-size: 16px; }
+
+    .db-feat-card { min-height: 152px; padding: 26px 26px 22px; }
+    .db-feat-card:hover { transform: translateY(-2px); }
+    .db-feat-title { font-size: 24px; }
+    .db-feat-sub { font-size: 13px; }
+    .db-row-card { padding: 16px 18px; }
+    .db-row-card:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .db-row-title { font-size: 15px; }
+    .db-row-sub { font-size: 12px; }
+
+    .db-mem-scroll {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      overflow: visible;
+    }
+    .db-mem-card, .db-mem-scroll.is-multi .db-mem-card { flex-basis: auto; }
+    .db-mem-banner { height: 128px; }
+  }
+
+  /* 1400px+: room for the date card and the emergency card side by side (the date card needs
+     ~690px or a long Hijri month such as "Jumada al-Thani" wraps onto two lines) */
+  @media (min-width: 1400px) {
+    .db-duo {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .db-duo > div { margin: 0; }
+    .db-duo > div > a { height: 100%; }
+  }
 `;
 
 const G = {
@@ -583,7 +664,7 @@ export default function UserDashboard() {
         "See the mosques where you and your family are Kariah members.",
       ),
     },
-    // bottom bar (phones only — hidden steps are skipped on wide screens)
+    // main nav: the bottom bar on phones, DesktopSidebar on wide screens (AppTour uses whichever is shown)
     {
       id: "qubur",
       target: "nav-SearchGrave",
@@ -904,72 +985,76 @@ export default function UserDashboard() {
         isMobile
       />
 
-      <div className="mx-4 mt-4">
-        <Link
-          to={createPageUrl("IslamicCalendar")}
-          className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-[22px] border border-slate-100 dark:border-slate-700 shadow-sm p-4 sm:p-5 no-underline"
-        >
-          {/* Phones: two compact rows (side-by-side halves cut long month names off).
-              sm and up (web/tablet): two halves with an icon badge each and a divider, so the
-              card fills the width instead of being a thin bar. */}
-          <div className="flex-1 min-w-0 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-slate-100 dark:sm:divide-slate-700">
-            <div className="flex items-center gap-3 min-w-0 sm:flex-1 sm:pr-5">
-              <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-sky-50 dark:bg-sky-900/20 items-center justify-center shrink-0">
-                <Calendar className="w-5 h-5 text-sky-500 dark:text-sky-400" />
+      {/* Date + emergency cards. Phones: .db-duo has no box (display: contents), so this
+          renders exactly as two stacked cards; wide screens lay them out (see the lg/xl CSS). */}
+      <div className="db-duo">
+        <div className="mx-4 mt-4">
+          <Link
+            to={createPageUrl("IslamicCalendar")}
+            className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-[22px] border border-slate-100 dark:border-slate-700 shadow-sm p-4 sm:p-5 no-underline"
+          >
+            {/* Phones: two compact rows (side-by-side halves cut long month names off).
+                sm and up (web/tablet): two halves with an icon badge each and a divider, so the
+                card fills the width instead of being a thin bar. */}
+            <div className="flex-1 min-w-0 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-0 sm:divide-x sm:divide-slate-100 dark:sm:divide-slate-700">
+              <div className="flex items-center gap-3 min-w-0 sm:flex-1 sm:pr-5">
+                <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-sky-50 dark:bg-sky-900/20 items-center justify-center shrink-0">
+                  <Calendar className="w-5 h-5 text-sky-500 dark:text-sky-400" />
+                </div>
+                <div className="min-w-0 flex items-baseline gap-3 sm:block">
+                  <span className="min-w-[4.75rem] shrink-0 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    <Calendar className="sm:hidden w-3.5 h-3.5 text-sky-500 dark:text-sky-400 shrink-0" />
+                    {translate("Gregorian")}
+                  </span>
+                  <span className="block min-w-0 text-sm sm:text-lg sm:mt-0.5 font-bold text-slate-900 dark:text-slate-100 break-words">
+                    {todayDate.toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
               </div>
-              <div className="min-w-0 flex items-baseline gap-3 sm:block">
-                <span className="min-w-[4.75rem] shrink-0 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                  <Calendar className="sm:hidden w-3.5 h-3.5 text-sky-500 dark:text-sky-400 shrink-0" />
-                  {translate("Gregorian")}
-                </span>
-                <span className="block min-w-0 text-sm sm:text-lg sm:mt-0.5 font-bold text-slate-900 dark:text-slate-100 break-words">
-                  {todayDate.toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </span>
+              <div className="flex items-center gap-3 min-w-0 sm:flex-1 sm:pl-5">
+                <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-violet-50 dark:bg-violet-900/20 items-center justify-center shrink-0">
+                  <Moon className="w-5 h-5 text-violet-500 dark:text-violet-400" />
+                </div>
+                <div className="min-w-0 flex items-baseline gap-3 sm:block">
+                  <span className="min-w-[4.75rem] shrink-0 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    <Moon className="sm:hidden w-3.5 h-3.5 text-violet-500 dark:text-violet-400 shrink-0" />
+                    {translate("Hijri")}
+                  </span>
+                  <span className="block min-w-0 text-sm sm:text-lg sm:mt-0.5 font-bold text-violet-700 dark:text-violet-300 break-words">
+                    {todayHijri.day} {HIJRI_MONTHS[todayHijri.month - 1]}{" "}
+                    {todayHijri.year}H
+                  </span>
+                </div>
               </div>
             </div>
-            <div className="flex items-center gap-3 min-w-0 sm:flex-1 sm:pl-5">
-              <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-violet-50 dark:bg-violet-900/20 items-center justify-center shrink-0">
-                <Moon className="w-5 h-5 text-violet-500 dark:text-violet-400" />
-              </div>
-              <div className="min-w-0 flex items-baseline gap-3 sm:block">
-                <span className="min-w-[4.75rem] shrink-0 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                  <Moon className="sm:hidden w-3.5 h-3.5 text-violet-500 dark:text-violet-400 shrink-0" />
-                  {translate("Hijri")}
-                </span>
-                <span className="block min-w-0 text-sm sm:text-lg sm:mt-0.5 font-bold text-violet-700 dark:text-violet-300 break-words">
-                  {todayHijri.day} {HIJRI_MONTHS[todayHijri.month - 1]}{" "}
-                  {todayHijri.year}H
-                </span>
-              </div>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-300 dark:text-slate-500 shrink-0" />
-        </Link>
-      </div>
+            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-300 dark:text-slate-500 shrink-0" />
+          </Link>
+        </div>
 
-      <div className="mx-4 mt-4">
-        <Link
-          to={createPageUrl("JenazahEmergencyRequest")}
-          data-tour="emergency"
-          className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-[22px] border border-rose-100 dark:border-rose-900/30 shadow-sm p-4 no-underline"
-        >
-          <div className="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center shrink-0">
-            <FuneralRequestIcon className="w-7 h-7 text-rose-600 dark:text-rose-400" />
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              {translate("Permohonan Pengurusan Jenazah")}
-            </p>
-            <p className="text-xs text-slate-400 dark:text-slate-500">
-              {translate("Submit an urgent funeral management request")}
-            </p>
-          </div>
-          <ChevronRight className="w-5 h-5 text-slate-300 dark:text-slate-600 shrink-0" />
-        </Link>
+        <div className="mx-4 mt-4">
+          <Link
+            to={createPageUrl("JenazahEmergencyRequest")}
+            data-tour="emergency"
+            className="flex items-center gap-3 bg-white dark:bg-slate-800 rounded-[22px] border border-rose-100 dark:border-rose-900/30 shadow-sm p-4 no-underline"
+          >
+            <div className="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-900/20 flex items-center justify-center shrink-0">
+              <FuneralRequestIcon className="w-7 h-7 text-rose-600 dark:text-rose-400" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {translate("Permohonan Pengurusan Jenazah")}
+              </p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">
+                {translate("Submit an urgent funeral management request")}
+              </p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-slate-300 dark:text-slate-600 shrink-0" />
+          </Link>
+        </div>
       </div>
 
       <div className="db-body">

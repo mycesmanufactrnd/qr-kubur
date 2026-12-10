@@ -349,13 +349,13 @@ export default function QuickTahlil() {
   if (!tahfizId || !tahfiz) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-6">
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-3 lg:bg-white lg:dark:bg-slate-800 lg:rounded-2xl lg:border lg:border-slate-100 lg:dark:border-slate-700 lg:shadow-sm lg:px-16 lg:py-12">
           <p className="text-slate-500 dark:text-slate-400">
             {translate("Tahfiz center not found")}
           </p>
           <Link
             to={createPageUrl("UserDashboard")}
-            className="text-emerald-600 underline text-sm"
+            className="text-emerald-600 underline text-sm lg:hover:text-emerald-700 lg:dark:hover:text-emerald-400"
           >
             {translate("Go to Home")}
           </Link>
@@ -367,38 +367,44 @@ export default function QuickTahlil() {
   const deceasedNames = watch("deceasednames");
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 px-4 py-3 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center shrink-0">
-          <Building2 className="w-4 h-4 text-violet-600" />
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-10 lg:px-8 lg:pt-10 lg:pb-16 lg:bg-gradient-to-br lg:from-emerald-50 lg:via-slate-50 lg:to-violet-50 lg:dark:from-slate-950 lg:dark:via-slate-900 lg:dark:to-slate-900">
+      <div className="bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 px-4 py-3 flex items-center gap-3 lg:max-w-6xl lg:mx-auto lg:rounded-2xl lg:border lg:shadow-sm lg:px-6 lg:py-5 lg:gap-4">
+        <div className="w-9 h-9 rounded-full bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center shrink-0 lg:w-12 lg:h-12">
+          <Building2 className="w-4 h-4 text-violet-600 lg:w-5 lg:h-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] text-slate-400 leading-none mb-0.5 uppercase tracking-wide">
+          <p className="text-[10px] text-slate-400 leading-none mb-0.5 uppercase tracking-wide lg:text-[11px] lg:mb-1">
             {translate("Tahlil at")}
           </p>
-          <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+          <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate lg:text-xl">
             {tahfiz.name}
           </p>
           {tahfiz.state && (
-            <p className="text-[11px] text-slate-400 truncate">
+            <p className="text-[11px] text-slate-400 truncate lg:text-sm">
               {tahfiz.state}
             </p>
           )}
         </div>
-        <Link to={createPageUrl("UserDashboard")}>
+        <Link
+          to={createPageUrl("UserDashboard")}
+          className="lg:w-10 lg:h-10 lg:flex lg:items-center lg:justify-center lg:rounded-full lg:border lg:border-slate-200 lg:dark:border-slate-600 lg:transition-colors lg:hover:bg-slate-50 lg:dark:hover:bg-slate-700"
+        >
           <Home className="w-5 h-5 text-slate-400" />
         </Link>
       </div>
 
-      <div className="max-w-2xl mx-auto px-3 pt-4 space-y-4">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="max-w-2xl mx-auto px-3 pt-4 space-y-4 lg:max-w-6xl lg:px-0 lg:pt-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] lg:gap-6 lg:items-start">
+          {/* lg: left column (services, deceased, requester); phones: a plain
+              space-y-4 block, so spacing is identical to the old flat list */}
+          <div className="space-y-4 lg:min-w-0">
           {tahfiz && (
             <Section
               title={translate("Service Type")}
               icon={CheckCircle2}
               accent="violet"
             >
-              <div className="space-y-2">
+              <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-2">
                 {selectableTahfizServices.map((serviceValue) => {
                   const isSelected = (selectedservices || []).includes(
                     serviceValue,
@@ -473,14 +479,14 @@ export default function QuickTahlil() {
               <button
                 type="button"
                 onClick={handleAddDeceased}
-                className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-800 active:opacity-70 transition-opacity"
+                className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-800 active:opacity-70 transition-opacity lg:transition-colors lg:hover:bg-rose-100 lg:dark:hover:bg-rose-900/40"
               >
                 <Plus className="w-3 h-3" /> {translate("Add")}
               </button>
             </div>
-            <div className="p-4 space-y-2">
+            <div className="p-4 space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-2">
               {deceasedNames && deceasedNames.length === 0 ? (
-                <div className="text-sm text-slate-400 dark:text-slate-500 text-center py-2">
+                <div className="text-sm text-slate-400 dark:text-slate-500 text-center py-2 lg:col-span-2">
                   {translate("No deceased names")}
                 </div>
               ) : (
@@ -517,7 +523,7 @@ export default function QuickTahlil() {
             icon={Info}
             accent="blue"
           >
-            <div className="space-y-3">
+            <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:[&>*:first-child]:col-span-2">
               <TextInputForm
                 name="requestorname"
                 control={control}
@@ -541,7 +547,7 @@ export default function QuickTahlil() {
                 required
                 errors={errors}
               />
-              <div className="flex gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl text-xs text-blue-600 dark:text-blue-400 leading-relaxed">
+              <div className="flex gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl text-xs text-blue-600 dark:text-blue-400 leading-relaxed lg:col-span-2">
                 <span className="text-base leading-none mt-0.5">📩</span>
                 <span>
                   {translate(
@@ -551,9 +557,12 @@ export default function QuickTahlil() {
               </div>
             </div>
           </Section>
+          </div>
 
+          {/* lg: sticky right column (donation, payment summary, submit) */}
+          <div className="space-y-4 lg:sticky lg:top-6">
           <Section title={translate("Donation Amount")} accent="amber">
-            <div className="grid grid-cols-3 gap-2 mb-3">
+            <div className="grid grid-cols-3 gap-2 mb-3 lg:grid-cols-4">
               {DONATION_AMOUNTS.map((amt) => {
                 const isActive = amount === String(amt);
                 return (
@@ -718,10 +727,11 @@ export default function QuickTahlil() {
 
           <Button
             type="submit"
-            className="w-full h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-violet-500 text-white font-semibold text-sm shadow-lg shadow-violet-200 active:opacity-80 transition-all"
+            className="w-full h-12 rounded-2xl bg-gradient-to-r from-violet-600 to-violet-500 text-white font-semibold text-sm shadow-lg shadow-violet-200 active:opacity-80 transition-all lg:hover:from-violet-700 lg:hover:to-violet-600 lg:dark:shadow-violet-950/40"
           >
             {translate("Submit Application")}
           </Button>
+          </div>
         </form>
       </div>
 

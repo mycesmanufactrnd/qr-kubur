@@ -60,7 +60,7 @@ export default function DailyDua() {
     <div className="min-h-screen pb-12">
       <BackNavigation title={translate(`Daily Du'a & Dhikr`)} />
 
-      <div className="relative mb-4 px-4">
+      <div className="relative mb-4 px-4 lg:px-0 lg:mb-6">
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-3 shadow-lg overflow-x-auto scrollbar-hide">
           <div className="flex gap-2 w-max min-w-full">
             {CATEGORIES.map((c) => {
@@ -84,10 +84,11 @@ export default function DailyDua() {
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 space-y-4">
+      {/* lg+: the du'a become a card grid under full-width videos / header */}
+      <div className="max-w-2xl mx-auto px-4 space-y-4 lg:max-w-none lg:px-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 xl:grid-cols-3">
         {showVideos && (
           <div
-            className={`grid gap-3 ${showMorning && showEvening ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}
+            className={`grid gap-3 ${showMorning && showEvening ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"} lg:col-span-full lg:grid-cols-2 lg:gap-4`}
           >
             {showMorning && (
               <div className="rounded-2xl overflow-hidden border border-amber-100 dark:border-amber-900/30 bg-white dark:bg-slate-800 shadow-sm">
@@ -152,28 +153,28 @@ export default function DailyDua() {
         )}
 
         {!loading && filteredDoa.length > 0 && (
-          <div className="flex items-center justify-between px-1 pt-2">
+          <div className="flex items-center justify-between px-1 pt-2 lg:col-span-full">
             <div className="flex items-center gap-2">
               <span className="text-lg">{activeCat?.emoji}</span>
-              <p className="text-sm font-bold text-slate-700">
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200 lg:text-base">
                 {selectedCategory === "all" ? "All Du'a" : activeCat?.label}
               </p>
             </div>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-full">
+            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-full dark:bg-emerald-900/30 dark:border-emerald-800 dark:text-emerald-300">
               {filteredDoa.length} du'a{filteredDoa.length !== 1 ? "s" : ""}
             </span>
           </div>
         )}
 
         {loading && (
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 flex flex-col items-center justify-center py-16 gap-4">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 flex flex-col items-center justify-center py-16 gap-4 lg:col-span-full">
             <div className="w-8 h-8 border-[3px] border-emerald-500 border-t-transparent rounded-full animate-spin" />
             <p className="text-xs text-slate-400">Loading du'a...</p>
           </div>
         )}
 
         {!loading && filteredDoa.length === 0 && (
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 flex flex-col items-center justify-center py-16 gap-3">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 flex flex-col items-center justify-center py-16 gap-3 lg:col-span-full">
             <Book className="w-10 h-10 text-slate-200" />
             <p className="text-sm text-slate-400">
               No du'a found in this category

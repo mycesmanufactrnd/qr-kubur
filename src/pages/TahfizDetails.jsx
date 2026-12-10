@@ -62,9 +62,9 @@ export default function TahfizDetails() {
   const hasContacts = tahfizDetails.phone || tahfizDetails.email || tahfizDetails.url;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen lg:min-h-0">
 
-      <div className="relative h-64 md:h-80 overflow-hidden">
+      <div className="relative h-64 md:h-80 overflow-hidden lg:max-w-6xl lg:mx-auto lg:rounded-3xl lg:shadow-sm">
         {tahfizDetails.photourl ? (
           <img
             src={resolveFileUrl(tahfizDetails.photourl, 'bucket-tahfiz-center')}
@@ -100,29 +100,30 @@ export default function TahfizDetails() {
           <Share2 className="w-4 h-4" />
         </Button>
 
-        <div className="absolute bottom-0 left-0 right-0 p-5 mb-4">
+        <div className="absolute bottom-0 left-0 right-0 p-5 mb-4 lg:p-8 lg:mb-0 lg:pr-72">
           <div className="flex items-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-white/15 backdrop-blur-sm text-white border border-white/20">
               <MapPin className="w-3 h-3" />
               {tahfizDetails.state}
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-white leading-tight mb-1">{tahfizDetails.name}</h1>
+          <h1 className="text-2xl font-bold text-white leading-tight mb-1 lg:text-3xl">{tahfizDetails.name}</h1>
           {tahfizDetails.address && (
             <p className="text-white/70 text-xs md:text-sm line-clamp-2">{tahfizDetails.address}</p>
           )}
         </div>
       </div>
 
-      <div className="px-4 -mt-4 mb-5 relative z-10 flex gap-2">
+      <div className="px-4 -mt-4 mb-5 relative z-10 flex gap-2 lg:max-w-6xl lg:mx-auto lg:mt-0 lg:mb-6 lg:h-0 lg:px-8 lg:items-end lg:justify-end lg:-translate-y-8 lg:[&>a]:flex-none">
         <DirectionButton latitude={tahfizDetails.latitude} longitude={tahfizDetails.longitude} />
         {paymentConfigs.length > 0 && (
           <DonationButton recipientId={String(tahfizDetails.id)} recipientType={'tahfiz'} state={tahfizDetails.state} />
         )}
       </div>
 
-      <div className="px-2 pb-10 space-y-4 max-w-2xl mx-auto">
+      <div className="px-2 pb-10 space-y-4 max-w-2xl mx-auto lg:px-0 lg:pb-0 lg:max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-6 lg:space-y-0 lg:items-start">
 
+        <div className="contents space-y-4 lg:block lg:col-start-1 lg:row-start-1 lg:row-span-2">
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm overflow-hidden border border-slate-100 dark:border-slate-700">
           {tahfizDetails.description && (
             <div className="p-4 border-b border-slate-100 dark:border-slate-700">
@@ -201,7 +202,7 @@ export default function TahfizDetails() {
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600">Services</p>
               </div>
               <Link to={createPageUrl('TahlilRequestPage') + `?tahfiz=${tahfizDetails.id}`}>
-                <button className="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm active:opacity-80 transition-opacity">
+                <button className="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm active:opacity-80 transition-opacity lg:hover:opacity-90">
                   {translate('Request Service')}
                 </button>
               </Link>
@@ -228,13 +229,14 @@ export default function TahfizDetails() {
             </div>
           </div>
         )}
+        </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden lg:col-start-2 lg:row-start-1">
           <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-100 dark:border-slate-700">
             <MapPin className="w-4 h-4 text-emerald-600" />
             <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600">Location</p>
           </div>
-          <div className="h-52">
+          <div className="h-52 lg:h-80">
             <MapBox 
               dataMap={tahfizDetails}
               userLocation={userLocation} 
@@ -244,7 +246,7 @@ export default function TahfizDetails() {
         </div>
 
         {tahfizPosts.length > 0 && (
-          <div className="space-y-3">
+          <div className="space-y-3 lg:col-start-2 lg:row-start-2">
             <div className="flex items-center gap-2 px-1">
               <Clock className="w-4 h-4 text-emerald-600" />
               <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Latest Updates</h2>

@@ -281,11 +281,13 @@ export default function FamilyTree() {
   };
 
   return (
-    <div className="min-h-screen pb-12 dark:bg-slate-900">
+    <div className="min-h-screen pb-12 dark:bg-slate-900 lg:dark:bg-transparent">
       <BackNavigation title={translate("Late Family Members")} />
 
-      <div className="max-w-2xl mx-auto px-3 space-y-4">
-        <div className="flex items-center justify-between">
+      {/* lg+: members on the left, a "how it works" rail on the right (rows auto/1fr so the
+          rail never stretches the header row) */}
+      <div className="max-w-2xl mx-auto px-3 space-y-4 lg:max-w-6xl lg:px-0 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-4 lg:items-start">
+        <div className="flex items-center justify-between lg:col-start-1">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center">
               <Users className="w-5 h-5 text-emerald-600" />
@@ -306,7 +308,7 @@ export default function FamilyTree() {
         </div>
 
         {!googleUser?.id ? (
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 px-4 py-10 flex flex-col items-center gap-4 text-center">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 px-4 py-10 flex flex-col items-center gap-4 text-center lg:col-start-1 lg:py-16 lg:shadow-sm">
             <div className="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-100 dark:border-slate-600 flex items-center justify-center">
               <UserIcon className="w-6 h-6 text-slate-300 dark:text-slate-500" />
             </div>
@@ -331,7 +333,7 @@ export default function FamilyTree() {
             )}
           </div>
         ) : isLoading ? (
-          <div className="space-y-3">
+          <div className="space-y-3 lg:col-start-1 lg:space-y-0 lg:grid xl:grid-cols-2 lg:gap-4">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
@@ -340,7 +342,7 @@ export default function FamilyTree() {
             ))}
           </div>
         ) : members.length === 0 ? (
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 px-4 py-10 flex flex-col items-center gap-3 text-center">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 px-4 py-10 flex flex-col items-center gap-3 text-center lg:col-start-1 lg:py-16 lg:shadow-sm">
             <div className="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-100 dark:border-slate-600 flex items-center justify-center">
               <Users className="w-6 h-6 text-slate-300 dark:text-slate-500" />
             </div>
@@ -349,11 +351,11 @@ export default function FamilyTree() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3 lg:col-start-1 lg:space-y-0 lg:grid xl:grid-cols-2 lg:gap-4">
             {members.map((member) => (
               <div
                 key={member.id}
-                className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 flex items-start gap-3"
+                className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 flex items-start gap-3 lg:shadow-sm"
               >
                 <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center shrink-0">
                   <UserIcon className="w-5 h-5 text-emerald-600" />
@@ -389,6 +391,31 @@ export default function FamilyTree() {
             ))}
           </div>
         )}
+
+        {/* lg+ only: how-it-works rail beside the list */}
+        <aside className="hidden lg:block lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-8">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400 mb-4">
+              {translate("How it works")}
+            </p>
+            <ol className="space-y-3">
+              {[
+                translate("Tap Add to add a late family member."),
+                translate("Choose the state, cemetery and the deceased."),
+                translate("Choose your relation, then tap Save."),
+              ].map((text, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {i + 1}
+                  </span>
+                  <span className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-0.5">
+                    {text}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
       </div>
 
       <AddFamilyMemberDialog

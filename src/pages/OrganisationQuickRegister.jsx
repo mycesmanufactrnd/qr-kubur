@@ -401,7 +401,7 @@ export default function OrganisationQuickRegister() {
     <div className="min-h-screen pb-10">
       <BackNavigation title={translate("Organisation Register")} />
 
-      <div className="px-2 max-w-3xl mx-auto space-y-4">
+      <div className="px-2 max-w-3xl mx-auto space-y-4 lg:px-0 xl:max-w-5xl">
         <Card className="border-0 shadow-md m-0 dark:bg-slate-800">
           <CardContent className="p-4 space-y-1">
             <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -433,9 +433,14 @@ export default function OrganisationQuickRegister() {
           </Card>
         )}
 
-        <Card className="border-0 shadow-none dark:bg-slate-800">
-          <CardContent className="p-4">
-            <form onSubmit={handleFormSubmit} className="space-y-4">
+        <Card className="border-0 shadow-none dark:bg-slate-800 lg:border lg:border-slate-100 lg:dark:border-slate-700 lg:shadow-sm lg:rounded-2xl">
+          <CardContent className="p-4 lg:p-6">
+            <form
+              onSubmit={handleFormSubmit}
+              className="space-y-4 xl:grid xl:grid-cols-2 xl:gap-x-10 xl:space-y-0 xl:items-start"
+            >
+              {/* xl: organisation details left, payment + contact right (contents = no box on phones) */}
+              <div className="contents space-y-4 xl:block">
               <TextInputForm
                 name="name"
                 control={control}
@@ -512,7 +517,7 @@ export default function OrganisationQuickRegister() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full bg-purple-600 text-white"
+                className="w-full bg-purple-600 text-white lg:hover:bg-purple-700 lg:hover:text-white"
                 onClick={() => {
                   if (!navigator.geolocation) return;
                   setIsLocating(true);
@@ -616,7 +621,10 @@ export default function OrganisationQuickRegister() {
                 </div>
               )}
 
-              <br />
+              </div>
+
+              <div className="contents space-y-4 xl:flex xl:flex-col xl:gap-4 xl:space-y-0">
+              <br className="xl:hidden" />
 
               <div className="space-y-4">
                 <h3 className="text-sm font-medium text-gray-700 dark:text-slate-300 border-b dark:border-slate-700 pb-2">
@@ -743,6 +751,7 @@ export default function OrganisationQuickRegister() {
                 <Save className="w-4 h-4 mr-2" />
                 {translate("Submit Registration")}
               </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -775,7 +784,7 @@ export default function OrganisationQuickRegister() {
               </Button>
               <Button
                 variant="outline"
-                className="border-red-600 text-red-600 hover:bg-red-50 w-full sm:w-auto"
+                className="border-red-600 text-red-600 hover:bg-red-50 w-full sm:w-auto dark:border-red-500 dark:text-red-400"
                 onClick={handleAgreementClose}
               >
                 {translate("Reject")}

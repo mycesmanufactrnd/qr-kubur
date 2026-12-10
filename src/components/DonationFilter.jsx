@@ -88,16 +88,18 @@ export default function DonationFilter({
       )}
 
       <div
-        className={`fixed bottom-0 left-0 w-full z-[1002] transform transition-transform duration-300 ease-out ${
-          open ? "translate-y-0" : "translate-y-full"
+        className={`fixed bottom-0 left-0 w-full z-[1002] transform transition-transform duration-300 ease-out lg:bottom-auto lg:top-1/2 lg:left-1/2 lg:w-[min(36rem,calc(100vw-4rem))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:transition-[opacity,transform,visibility] lg:duration-200 ${
+          open
+            ? "translate-y-0 lg:scale-100 lg:opacity-100"
+            : "translate-y-full lg:invisible lg:scale-95 lg:opacity-0"
         }`}
       >
-        <div className="bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col">
-          <div className="flex justify-center pt-3 pb-1 shrink-0">
+        <div className="bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col lg:max-h-[80vh] lg:rounded-3xl lg:ring-1 lg:ring-black/5 dark:lg:ring-white/10">
+          <div className="flex justify-center pt-3 pb-1 shrink-0 lg:hidden">
             <div className="w-10 h-1 bg-slate-200 dark:bg-slate-700 rounded-full" />
           </div>
 
-          <div className="flex items-center justify-between px-5 py-3 shrink-0">
+          <div className="flex items-center justify-between px-5 py-3 shrink-0 lg:px-6 lg:pt-5 lg:pb-4">
             <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
               {translate("Choose Recipient")}
             </h3>
@@ -111,7 +113,7 @@ export default function DonationFilter({
 
           <div className="w-full h-px bg-slate-100 dark:bg-slate-700 shrink-0" />
 
-          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 lg:px-6 lg:pb-6">
             <TypeToggle value={recipientType} onChange={onRecipientTypeChange} />
 
             <div className="relative">
@@ -126,7 +128,7 @@ export default function DonationFilter({
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
                 >
                   <XCircle className="w-4 h-4" />
                 </button>

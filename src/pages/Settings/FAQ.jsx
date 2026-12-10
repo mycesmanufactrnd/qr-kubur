@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import BackNavigation from "@/components/BackNavigation";
 import { translate } from "@/utils/translations";
+import { useIsNarrow } from "@/hooks/useIsNarrow";
 
 const FAQ_DATA = [
   {
@@ -154,16 +155,8 @@ const FAQ_DATA = [
     icon: "☪️",
     items: [
       {
-        q: "How do I check prayer times?",
-        a: "Go to 'Prayer Times' from the main menu. The app will use your current location to display accurate prayer times. Make sure location permission is enabled.",
-      },
-      {
         q: "Can I read Quran surahs in this app?",
         a: "Yes. Go to 'Surah' from the main menu to access a collection of Quran surahs with Arabic text, transliteration, and translation.",
-      },
-      {
-        q: "What is the Digital Tasbih feature?",
-        a: "The Digital Tasbih allows you to count dhikr digitally. Tap the button to count and it will keep track of your count.",
       },
       {
         q: "What is Asmaul Husna?",
@@ -176,10 +169,6 @@ const FAQ_DATA = [
       {
         q: "What is Daily Dua?",
         a: "Daily Dua contains a collection of supplications for various daily situations such as eating, sleeping, leaving the house, and more.",
-      },
-      {
-        q: "What is Rukun Islam?",
-        a: "Rukun Islam provides an educational guide to the Five Pillars of Islam with explanations for each pillar.",
       },
     ],
   },
@@ -259,7 +248,7 @@ function FAQItem({ q, a }) {
     <div className="border-b border-slate-100 dark:border-slate-700 last:border-0">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-start justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+        className="w-full flex items-start justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors lg:px-5"
       >
         <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-snug">
           {translate(q)}
@@ -271,7 +260,7 @@ function FAQItem({ q, a }) {
         )}
       </button>
       {open && (
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 lg:px-5">
           <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{translate(a)}</p>
         </div>
       )}
@@ -279,45 +268,97 @@ function FAQItem({ q, a }) {
   );
 }
 
+// Desktop only: split the categories into two independent stacks (balanced by
+// question count) so opening an answer never reflows the other column.
+const FAQ_COLUMNS = (() => {
+  const cols = [[], []];
+  const weight = [0, 0];
+  FAQ_DATA.forEach((section, index) => {
+    const c = weight[0] <= weight[1] ? 0 : 1;
+    cols[c].push({ section, index });
+    weight[c] += section.items.length + 1;
+  });
+  return cols;
+})();
+
+function FAQSection({ section, index }) {
+  return (
+    <div
+      id={`faq-section-${index}`}
+      className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden lg:scroll-mt-6"
+    >
+      <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2 lg:px-5">
+        <span className="text-base">{section.icon}</span>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+          {translate(section.category)}
+        </p>
+      </div>
+      <div>
+        {section.items.map((item, i) => (
+          <FAQItem key={i} q={item.q} a={item.a} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function FAQ() {
+  const isNarrow = useIsNarrow();
+
+  const scrollToSection = (index) => {
+    document
+      .getElementById(`faq-section-${index}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="min-h-screen pb-12">
       <BackNavigation title={translate("FAQ")} />
 
-      <div className="max-w-2xl mx-auto px-3 pt-4 space-y-4">
-        <div className="flex flex-col items-center text-center gap-1.5 pb-2">
-          <h2 className="text-base font-bold text-slate-800 dark:text-slate-200">
+      <div className="max-w-2xl mx-auto px-3 pt-4 space-y-4 lg:max-w-6xl lg:px-0 lg:pt-0 lg:space-y-6">
+        <div className="flex flex-col items-center text-center gap-1.5 pb-2 lg:items-start lg:text-left lg:gap-3 lg:pb-0 lg:rounded-2xl lg:border lg:border-slate-200/80 lg:bg-white lg:px-6 lg:py-5 lg:shadow-sm lg:dark:border-slate-700 lg:dark:bg-slate-800/60">
+          <h2 className="text-base font-bold text-slate-800 dark:text-slate-200 lg:text-lg">
             {translate("Frequently Asked Questions")}
           </h2>
-          <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[260px]">
+          <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[260px] lg:max-w-none lg:text-sm lg:-mt-2 lg:dark:text-slate-400">
             {translate("Answers to common questions about this application")}
           </p>
+          <div className="hidden lg:flex flex-wrap gap-2">
+            {FAQ_DATA.map((section, index) => (
+              <button
+                key={section.category}
+                type="button"
+                onClick={() => scrollToSection(index)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-300 dark:hover:border-emerald-700 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-300"
+              >
+                <span>{section.icon}</span>
+                {translate(section.category)}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {FAQ_DATA.map((section) => (
-          <div
-            key={section.category}
-            className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden"
-          >
-            <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
-              <span className="text-base">{section.icon}</span>
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                {translate(section.category)}
-              </p>
-            </div>
-            <div>
-              {section.items.map((item, i) => (
-                <FAQItem key={i} q={item.q} a={item.a} />
-              ))}
-            </div>
+        {isNarrow ? (
+          FAQ_DATA.map((section, index) => (
+            <FAQSection key={section.category} section={section} index={index} />
+          ))
+        ) : (
+          <div className="grid grid-cols-2 gap-6 items-start">
+            {FAQ_COLUMNS.map((col, c) => (
+              <div key={c} className="space-y-6">
+                {col.map(({ section, index }) => (
+                  <FAQSection key={section.category} section={section} index={index} />
+                ))}
+              </div>
+            ))}
           </div>
-        ))}
+        )}
 
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl px-4 py-4 text-center space-y-1">
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl px-4 py-4 text-center space-y-1 lg:py-5">
           <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">
             {translate("Still have questions?")}
           </p>
-          <p className="text-xs text-blue-500 dark:text-blue-400">
+          <p className="text-xs text-blue-500 dark:text-blue-400 lg:text-sm">
             {translate("Contact your organisation management or use the Suggestion feature in this app.")}
           </p>
         </div>

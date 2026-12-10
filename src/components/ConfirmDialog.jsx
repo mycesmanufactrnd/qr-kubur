@@ -75,7 +75,7 @@ export default function ConfirmDialog({
       <AlertDialogContent
         className={
           isMobile
-            ? "w-[95vw] sm:max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl"
+            ? "w-[95vw] sm:max-w-2xl lg:max-w-md max-h-[80vh] overflow-y-auto rounded-2xl"
             : "rounded-2xl"
         }
       >
@@ -101,13 +101,15 @@ export default function ConfirmDialog({
           </div>
         )}
         <AlertDialogFooter
-          className={isMobile ? "flex flex-row gap-2" : undefined}
+          className={isMobile ? "flex flex-row gap-2 lg:justify-end" : undefined}
         >
           <AlertDialogCancel
             className={[
               isMobile
-                ? "flex-1 mt-0 text-red-600 border-red-200 hover:bg-red-50"
+                ? "flex-1 lg:flex-none lg:min-w-[7rem] mt-0 text-red-600 border-red-200 hover:bg-red-50"
                 : "text-red-600 border-red-200 hover:bg-red-50",
+              // dark: a dark-red label on a near-black button disappears
+              "hover:text-red-700 dark:bg-transparent dark:text-red-400 dark:border-red-400/40 dark:hover:bg-red-500/10 dark:hover:text-red-300",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -119,8 +121,8 @@ export default function ConfirmDialog({
             onClick={handleConfirm}
             className={[
               isMobile
-                ? "flex-1 bg-emerald-600 hover:bg-emerald-700"
-                : "bg-emerald-600 hover:bg-emerald-700",
+                ? "flex-1 lg:flex-none lg:min-w-[7rem] bg-emerald-600 hover:bg-emerald-700 text-white"
+                : "bg-emerald-600 hover:bg-emerald-700 text-white",
             ]
               .filter(Boolean)
               .join(" ")}

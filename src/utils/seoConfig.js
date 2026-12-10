@@ -14,7 +14,7 @@ export const SITE_URL = "https://qubur.mycesgroup.com";
 export const DEFAULT_SEO = {
   title: "QubuR – Kubur App Malaysia: Cari Kubur, Panduan Jenazah & Tahlil",
   description:
-    "QubuR (Qubur) ialah aplikasi kubur percuma di Malaysia: cari kubur, imbas QR batu nisan, panduan pengurusan jenazah (mandi, kafan, solat jenazah, pengebumian), kecemasan jenazah, tahlil, derma dan waktu solat. Free Muslim grave finder & burial guidance app.",
+    "QubuR (Qubur) ialah aplikasi kubur percuma di Malaysia: cari kubur, imbas QR batu nisan, panduan pengurusan jenazah (mandi, kafan, solat jenazah, pengebumian), kecemasan jenazah, tahlil dan derma. Free Muslim grave finder & burial guidance app.",
 };
 
 const t = (title) => `${title} | QubuR`;
@@ -98,10 +98,6 @@ export const ROUTE_SEO = {
     description:
       "Untuk masjid, pengurusan tanah perkuburan dan pusat tahfiz: pemetaan kubur, rekod jenazah, khairat kematian, tahlil, derma dan inventori. Digital grave management for mosques and cemeteries.",
   },
-  "/PrayerTimes": {
-    title: t("Waktu Solat Hari Ini"),
-    description: "Waktu solat mengikut lokasi anda di Malaysia. Prayer times for your location.",
-  },
   "/SurahPage": {
     title: t("Surah Al-Quran – Yasin, Al-Fatihah & Lain-lain"),
     description:
@@ -116,17 +112,9 @@ export const ROUTE_SEO = {
     title: t("Asmaul Husna – 99 Nama Allah"),
     description: "99 nama Allah beserta maksud. The 99 names of Allah with meanings.",
   },
-  "/Tasbih": {
-    title: t("Tasbih Digital"),
-    description: "Kira zikir dengan tasbih digital. Digital tasbih dhikr counter.",
-  },
   "/IslamicCalendar": {
     title: t("Kalendar Islam (Hijrah)"),
     description: "Tarikh Hijrah dan peristiwa penting Islam sepanjang tahun. Hijri calendar and Islamic events.",
-  },
-  "/RukunIslam": {
-    title: t("Rukun Islam"),
-    description: "Panduan lima Rukun Islam beserta penerangan. A guide to the Five Pillars of Islam.",
   },
   "/FAQ": {
     title: t("Soalan Lazim (FAQ)"),

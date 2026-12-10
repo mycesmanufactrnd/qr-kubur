@@ -810,9 +810,19 @@ export default function DeathCharityUserPayment() {
     );
   }
 
+  // Desktop (lg+) only: once the payment card is on screen, lay the page out in two
+  // columns (member/registration on the left, sticky payment card on the right).
+  const hasPaymentPanel = Boolean(selectedMember || showRegistrationForm);
+
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4 pb-8">
-      <Link to={backUrl} className="inline-flex">
+    <div
+      className={`mx-auto w-full max-w-2xl space-y-4 pb-8 ${
+        hasPaymentPanel
+          ? "lg:max-w-6xl lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-6 lg:gap-y-4 lg:items-start"
+          : ""
+      }`}
+    >
+      <Link to={backUrl} className="inline-flex lg:col-span-2 lg:justify-self-start">
         <Button variant="ghost" className="pl-0">
           <ArrowLeft className="mr-2 h-4 w-4" />
           {translate("Back to Mosque")}
@@ -826,11 +836,11 @@ export default function DeathCharityUserPayment() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="rounded-lg bg-orange-50 p-3">
-            <p className="text-sm font-semibold text-orange-800">
+          <div className="rounded-lg bg-orange-50 p-3 dark:bg-orange-900/20">
+            <p className="text-sm font-semibold text-orange-800 dark:text-orange-300">
               {deathCharity.name}
             </p>
-            <p className="text-xs text-orange-700">
+            <p className="text-xs text-orange-700 dark:text-orange-400">
               Registration: {formatRM(registrationFee)} | Yearly:{" "}
               {formatRM(yearlyFee)}
             </p>
@@ -908,24 +918,24 @@ export default function DeathCharityUserPayment() {
                 <canvas ref={canvasRef} className="hidden" />
 
                 {detectedIC && (
-                  <div className="rounded-lg bg-emerald-50 p-3">
-                    <p className="text-xs font-medium text-emerald-600">
+                  <div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-900/20">
+                    <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
                       {translate("IC Number Detected")}
                     </p>
-                    <p className="mt-0.5 font-mono text-xl font-bold tracking-widest text-emerald-800">
+                    <p className="mt-0.5 font-mono text-xl font-bold tracking-widest text-emerald-800 dark:text-emerald-300">
                       {detectedIC}
                     </p>
                   </div>
                 )}
 
                 {isProcessing && (
-                  <div className="flex items-center gap-2 text-sm text-slate-600">
+                  <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600" />
                     {translate("Reading IC number…")}
                   </div>
                 )}
 
-                {ocrError && <p className="text-xs text-red-600">{ocrError}</p>}
+                {ocrError && <p className="text-xs text-red-600 dark:text-red-400">{ocrError}</p>}
 
                 <div className="flex gap-2">
                   {!capturedImage && (
@@ -969,7 +979,7 @@ export default function DeathCharityUserPayment() {
 
       {hasSearched && searchingMembers && (
         <Card className="border-0 shadow-md">
-          <CardContent className="py-8 text-center text-sm text-slate-600">
+          <CardContent className="py-8 text-center text-sm text-slate-600 dark:text-slate-400">
             {translate("Searching member...")}
           </CardContent>
         </Card>
@@ -980,12 +990,12 @@ export default function DeathCharityUserPayment() {
           <CardHeader className="pb-2">
             <CardTitle className="text-base">{translate("Search Results")}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3">
             {memberResults.map((member) => (
-              <div key={member.id} className="rounded-lg border p-3">
+              <div key={member.id} className="rounded-lg border p-3 dark:border-slate-700">
                 <div className="mb-2 flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold text-slate-800">
+                    <p className="font-semibold text-slate-800 dark:text-slate-100">
                       {member.fullname}
                     </p>
                     <p className="text-xs text-slate-500">
@@ -1018,7 +1028,7 @@ export default function DeathCharityUserPayment() {
             <CardTitle className="text-base">{translate("Member Not Found")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-red-600 dark:text-red-400">
               {translate("Self registration is disabled. Please contact mosque admin and register at the mosque.")}
             </p>
           </CardContent>
@@ -1032,8 +1042,8 @@ export default function DeathCharityUserPayment() {
               {translate("Member Not Found, Register Here")}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-2">
+          <CardContent className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3">
+            <div className="space-y-2 lg:col-span-2">
               <Label>{translate("Full Name")}</Label>
               <Input
                 value={registrationForm.fullname}
@@ -1105,37 +1115,37 @@ export default function DeathCharityUserPayment() {
                 <CardTitle className="text-base">{translate("Selected Member")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="rounded-lg bg-emerald-50 p-3">
+                <div className="rounded-lg bg-emerald-50 p-3 dark:bg-emerald-900/20">
                   <div className="flex items-center gap-2">
-                    <UserRound className="h-4 w-4 text-emerald-700" />
-                    <p className="font-semibold text-emerald-800">
+                    <UserRound className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                    <p className="font-semibold text-emerald-800 dark:text-emerald-300">
                       {selectedMember.fullname}
                     </p>
                   </div>
-                  <p className="mt-1 text-xs text-emerald-700">
+                  <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
                     IC: {selectedMember.icnumber}
                   </p>
                   {selectedMember.phone && (
-                    <p className="mt-1 text-xs text-emerald-700">
+                    <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
                       Phone: {selectedMember.phone}
                     </p>
                   )}
                   {selectedMember.email && (
-                    <p className="mt-1 text-xs text-emerald-700">
+                    <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
                       Email: {selectedMember.email}
                     </p>
                   )}
                 </div>
 
                 {loadingPayments ? (
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
                     {translate("Loading payment history...")}
                   </p>
                 ) : (
                   <>
-                    <div className="rounded-lg bg-blue-50 p-3">
-                      <p className="text-xs text-blue-700">{translate("Total Paid")}</p>
-                      <p className="text-lg font-bold text-blue-800">
+                    <div className="rounded-lg bg-blue-50 p-3 dark:bg-blue-900/20">
+                      <p className="text-xs text-blue-700 dark:text-blue-400">{translate("Total Paid")}</p>
+                      <p className="text-lg font-bold text-blue-800 dark:text-blue-300">
                         {formatRM(
                           payments.reduce(
                             (sum, item) => sum + (Number(item.amount) || 0),
@@ -1146,14 +1156,14 @@ export default function DeathCharityUserPayment() {
                     </div>
 
                     {sortedPayments.length > 0 && (
-                      <div className="divide-y divide-slate-100">
+                      <div className="divide-y divide-slate-100 dark:divide-slate-700">
                         {sortedPayments.map((payment) => (
                           <div
                             key={payment.id}
                             className="flex items-start justify-between gap-4 py-3"
                           >
                             <div className="min-w-0">
-                              <p className="text-sm font-medium capitalize text-slate-800">
+                              <p className="text-sm font-medium capitalize text-slate-800 dark:text-slate-100">
                                 {payment.paymenttype}
                               </p>
 
@@ -1176,7 +1186,7 @@ export default function DeathCharityUserPayment() {
 
                             {/* Right amount */}
                             <div className="shrink-0 text-right">
-                              <p className="text-sm font-semibold text-slate-800">
+                              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                                 {formatRM(payment.amount)}
                               </p>
                             </div>
@@ -1190,7 +1200,7 @@ export default function DeathCharityUserPayment() {
             </Card>
           )}
 
-          <Card className="border-0 shadow-md">
+          <Card className="border-0 shadow-md lg:col-start-2 lg:row-start-2 lg:row-span-3 lg:sticky lg:top-8">
             <CardHeader className="pb-2">
               <CardTitle className="text-base">{translate("Make Payment")}</CardTitle>
             </CardHeader>
@@ -1267,7 +1277,7 @@ export default function DeathCharityUserPayment() {
               {paymentPlatforms.length > 0 && (
                 <div className="space-y-2 pt-1">
                   <Label>{translate("Payment Method")}</Label>
-                  <div className="rounded-lg border p-3">
+                  <div className="rounded-lg border p-3 dark:border-slate-700">
                     <RadioGroup
                       value={paymentMethod}
                       onValueChange={setPaymentMethod}
@@ -1276,7 +1286,7 @@ export default function DeathCharityUserPayment() {
                         {paymentPlatforms.map((platform) => (
                           <Label
                             key={platform.code}
-                            className="flex cursor-pointer items-center gap-3 rounded border p-3"
+                            className="flex cursor-pointer items-center gap-3 rounded border p-3 dark:border-slate-700 lg:transition-colors lg:hover:bg-slate-50 dark:lg:hover:bg-slate-800"
                           >
                             <RadioGroupItem value={platform.code} />
                             <CreditCard className="h-4 w-4" />
@@ -1309,36 +1319,36 @@ export default function DeathCharityUserPayment() {
               )}
 
               {paymentPlatforms.length === 0 && (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-red-600 dark:text-red-400">
                   {translate("Payment method is not configured for this organisation.")}
                 </p>
               )}
 
-              <div className="rounded-lg bg-slate-100 p-3">
+              <div className="rounded-lg bg-slate-100 p-3 dark:bg-slate-800">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm text-slate-600">{translate("Subtotal")}</p>
-                    <p className="text-sm font-medium text-slate-800">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">{translate("Subtotal")}</p>
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
                       {formatRM(subtotalAmount)}
                     </p>
                   </div>
                   <div className="flex items-center justify-between">
-                    <p className="text-sm text-slate-600">{translate("Maintenance Fee")}</p>
-                    <p className="text-sm font-medium text-slate-800">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">{translate("Maintenance Fee")}</p>
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
                       {formatRM(PLATFORM_FEE)}
                     </p>
                   </div>
                   <div className="flex items-center justify-between pt-1">
-                    <p className="text-sm font-semibold text-slate-700">
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                       {translate("Total Payment")}
                     </p>
-                    <p className="text-xl font-bold text-slate-900">
+                    <p className="text-xl font-bold text-slate-900 dark:text-white">
                       {formatRM(totalAmount)}
                     </p>
                   </div>
                 </div>
                 {createYearlyPayment && (
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                     {translate("Coverage year")}: {startYear} -{" "}
                     {startYear + Math.max(1, Number(yearsToPay) || 1) - 1}
                   </p>
@@ -1346,7 +1356,7 @@ export default function DeathCharityUserPayment() {
               </div>
 
               {submitError && (
-                <p className="text-sm text-red-600">{submitError}</p>
+                <p className="text-sm text-red-600 dark:text-red-400">{submitError}</p>
               )}
 
               <Button
@@ -1370,7 +1380,7 @@ export default function DeathCharityUserPayment() {
 
       <Card className="border-0 shadow-md">
         <CardContent className="py-3">
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1">
               <CalendarDays className="h-3.5 w-3.5" />
               {translate("Keep yearly payment active")}

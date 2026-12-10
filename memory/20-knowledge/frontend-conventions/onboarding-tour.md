@@ -3,7 +3,9 @@
 - **Where**: `UserDashboard` mounts `components/onboarding/AppTour.jsx` — a hand-written spotlight
   (no library; `driver.js` was skipped because its repo had just moved org with a burst of
   releases). Steps point at `data-tour="..."` attributes on the dashboard and the Layout bottom nav.
-  Steps whose target is hidden (bottom nav is `lg:hidden`) are dropped.
+  Steps whose target is hidden are dropped. The `nav-*` targets exist twice — Layout's bottom bar
+  (phones) and `DesktopSidebar` (lg+, see [[desktop-web-layout]]) — and `AppTour`'s `findTarget`
+  uses whichever copy is on screen.
 - **State** (`utils/onboarding.ts`, localStorage): `onboardingTourPending`, `onboardingTourDone`,
   `onboardingTourStep` (resume id). Finish **and** skip both call `markTourDone()` (counts as seen),
   then the dashboard opens `GoogleSignInDialog` if not signed in.

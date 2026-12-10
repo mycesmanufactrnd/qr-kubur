@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { createPageUrl, resolveFileUrl } from "@/utils/index";
 import {
@@ -12,8 +12,17 @@ import {
   MapPin,
   Building2,
   ChevronRight,
+  ImageUp,
 } from "lucide-react";
 import QrScanner from "react-qr-scanner";
+import {
+  BinaryBitmap,
+  DecodeHintType,
+  GlobalHistogramBinarizer,
+  HTMLCanvasElementLuminanceSource,
+  HybridBinarizer,
+  QRCodeReader,
+} from "@zxing/library";
 import { translate } from "@/utils/translations";
 import BackNavigation from "@/components/BackNavigation";
 import { useGetClientIp } from "@/utils/auth";
@@ -56,6 +65,38 @@ const css = `
   }
   .float-icon { animation: floatIcon 3s ease-in-out infinite; }
 `;
+
+// Reads a QR code from an image file entirely in the browser (temporary object URL + canvas);
+// nothing is uploaded or stored. Returns the text, or null when no code is found. (zxing's own
+// decodeFromImageUrl misses plain codes in 0.19, so the canvas is decoded directly.)
+const MAX_DECODE_SIDE = 2000;
+async function decodeQrFromFile(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(1, MAX_DECODE_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    const hints = new Map([[DecodeHintType.TRY_HARDER, true]]);
+    for (const Binarizer of [HybridBinarizer, GlobalHistogramBinarizer]) {
+      try {
+        const bitmap = new BinaryBitmap(
+          new Binarizer(new HTMLCanvasElementLuminanceSource(canvas)),
+        );
+        return new QRCodeReader().decode(bitmap, hints).getText();
+      } catch {
+        // not found with this binarizer — try the next one
+      }
+    }
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 export default function ScanQR() {
   const visitorIp = useGetClientIp();
@@ -170,6 +211,24 @@ export default function ScanQR() {
     }
   };
 
+  // Wide screens: scan a picked image instead of the camera (decodeQrFromFile — never uploaded or
+  // stored); the input is cleared straight away so the page keeps no reference to the file.
+  const fileInputRef = useRef(null);
+  const handleImageFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || loading) return;
+    setError("");
+    let text = null;
+    try {
+      text = await decodeQrFromFile(file);
+    } catch {
+      // not a readable image
+    }
+    if (text) await handleScan(text);
+    else setError(translate("No QR code found in this image"));
+  };
+
   const handleError = () => {
     setError(translate("Camera error. Please check camera permissions."));
   };
@@ -205,9 +264,10 @@ export default function ScanQR() {
       <BackNavigation title={translate("Scan QR Code")} rightAction={<TourHelpButton id="ScanQR" />} />
       <PageTour id="ScanQR" />
 
-      <div className="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+      {/* lg+: scanner (or result) on the left, how-to (or grave services) on the right */}
+      <div className="max-w-2xl mx-auto px-4 pt-4 space-y-4 lg:max-w-5xl lg:px-0 lg:pt-2 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6 lg:items-start">
         {!result && (
-          <div className="rounded-3xl overflow-hidden shadow-lg">
+          <div className="rounded-3xl overflow-hidden shadow-lg lg:col-start-1 lg:row-start-1">
             {scanning ? (
               <div className="relative aspect-square w-full bg-black">
                 <QrScanner
@@ -283,22 +343,43 @@ export default function ScanQR() {
                   )}
                 </p>
 
-                <button
-                  data-tour="scan-open"
-                  onClick={() => setScanning(true)}
-                  disabled={loading}
-                  className="flex items-center gap-2.5 px-8 py-3.5 rounded-2xl bg-white text-emerald-700 text-sm font-bold shadow-lg shadow-black/20 active:opacity-80 transition-all disabled:opacity-50 mb-4"
-                >
-                  <Camera className="w-4 h-4" />
-                  {translate("Open Camera")}
-                </button>
+                <div className="contents lg:flex lg:items-start lg:justify-center lg:gap-3">
+                  <button
+                    data-tour="scan-open"
+                    onClick={() => setScanning(true)}
+                    disabled={loading}
+                    className="flex items-center gap-2.5 px-8 py-3.5 rounded-2xl bg-white text-emerald-700 text-sm font-bold shadow-lg shadow-black/20 active:opacity-80 transition-all disabled:opacity-50 mb-4 lg:px-6 lg:hover:bg-emerald-50"
+                  >
+                    <Camera className="w-4 h-4" />
+                    {translate("Open Camera")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={loading}
+                    className="hidden lg:flex items-center gap-2.5 px-6 py-3.5 rounded-2xl border border-white/40 bg-white/10 text-white text-sm font-bold hover:bg-white/20 transition-colors disabled:opacity-50"
+                  >
+                    <ImageUp className="w-4 h-4" />
+                    {translate("Upload QR Image")}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageFile}
+                  />
+                </div>
+                <p className="hidden lg:block relative text-xs text-white/60 max-w-xs leading-relaxed">
+                  {translate("The image is read on this device only and is not uploaded or saved.")}
+                </p>
               </div>
             )}
           </div>
         )}
 
         {error && (
-          <div className="flex items-center gap-3 px-4 py-3.5 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-2xl">
+          <div className="flex items-center gap-3 px-4 py-3.5 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-2xl lg:col-start-1">
             <div className="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
               <AlertCircle className="w-4 h-4 text-red-500 dark:text-red-400" />
             </div>
@@ -317,7 +398,7 @@ export default function ScanQR() {
 
         {result && (
           <>
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden lg:col-start-1 lg:row-start-1">
               <div className="bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-3 flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-white" />
                 <p className="text-xs font-semibold text-white uppercase tracking-widest">
@@ -369,7 +450,7 @@ export default function ScanQR() {
                 </div>
               </div>
             </div>
-            <Card className="border-0 shadow-sm dark:bg-gray-800">
+            <Card className="border-0 shadow-sm dark:bg-gray-800 lg:col-start-2 lg:row-start-1">
               <CardContent className="p-3 space-y-3">
                 <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
                   {translate("Grave Services")}
@@ -464,7 +545,7 @@ export default function ScanQR() {
         )}
 
         {!result && !scanning && (
-          <div data-tour="scan-howto" className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+          <div data-tour="scan-howto" className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden lg:col-start-2 lg:row-start-1">
             <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
                 {translate("How to use")}

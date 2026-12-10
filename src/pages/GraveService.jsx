@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
-import { Building2, ChevronRight } from "lucide-react";
+import { Building2, ChevronRight, MapPin } from "lucide-react";
 import { createPageUrl } from "@/utils/index";
 import BackNavigation from "@/components/BackNavigation";
 import GraveServiceIcon from "@/components/icons/GraveServiceIcon";
@@ -95,8 +95,8 @@ export default function GraveService() {
       <BackNavigation title={translate("Grave Service")} rightAction={<TourHelpButton id="GraveService" />} />
       <PageTour id="GraveService" />
 
-      <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-6">
-        <div className="flex items-center gap-3">
+      <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-6 lg:max-w-6xl lg:px-0 lg:pt-2 lg:pb-0 lg:space-y-0 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] lg:gap-6 lg:items-start lg:content-start">
+        <div className="flex items-center gap-3 lg:col-span-2">
           <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center">
             <GraveServiceIcon className="w-5 h-5 text-emerald-600" />
           </div>
@@ -110,7 +110,7 @@ export default function GraveService() {
           </div>
         </div>
 
-        <div data-tour="grave-service-location" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-4">
+        <div data-tour="grave-service-location" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-4 lg:p-5 lg:sticky lg:top-6 lg:shadow-sm">
           <SectionTitle>{translate("Select Location")}</SectionTitle>
 
           <SelectForm
@@ -140,7 +140,19 @@ export default function GraveService() {
           />
         </div>
 
-        {!selectedState ? null : locationDenied ? (
+        {!selectedState ? (
+          <div className="hidden lg:flex flex-col items-center justify-center text-center gap-3 min-h-[320px] rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-800/60 p-8">
+            <div className="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center">
+              <MapPin className="w-6 h-6 text-emerald-600" />
+            </div>
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              {translate("Available Grave Services")}
+            </p>
+            <p className="text-xs text-slate-400 dark:text-slate-500">
+              {translate("Select state")}
+            </p>
+          </div>
+        ) : locationDenied ? (
           <NoDataCardComponent isNoGPS isPage />
         ) : isGravesLoading ? (
           <ListCardSkeletonComponent />
@@ -150,7 +162,7 @@ export default function GraveService() {
             title={translate("No graves found in this state")}
           />
         ) : (
-          <div data-tour="grave-service-list" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-3">
+          <div data-tour="grave-service-list" className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 p-4 space-y-3 lg:p-5 lg:space-y-4 lg:shadow-sm">
             <SectionTitle>{translate("Available Grave Services")}</SectionTitle>
 
             {isServicesLoading ? (
@@ -164,15 +176,15 @@ export default function GraveService() {
                 )}
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2 lg:space-y-0 lg:grid lg:gap-3 xl:grid-cols-2">
                 {graveServiceOrganisations.map((organisation) => (
                   <Link
                     key={organisation.id}
                     to={`${createPageUrl("OrganisationDetails")}?id=${organisation.id}&graveId=${selectedGraveId}`}
-                    className="block"
+                    className="block lg:h-full"
                   >
-                    <div className="flex items-start gap-3 p-3 rounded-xl border border-slate-100 dark:border-slate-700 hover:border-violet-300 dark:hover:border-violet-500 transition-colors">
-                      <div className="w-10 h-10 rounded-lg overflow-hidden bg-violet-100 dark:bg-violet-900 flex items-center justify-center shrink-0">
+                    <div className="flex items-start gap-3 p-3 rounded-xl border border-slate-100 dark:border-slate-700 hover:border-violet-300 dark:hover:border-violet-500 transition-colors lg:h-full lg:p-4 lg:hover:shadow-md lg:hover:bg-violet-50/40 lg:dark:hover:bg-violet-900/10">
+                      <div className="w-10 h-10 rounded-lg overflow-hidden lg:w-12 lg:h-12 lg:rounded-xl bg-violet-100 dark:bg-violet-900 flex items-center justify-center shrink-0">
                         {organisation.photourl ? (
                           <ImageViewer
                             src={organisation.photourl}

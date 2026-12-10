@@ -84,8 +84,8 @@ export default function GraveCardList({ grave, onFavoriteChange }) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-      <div className="relative h-36 bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-500 overflow-hidden">
+    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden lg:h-full lg:flex lg:flex-col lg:transition-shadow lg:hover:shadow-lg">
+      <div className="relative h-36 bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-500 overflow-hidden lg:shrink-0">
         <BannerImageWithFallback
           src={resolveFileUrl(grave.photourl, "bucket-grave")}
           alt={grave.name}
@@ -123,7 +123,7 @@ export default function GraveCardList({ grave, onFavoriteChange }) {
         </div>
       </div>
 
-      <div className="px-3.5 pt-3 pb-3.5 space-y-3">
+      <div className="px-3.5 pt-3 pb-3.5 space-y-3 lg:flex-1 lg:flex lg:flex-col">
         <div className="flex flex-wrap gap-1.5">
           <Badge
             variant="secondary"
@@ -159,7 +159,7 @@ export default function GraveCardList({ grave, onFavoriteChange }) {
           </div>
         )}
 
-        <div className="flex gap-2 pt-2">
+        <div className="flex gap-2 pt-2 lg:!mt-auto">
           <Link
             to={createPageUrl(`GraveDetails?id=${grave.id}`)}
             className="flex-1"

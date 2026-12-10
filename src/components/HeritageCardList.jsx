@@ -13,8 +13,8 @@ export default function HeritageCardList({ site, distance, index = 0, nextPageUr
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1, duration: 0.4 }}
     >
-      <Link to={createPageUrl(nextPageUrl) + `?id=${site.id}`}>
-        <div className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm border border-stone-100 dark:border-slate-700 hover:shadow-lg transition-all duration-300 group">
+      <Link to={createPageUrl(nextPageUrl) + `?id=${site.id}`} className="lg:block lg:h-full">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm border border-stone-100 dark:border-slate-700 hover:shadow-lg transition-all duration-300 group lg:h-full">
           <div className="relative h-48 bg-gradient-to-br from-green-500 via-blue-500 to-emerald-600 overflow-hidden">
             <BannerImageWithFallback
               src={resolveFileUrl(site.photourl, 'bucket-heritage-site')}

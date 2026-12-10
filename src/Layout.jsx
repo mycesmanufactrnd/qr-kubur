@@ -57,6 +57,7 @@ import {
   useAdminAccess,
 } from "@/utils/auth";
 import PageLoadingComponent from "@/components/PageLoadingComponent.jsx";
+import DesktopSidebar from "@/components/layout/DesktopSidebar";
 import { useIsParentOrganisation } from "@/mutations/useDashboardMutations";
 
 // Admin dashboards that don't follow the "Manage*" naming convention.
@@ -68,6 +69,21 @@ const ADMIN_ONLY_PAGE_NAMES = new Set([
   "ImpersonateUser",
   "FinancialReports",
   "InventoryDashboard",
+]);
+
+// Staff tools that the check above doesn't catch (phones show them with the bottom bar).
+// On wide screens they keep the green top header instead of the user sidebar.
+const STAFF_TOOL_PAGE_NAMES = new Set([
+  "StatisticDashboard",
+  "JenazahCaseDashboard",
+  "DetailJenazah",
+  "QRCodeQuickAccess",
+  "BillplzConfigPage",
+  "ViewLogs",
+  "IconLibrary",
+  "Ollama",
+  "AdminOrganisationManual",
+  "AdminTahfizManual",
 ]);
 
 export default function Layout({ children, currentPageName }) {
@@ -147,6 +163,24 @@ function LayoutContent({ children, currentPageName }) {
   const isAdminOnlyPage = (pageName) =>
     ADMIN_ONLY_PAGE_NAMES.has(pageName) || pageName?.startsWith("Manage");
   const isAdminArea = isAdmin && isAdminOnlyPage(currentPageName);
+
+  // Wide screens (lg = 1024px+) only: user pages get DesktopSidebar instead of the phone bottom
+  // bar; admin pages and staff tools keep the green top header. Decided by page name alone (not
+  // by role), so an admin's tools look the same whoever opens them. Below 1024px nothing here applies.
+  const showSidebar =
+    !isAdminOnlyPage(currentPageName) &&
+    !STAFF_TOOL_PAGE_NAMES.has(currentPageName) &&
+    !currentPageName?.startsWith("Inventory");
+
+  // lg+ spacing of <main>. Beside the sidebar: the dashboard runs edge to edge (it centres its own
+  // content), other user pages get roomier padding. Admin pages keep their old spacing.
+  const mainDesktopClass = showSidebar
+    ? isUserDashboard
+      ? "lg:max-w-none lg:pb-0"
+      : "lg:px-8 lg:pt-8 lg:pb-10"
+    : isUserDashboard
+      ? ""
+      : "lg:pt-6 lg:pb-6";
 
   const onLogoutClick = () => {
     handleLogout(clearPermissions);
@@ -299,7 +333,9 @@ function LayoutContent({ children, currentPageName }) {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-white to-teal-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div
+      className={`min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-white to-teal-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 ${showSidebar ? "lg:pl-64" : ""}`}
+    >
       {/* Mobile Header - Admin Only */}
       {isAdminArea && (
         <header className="lg:hidden sticky top-0 z-50 bg-emerald-900 dark:bg-gray-900/80 backdrop-blur-xl border-b">
@@ -441,8 +477,10 @@ function LayoutContent({ children, currentPageName }) {
         </>
       )}
 
-      {/* Header - Desktop Only */}
-      <header className="hidden lg:block sticky top-0 z-50 bg-emerald-900 dark:bg-gray-900/80 border-b border-emerald-100 dark:border-gray-700 shadow-sm">
+      {/* Header - Desktop Only, admin pages and staff tools (user pages get DesktopSidebar) */}
+      <header
+        className={`hidden ${showSidebar ? "" : "lg:block"} sticky top-0 z-50 bg-emerald-900 dark:bg-gray-900/80 border-b border-emerald-100 dark:border-gray-700 shadow-sm`}
+      >
         <div className="mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between h-16">
             <Link
@@ -562,9 +600,25 @@ function LayoutContent({ children, currentPageName }) {
         </div>
       </header>
 
+      {showSidebar && (
+        <DesktopSidebar
+          currentPageName={currentPageName}
+          primaryItems={bottomNavItems}
+          currentUser={currentUser}
+          isAdmin={isAdmin}
+          isSuperAdmin={isSuperAdmin}
+          adminNavItems={adminNavItems}
+          superAdminNavItems={superAdminNavItems}
+          isImpersonating={isImpersonating}
+          onLogout={onLogoutClick}
+          onLeaveImpersonation={removeImpersonation}
+        />
+      )}
+
       <main
         className={`flex-1 max-w-7xl mx-auto w-full
-          ${isUserDashboard ? "pb-10" : "px-3 sm:px-6 py-3 pb-20 lg:pt-6 lg:pb-6"}          
+          ${isUserDashboard ? "pb-10" : "px-3 sm:px-6 py-3 pb-20"}
+          ${mainDesktopClass}
         `}
       >
         {children}

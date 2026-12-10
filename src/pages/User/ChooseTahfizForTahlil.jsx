@@ -42,24 +42,29 @@ export default function ChooseTahfizForTahlil() {
   };
 
   return (
-    <div className="min-h-screen pb-10 dark:bg-slate-900">
+    <div className="min-h-screen pb-10 dark:bg-slate-900 lg:min-h-0 lg:dark:bg-transparent">
       <BackNavigation title={translate("Choose Tahfiz Center")} />
 
-      <div className="max-w-2xl mx-auto px-4 space-y-4 pt-2">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {translate(
-            "Select a tahfiz center to continue your Tahlil request.",
-          )}
-        </p>
+      <div className="max-w-2xl mx-auto px-4 space-y-4 pt-2 lg:max-w-6xl lg:px-0 lg:pt-4 lg:space-y-0 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6 lg:items-start">
+        <div className="contents space-y-4 lg:block lg:sticky lg:top-6 lg:bg-white lg:dark:bg-slate-800 lg:rounded-2xl lg:border lg:border-slate-100 lg:dark:border-slate-700 lg:shadow-sm lg:p-5">
+          <p className="text-sm text-slate-500 dark:text-slate-400 lg:flex lg:flex-col lg:gap-3 lg:leading-relaxed">
+            <span className="hidden lg:flex w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 items-center justify-center">
+              <Building2 className="w-5 h-5 text-emerald-600" />
+            </span>
+            {translate(
+              "Select a tahfiz center to continue your Tahlil request.",
+            )}
+          </p>
 
-        <SelectForm
-          name="state"
-          control={control}
-          label={translate("State")}
-          placeholder={translate("Select state")}
-          options={STATES_MY}
-          onValueChange={(v) => setManualState(v)}
-        />
+          <SelectForm
+            name="state"
+            control={control}
+            label={translate("State")}
+            placeholder={translate("Select state")}
+            options={STATES_MY}
+            onValueChange={(v) => setManualState(v)}
+          />
+        </div>
 
         {isLoading ? (
           <ListCardSkeletonComponent />
@@ -70,13 +75,13 @@ export default function ChooseTahfizForTahlil() {
             )}
           />
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2 lg:space-y-0 lg:grid xl:grid-cols-2 lg:gap-3">
             {tahfizCenters.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => handleSelect(c.id)}
-                className="w-full text-left bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4 flex items-center gap-3 hover:border-emerald-300 dark:hover:border-emerald-600 transition-colors"
+                className="w-full text-left bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4 flex items-center gap-3 hover:border-emerald-300 dark:hover:border-emerald-600 transition-colors lg:p-5 lg:transition lg:hover:shadow-md"
               >
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center shrink-0">
                   <Building2 className="w-5 h-5 text-emerald-600" />

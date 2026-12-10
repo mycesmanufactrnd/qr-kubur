@@ -29,7 +29,7 @@ function ArabicText({ value }) {
     <div
       lang="ar"
       dir="rtl"
-      className="mt-2 rounded-xl border border-emerald-100 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-4 py-3 text-right text-xl leading-loose text-slate-900 dark:text-slate-100"
+      className="mt-2 rounded-xl border border-emerald-100 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-4 py-3 text-right text-xl leading-loose text-slate-900 dark:text-slate-100 lg:col-start-1 lg:text-2xl"
       style={ARABIC_FONT}
     >
       {lines.map((line) => (
@@ -58,9 +58,11 @@ function GuideItem({ item, gender, index, numbered }) {
         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
       )}
 
-      <div className="min-w-0 flex-1">
+      {/* lg (one wide column) and 2xl: a step's picture sits beside its text (rows: title, text,
+          Arabic, meaning). xl keeps it below — the guide column beside the rail is too narrow there. */}
+      <div className="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_auto_auto_1fr] xl:block 2xl:grid">
         {(item.title || differsByGender) && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 lg:col-start-1">
             {item.title && (
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {translate(item.title)}
@@ -74,7 +76,7 @@ function GuideItem({ item, gender, index, numbered }) {
           </div>
         )}
         {text && (
-          <p className="mt-0.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="mt-0.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300 lg:col-start-1">
             {translate(text)}
           </p>
         )}
@@ -83,12 +85,12 @@ function GuideItem({ item, gender, index, numbered }) {
             src={image}
             alt={translate(item.title ?? text)}
             loading="lazy"
-            className="mt-2 w-full max-w-xs rounded-xl border border-slate-100 dark:border-slate-700 bg-white object-contain"
+            className="mt-2 w-full max-w-xs rounded-xl border border-slate-100 dark:border-slate-700 bg-white object-contain lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:mt-0 lg:ml-5 lg:w-60 xl:mt-2 xl:ml-0 xl:w-full 2xl:mt-0 2xl:ml-5 2xl:w-60"
           />
         )}
         {ar && <ArabicText value={ar} />}
         {meaning && (
-          <p className="mt-1.5 text-xs italic leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 text-xs italic leading-relaxed text-slate-500 dark:text-slate-400 lg:col-start-1">
             “{translate(meaning)}”
           </p>
         )}
@@ -122,16 +124,20 @@ export default function BurialGuidance({
   };
 
   return (
-    <div className="min-h-screen pb-10 bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen pb-10 bg-slate-50 dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent">
       <BackNavigation title={translate("Funeral Management Guide")} />
 
-      <div className="max-w-2xl mx-auto px-3 space-y-4">
+      {/* xl+: two columns — a sticky rail (gender, steps, simulation) beside the written guide.
+          Below xl the rail wrapper is display:contents with the same space-y-4, so the phone /
+          tablet column is unchanged. */}
+      <div className="max-w-2xl mx-auto px-3 space-y-4 lg:max-w-none lg:px-0 xl:grid xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-x-8 xl:gap-y-4 xl:space-y-0 xl:items-start">
+        <div className="contents space-y-4 xl:block xl:col-start-1 xl:row-start-1 xl:row-span-4 xl:sticky xl:top-4 xl:self-start xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto xl:overscroll-contain">
         {/* GENDER — the rites differ only in a few steps; the toggle swaps those in place
             (the guide and the simulation both follow it) */}
         <GenderSelector genders={GENDERS} value={gender} onChange={setGender} />
 
         {/* TABS — numbered steps (the rites in order); 2x2 on phones so labels never crowd */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-2 grid grid-cols-2 sm:grid-cols-4 gap-2 xl:grid-cols-2">
           {TABS.map(({ value, label }, index) => {
             const isActive = activeTab === value;
 
@@ -163,16 +169,17 @@ export default function BurialGuidance({
         </div>
 
         {beforeGuide}
+        </div>
 
         {/* GUIDE */}
-        <article className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-          <header className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600">
+        <article className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden xl:col-start-2">
+          <header className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 lg:px-6 lg:py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 lg:text-xs">
               {tabIndex + 1} · {translate(tab.title)}
             </p>
           </header>
 
-          <div className="p-4 space-y-5">
+          <div className="p-4 space-y-5 lg:p-6 lg:space-y-6">
             {/* What changes for the selected gender */}
             <section className="rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 p-4">
               <h2 className="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">
@@ -228,12 +235,12 @@ export default function BurialGuidance({
         </article>
 
         {/* PREVIOUS / NEXT */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 xl:col-start-2">
           <button
             type="button"
             onClick={() => goToTab(tabIndex - 1)}
             disabled={tabIndex === 0}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 dark:border-slate-600 bg-white dark:bg-slate-800 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-400 disabled:opacity-40"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 dark:border-slate-600 bg-white dark:bg-slate-800 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-400 disabled:opacity-40 lg:transition-colors lg:enabled:hover:bg-emerald-50 lg:dark:enabled:hover:bg-slate-700"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             {translate("Previous")}
@@ -242,7 +249,7 @@ export default function BurialGuidance({
             type="button"
             onClick={() => goToTab(tabIndex + 1)}
             disabled={tabIndex === TABS.length - 1}
-            className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white disabled:opacity-40"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white disabled:opacity-40 lg:transition-colors lg:enabled:hover:bg-emerald-700"
           >
             {translate("Next")}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -250,7 +257,7 @@ export default function BurialGuidance({
         </div>
 
         {/* SOURCE */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 px-4 pt-4 pb-3">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 px-4 pt-4 pb-3 xl:col-start-2 lg:px-6 lg:pt-5 lg:pb-5">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600">
             {translate("Source")}
           </p>
@@ -259,9 +266,9 @@ export default function BurialGuidance({
               "Summarised in our own words from the source below. Open the full PDF for the original text and pictures.",
             )}
           </p>
-          <dl className="mt-1 divide-y divide-slate-100 dark:divide-slate-700">
+          <dl className="mt-1 divide-y divide-slate-100 dark:divide-slate-700 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:divide-y-0">
             {credit.map(({ label, value, href, italic }) => (
-              <div key={label} className="py-2.5">
+              <div key={label} className="py-2.5 lg:border-b lg:border-slate-100 lg:dark:border-slate-700">
                 <dt className="text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   {translate(label)}
                 </dt>
@@ -275,7 +282,7 @@ export default function BurialGuidance({
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-emerald-600 underline underline-offset-2"
+                      className="text-emerald-600 underline underline-offset-2 lg:hover:text-emerald-700 lg:dark:hover:text-emerald-400"
                     >
                       {value}
                     </a>
@@ -290,7 +297,7 @@ export default function BurialGuidance({
             href={pdf}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-400"
+            className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-400 lg:transition-colors lg:hover:bg-emerald-100 lg:dark:hover:bg-emerald-900/50"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             {translate("Open Full PDF")}
@@ -298,7 +305,7 @@ export default function BurialGuidance({
         </div>
 
         {/* FOOTER */}
-        <p className="text-center text-slate-400 dark:text-slate-500 text-xs pb-2">
+        <p className="text-center text-slate-400 dark:text-slate-500 text-xs pb-2 xl:col-start-2">
           {translate(
             "May the matters of the deceased be eased and their deeds be accepted.",
           )}{" "}
