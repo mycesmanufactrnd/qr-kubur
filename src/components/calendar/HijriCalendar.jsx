@@ -141,13 +141,13 @@ export default function HijriCalendar({ events = [], onDateClick, selectedDate }
           </p>
         </div>
         <div className="flex gap-1.5 shrink-0">
-          <Button variant="outline" size="sm" className="h-10 px-2.5 text-xs" onClick={goToday}>
+          <Button variant="outline" size="sm" className="h-10 px-2.5 text-xs dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700" onClick={goToday}>
             {translate("Today")}
           </Button>
-          <Button variant="outline" size="icon" className="h-10 w-10" onClick={previousMonth} aria-label={translate("Previous month")}>
+          <Button variant="outline" size="icon" className="h-10 w-10 dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700" onClick={previousMonth} aria-label={translate("Previous month")}>
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <Button variant="outline" size="icon" className="h-10 w-10" onClick={nextMonth} aria-label={translate("Next month")}>
+          <Button variant="outline" size="icon" className="h-10 w-10 dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700" onClick={nextMonth} aria-label={translate("Next month")}>
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>

@@ -34,8 +34,8 @@ export default function TahfizCardList({ tahfiz, onFavoriteChange }) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-      <div className="relative h-36 bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-500 overflow-hidden">
+    <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden lg:h-full lg:flex lg:flex-col lg:transition-shadow lg:hover:shadow-lg">
+      <div className="relative h-36 bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-500 overflow-hidden lg:shrink-0">
         <BannerImageWithFallback
           src={resolveFileUrl(tahfiz.photourl, 'bucket-tahfiz-center')}
           alt={tahfiz.name}
@@ -67,7 +67,7 @@ export default function TahfizCardList({ tahfiz, onFavoriteChange }) {
         </div>
       </div>
 
-      <div className="px-3.5 pt-3 pb-3.5 space-y-3">
+      <div className="px-3.5 pt-3 pb-3.5 space-y-3 lg:flex-1 lg:flex lg:flex-col">
 
         {tahfiz.serviceoffered && tahfiz.serviceoffered.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -98,7 +98,7 @@ export default function TahfizCardList({ tahfiz, onFavoriteChange }) {
           </a>
         )}
 
-        <div className="flex items-center gap-2 pt-0.5">
+        <div className="flex items-center gap-2 pt-0.5 lg:!mt-auto">
           <Link to={createPageUrl(`TahfizDetails?id=${tahfiz.id}`)} className="flex-1">
             <button className="w-full h-9 rounded-xl border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors active:opacity-75">
               <ExternalLink className="w-3.5 h-3.5" />

@@ -93,7 +93,7 @@ export default function SearchTahfiz() {
 
   if (defaultFilter.isFavorited && favoritedTahfizIds.length === 0) {
     return (
-      <div className="space-y-3 pb-6 px-1">
+      <div className="space-y-3 pb-6 px-1 lg:max-w-6xl lg:mx-auto lg:px-0">
         <BackNavigation title={translate("Search Tahfiz")} />
         <FoundDataLength dataList={[]} data="Tahfiz" />
         <NoDataCardComponent
@@ -105,10 +105,18 @@ export default function SearchTahfiz() {
   }
 
   return (
-    <div className="space-y-3 pb-6 px-1">
+    <div className="space-y-3 pb-6 px-1 lg:max-w-6xl lg:mx-auto lg:px-0 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:gap-y-5 lg:space-y-0 lg:[&>*]:col-span-full lg:[&>hr]:hidden">
       <BackNavigation title={translate("Search Tahfiz")} />
-      <ShowNearLocation />
-      <div className="flex items-center gap-2 rounded-xl">
+      <div aria-hidden="true" className="hidden lg:block lg:row-start-2 lg:self-stretch rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm dark:border-slate-700 dark:bg-slate-800/70" />
+      <ShowNearLocation className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />
+      {!isLoading && (
+        <FoundDataLength
+          dataList={tahfizList ?? []}
+          data="Tahfiz"
+          className="hidden lg:block lg:my-0 lg:row-start-2 lg:!col-start-2 lg:!col-end-auto lg:border-l lg:border-slate-200 lg:pl-4 lg:dark:border-slate-700"
+        />
+      )}
+      <div className="flex items-center gap-2 rounded-xl lg:row-start-2 lg:!col-start-3 lg:!col-end-auto lg:py-2 lg:pr-2">
         <AdvancedFilters
           parameter={[
             { label: translate("Name"), type: "text", searchColumn: "name" },
@@ -142,7 +150,7 @@ export default function SearchTahfiz() {
           }}
         />
       </div>
-      <br />
+      <br className="lg:hidden" />
       {isLoading ? (
         <ListCardSkeletonComponent />
       ) : locationDenied ? (
@@ -150,7 +158,7 @@ export default function SearchTahfiz() {
       ) : !tahfizList || tahfizList.length === 0 ? (
         <NoDataCardComponent isPage />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-5">
           {tahfizList.slice(0, displayedCount).map((tahfiz) => (
             <TahfizCardList
               key={tahfiz.id}
@@ -159,7 +167,7 @@ export default function SearchTahfiz() {
             />
           ))}
           {displayedCount < tahfizList.length && (
-            <div ref={sentinelRef} className="flex justify-center py-6">
+            <div ref={sentinelRef} className="flex justify-center py-6 lg:col-span-full">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal-400 border-t-transparent" />
             </div>
           )}

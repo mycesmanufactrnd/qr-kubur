@@ -97,7 +97,7 @@ export default function SearchTahlil() {
 
   if (defaultFilter.isFavorited && favoritedTahfizIds.length === 0) {
     return (
-      <div className="space-y-3 pb-6 px-3">
+      <div className="space-y-3 pb-6 px-3 lg:max-w-6xl lg:mx-auto lg:px-0">
         <BackNavigation title={translate('Request Tahlil')} />
         <NoDataCardComponent
           isPage
@@ -110,11 +110,15 @@ export default function SearchTahlil() {
   }
 
   return (
-    <div className="space-y-3 pb-8 px-3">
+    <div className="space-y-3 pb-8 px-3 lg:max-w-6xl lg:mx-auto lg:px-0 lg:space-y-5">
       <BackNavigation title={translate('Request Tahlil')} rightAction={<TourHelpButton id="SearchTahlil" />} />
       <PageTour id="SearchTahlil" />
 
-      <div className="flex items-center gap-2" data-tour="tahlil-filter">
+      {/* lg: the same toolbar card as SearchMosque — context on the left, Filter on the right */}
+      <div className="flex items-center gap-2 lg:justify-between lg:gap-4 lg:rounded-2xl lg:border lg:border-slate-200/80 lg:bg-white/80 lg:shadow-sm dark:lg:border-slate-700 dark:lg:bg-slate-800/70 lg:py-2 lg:pl-5 lg:pr-2" data-tour="tahlil-filter">
+        <p className="hidden lg:block text-sm text-slate-500 dark:text-slate-400">
+          {translate('Select a tahfiz center to continue your Tahlil request.')}
+        </p>
         <AdvancedFilters
           parameter={[
             { label: translate('Name'), type: 'text', searchColumn: 'name' },
@@ -151,7 +155,7 @@ export default function SearchTahlil() {
           redirectLabel={translate('Search Tahfiz')}
         />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-5">
           {visibleList.slice(0, displayedCount).map((tahfiz, i) => (
             <TahlilQuickCard
               key={tahfiz.id}
@@ -163,7 +167,7 @@ export default function SearchTahlil() {
             />
           ))}
           {displayedCount < visibleList.length && (
-            <div ref={sentinelRef} className="flex justify-center py-6">
+            <div ref={sentinelRef} className="flex justify-center py-6 lg:col-span-full">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-violet-400 border-t-transparent" />
             </div>
           )}
@@ -175,8 +179,8 @@ export default function SearchTahlil() {
 
 function TahlilQuickCard({ tahfiz, onRequest, tourTarget }) {
   return (
-    <div data-tour={tourTarget} className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-      <div className="relative h-28 bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-500 overflow-hidden">
+    <div data-tour={tourTarget} className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden lg:flex lg:flex-col lg:transition-shadow lg:hover:shadow-lg lg:hover:border-emerald-200 lg:dark:hover:border-emerald-700">
+      <div className="relative h-28 lg:h-40 lg:shrink-0 bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-500 overflow-hidden">
         <BannerImageWithFallback
           src={resolveFileUrl(tahfiz.photourl, 'bucket-tahfiz-center')}
           alt={tahfiz.name}
@@ -194,7 +198,7 @@ function TahlilQuickCard({ tahfiz, onRequest, tourTarget }) {
         )}
 
         <div className="absolute bottom-0 left-0 right-0 px-3 pb-2.5">
-          <p className="text-sm font-bold text-white leading-tight line-clamp-1">{tahfiz.name}</p>
+          <p className="text-sm font-bold text-white leading-tight line-clamp-1 lg:text-base">{tahfiz.name}</p>
           <p className="text-white/70 text-[11px] flex items-center gap-1 mt-0.5">
             <MapPin className="w-2.5 h-2.5" />
             {tahfiz.state}
@@ -202,7 +206,7 @@ function TahlilQuickCard({ tahfiz, onRequest, tourTarget }) {
         </div>
       </div>
 
-      <div className="px-3 py-2.5 space-y-2">
+      <div className="px-3 py-2.5 space-y-2 lg:flex-1 lg:flex lg:flex-col lg:px-4 lg:py-3.5">
         {tahfiz.serviceoffered?.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {tahfiz.serviceoffered.slice(0, 4).map((s, i) => (
@@ -221,17 +225,17 @@ function TahlilQuickCard({ tahfiz, onRequest, tourTarget }) {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 lg:!mt-auto lg:pt-2">
           <Button
             onClick={onRequest}
-            className="flex-1 h-9 rounded-xl bg-gradient-to-r from-violet-600 to-violet-500 text-white text-xs font-semibold shadow-sm active:opacity-80"
+            className="flex-1 h-9 rounded-xl bg-gradient-to-r from-violet-600 to-violet-500 text-white text-xs font-semibold shadow-sm active:opacity-80 lg:h-10 lg:text-sm lg:hover:from-violet-700 lg:hover:to-violet-600"
           >
             {translate('Request Tahlil')}
           </Button>
           {tahfiz.phone && (
             <a
               href={`tel:${tahfiz.phone}`}
-              className="h-9 w-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600 shrink-0"
+              className="h-9 w-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600 shrink-0 lg:h-10 lg:w-10"
             >
               <Phone className="w-4 h-4" />
             </a>
@@ -239,7 +243,7 @@ function TahlilQuickCard({ tahfiz, onRequest, tourTarget }) {
           {tahfiz.latitude && tahfiz.longitude && (
             <button
               onClick={() => openDirections(tahfiz.latitude, tahfiz.longitude)}
-              className="h-9 w-9 flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm active:opacity-75 shrink-0"
+              className="h-9 w-9 flex items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm active:opacity-75 shrink-0 lg:h-10 lg:w-10 lg:hover:from-emerald-600 lg:hover:to-teal-600"
             >
               <Navigation className="w-4 h-4" />
             </button>

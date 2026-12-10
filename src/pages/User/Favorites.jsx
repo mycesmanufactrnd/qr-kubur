@@ -63,38 +63,50 @@ export default function Favorites() {
 
   const onFavoriteChange = () => setFavoriteVersion((prev) => prev + 1);
 
+  // lg+: favourites as a card grid (only when there are cards — the empty
+  // state and skeleton keep the full width). Gated on data-state=active:
+  // a plain lg:grid would override the `hidden` attribute Radix puts on the
+  // inactive (empty) panels and leave their top margin as a stray gap.
+  const listGrid = (hasCards) =>
+    hasCards
+      ? "lg:data-[state=active]:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-5 lg:space-y-0"
+      : "";
+
   return (
-    <div className="space-y-3 pb-6 px-1">
+    <div className="space-y-3 pb-6 px-1 lg:max-w-6xl lg:mx-auto lg:px-0">
       <BackNavigation title={translate("Favorites")} rightAction={<TourHelpButton id="Favorites" />} />
       <PageTour id="Favorites" />
 
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
-        className="w-full px-1"
+        className="w-full px-1 lg:px-0"
       >
-        <TabsList data-tour="favorites-tabs" className="grid w-full grid-cols-3 dark:bg-gray-800">
+        <TabsList data-tour="favorites-tabs" className="grid w-full grid-cols-3 dark:bg-gray-800 lg:max-w-md">
           <TabsTrigger
             value="graves"
-            className="dark:text-gray-300 dark:data-[state=active]:bg-gray-700"
+            className="dark:text-gray-300 dark:data-[state=active]:bg-gray-700 lg:hover:text-slate-900 lg:dark:hover:text-white"
           >
             {translate("Graves")}
           </TabsTrigger>
           <TabsTrigger
             value="mosques"
-            className="dark:text-gray-300 dark:data-[state=active]:bg-gray-700"
+            className="dark:text-gray-300 dark:data-[state=active]:bg-gray-700 lg:hover:text-slate-900 lg:dark:hover:text-white"
           >
             {translate("Mosques")}
           </TabsTrigger>
           <TabsTrigger
             value="tahfiz"
-            className="dark:text-gray-300 dark:data-[state=active]:bg-gray-700"
+            className="dark:text-gray-300 dark:data-[state=active]:bg-gray-700 lg:hover:text-slate-900 lg:dark:hover:text-white"
           >
             {translate("Tahfiz")}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="mosques" className="mt-4 space-y-4">
+        <TabsContent
+          value="mosques"
+          className={`mt-4 space-y-4 lg:mt-6 ${listGrid(!isMosquesLoading && mosques.length > 0)}`}
+        >
           {isMosquesLoading ? (
             <ListCardSkeletonComponent />
           ) : mosques.length === 0 ? (
@@ -115,7 +127,10 @@ export default function Favorites() {
           )}
         </TabsContent>
 
-        <TabsContent value="graves" className="mt-4 space-y-4">
+        <TabsContent
+          value="graves"
+          className={`mt-4 space-y-4 lg:mt-6 ${listGrid(!isGravesLoading && graves.length > 0)}`}
+        >
           {isGravesLoading ? (
             <ListCardSkeletonComponent />
           ) : graves.length === 0 ? (
@@ -136,7 +151,10 @@ export default function Favorites() {
           )}
         </TabsContent>
 
-        <TabsContent value="tahfiz" className="mt-4 space-y-4">
+        <TabsContent
+          value="tahfiz"
+          className={`mt-4 space-y-4 lg:mt-6 ${listGrid(!isTahfizLoading && tahfiz.length > 0)}`}
+        >
           {isTahfizLoading ? (
             <ListCardSkeletonComponent />
           ) : tahfiz.length === 0 ? (

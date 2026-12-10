@@ -25,11 +25,16 @@ const GAP = 12;
 const EDGE = 16;
 const Z = 2000; // above the bottom nav (z-1000)
 
-const findTarget = (target) =>
-  target ? document.querySelector(`[data-tour="${target}"]`) : null;
-
 // display:none (e.g. `lg:hidden`) leaves no client rects
 const isOnScreen = (el) => !!el && el.getClientRects().length > 0;
+
+// A target can exist twice — the nav-* items are in Layout's bottom bar (phones) and in
+// DesktopSidebar (lg and up) — so use the copy that is actually shown.
+const findTarget = (target) => {
+  if (!target) return null;
+  const all = document.querySelectorAll(`[data-tour="${target}"]`);
+  return [...all].find(isOnScreen) ?? all[0] ?? null;
+};
 
 const isFixed = (el) => {
   for (let node = el; node && node !== document.body; node = node.parentElement) {

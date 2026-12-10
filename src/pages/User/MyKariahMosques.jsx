@@ -57,10 +57,12 @@ export default function MyKariahMosques() {
   const familyFull = family.length >= MAX_FAMILY_MEMBERS;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col lg:min-h-0 lg:max-w-5xl lg:mx-auto lg:w-full">
       <BackNavigation title={translate("Enrolled Mosques")} />
 
-      <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-3">
+      {/* lg+: mosque card on the left, family members on the right; a lone
+          child (empty state / loader) spans both columns. */}
+      <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-3 lg:max-w-none lg:px-0 lg:py-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-6 lg:items-start lg:space-y-0 lg:[&>*:only-child]:col-span-full">
         {needsSignIn ? (
           <EmptyState
             message={translate(
@@ -103,11 +105,16 @@ export default function MyKariahMosques() {
           />
         ) : (
           <>
-            <RegistrationCard registration={membership} />
+            <div className="contents lg:block lg:space-y-3">
+              <h2 className="hidden lg:flex lg:items-center lg:h-10 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                {translate("Mosque")}
+              </h2>
+              <RegistrationCard registration={membership} />
+            </div>
 
             <section
               aria-labelledby="family-members-heading"
-              className="pt-4 space-y-3"
+              className="pt-4 space-y-3 lg:pt-0"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-baseline gap-2">
@@ -226,7 +233,7 @@ function RegistrationCard({ registration: r }) {
   // The card is a div: the link covers the body only, so the slip button
   // can sit beside it (a button can't be nested inside a link).
   return (
-    <div className="flex items-center bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm">
+    <div className="flex items-center bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm lg:transition-shadow lg:hover:shadow-md">
       {r.mosque?.id ? (
         <Link
           to={`${createPageUrl("MosqueDetailsPage")}?id=${r.mosque.id}`}
@@ -333,7 +340,7 @@ function KariahSlipButton({ registration, className = "" }) {
 
 function EmptyState({ message, action }) {
   return (
-    <div className="flex flex-col items-center text-center gap-4 py-14 px-6">
+    <div className="flex flex-col items-center text-center gap-4 py-14 px-6 lg:py-20 lg:rounded-3xl lg:border lg:border-slate-100 lg:bg-white lg:shadow-sm lg:dark:border-slate-700 lg:dark:bg-slate-800">
       <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">
         <Users className="w-8 h-8 text-emerald-500" />
       </div>

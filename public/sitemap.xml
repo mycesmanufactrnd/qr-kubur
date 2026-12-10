@@ -176,12 +176,6 @@
 
   <!-- Islamic content -->
   <url>
-    <loc>https://qubur.mycesgroup.com/PrayerTimes</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://qubur.mycesgroup.com/SurahPage</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
@@ -200,22 +194,10 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://qubur.mycesgroup.com/Tasbih</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://qubur.mycesgroup.com/IslamicCalendar</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://qubur.mycesgroup.com/RukunIslam</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
   </url>
 
   <!-- Help & legal -->

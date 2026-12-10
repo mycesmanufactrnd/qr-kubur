@@ -10,6 +10,7 @@ import {
   Loader2,
   Search,
   LocateFixed,
+  ChevronRight,
 } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -35,6 +36,7 @@ import { createPageUrl } from "@/utils";
 import BackNavigation from "@/components/BackNavigation";
 import DirectionButton from "@/components/DirectionButton";
 import PageTour, { TourHelpButton } from "@/components/onboarding/PageTour";
+import { useIsNarrow } from "@/hooks/useIsNarrow";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -79,9 +81,118 @@ function MapFlyTo({ target }) {
   return null;
 }
 
+// ---- Wide screens (>= 1280px) only: list of the markers already loaded on the map ----
+const MARKER_KINDS = {
+  mosque: { label: "Mosque", dot: "bg-green-500", page: "MosqueDetailsPage" },
+  grave: { label: "Grave", dot: "bg-slate-400", page: "GraveDetails" },
+  tahfiz: { label: "Tahfiz", dot: "bg-blue-500", page: "TahfizDetails" },
+};
+const PANEL_PAGE_SIZE = 50;
+
+const hasCoords = (m) =>
+  !isNaN(parseFloat(m.latitude)) && !isNaN(parseFloat(m.longitude));
+
+// Never rendered on phones/tablets. Uses only the data the map already fetched (no extra
+// requests); clicking a row flies the map to that marker. Shows name + category + state/org
+// only, the same institution info the map popups already show.
+function MarkerListPanel({ groups, loading, onFocus }) {
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(PANEL_PAGE_SIZE);
+  const q = query.trim().toLowerCase();
+  const items = Object.entries(groups)
+    .flatMap(([kind, list]) =>
+      list.filter(hasCoords).map((m) => ({ ...m, kind })),
+    )
+    .filter((m) => !q || m.name?.toLowerCase().includes(q));
+
+  return (
+    <aside className="flex flex-col w-80 2xl:w-96 shrink-0 border-l border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <div className="p-3 border-b border-slate-100 dark:border-slate-700">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setLimit(PANEL_PAGE_SIZE);
+            }}
+            placeholder={translate("Search name...")}
+            className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          />
+        </div>
+      </div>
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        {items.length === 0 ? (
+          <div className="flex items-center justify-center py-12 text-sm text-slate-500 dark:text-slate-400">
+            {loading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              translate("No results found")
+            )}
+          </div>
+        ) : (
+          <ul className="divide-y divide-slate-100 dark:divide-slate-700/70">
+            {items.slice(0, limit).map((m) => {
+              const kind = MARKER_KINDS[m.kind];
+              const sub = m.organisation?.name || m.state;
+              return (
+                <li
+                  key={`${m.kind}-${m.id}`}
+                  className="flex items-center gap-1 pr-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/50"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onFocus(m)}
+                    className="flex-1 min-w-0 flex items-start gap-3 pl-4 py-3 text-left"
+                  >
+                    <span
+                      className={`mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${kind.dot}`}
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
+                        {m.name}
+                      </span>
+                      <span className="block text-xs text-slate-500 dark:text-slate-400 truncate">
+                        {translate(kind.label)}
+                        {sub ? ` · ${sub}` : ""}
+                      </span>
+                    </span>
+                  </button>
+                  <Link
+                    to={`${createPageUrl(kind.page)}?id=${m.id}`}
+                    title={translate("View Details")}
+                    aria-label={translate("View Details")}
+                    className="p-2 rounded-lg shrink-0 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:text-emerald-400 dark:hover:bg-slate-700"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {items.length > limit && (
+          <div className="p-3">
+            <button
+              type="button"
+              onClick={() => setLimit((l) => l + PANEL_PAGE_SIZE)}
+              className="w-full h-9 rounded-lg border border-slate-200 dark:border-slate-600 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-700 transition-colors"
+            >
+              {translate("Load More")}
+            </button>
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}
+
 export default function MapView() {
   const { userLocation, userState, locationDenied, isLocationLoading } =
     useLocationContext();
+  // true below 1280px: phones/tablets (and small laptops) never render the marker list panel
+  const hideMarkerPanel = useIsNarrow(1280);
 
   const [selectedState, setSelectedState] = useState(null); // null = follow userState
   const [mapTarget, setMapTarget] = useState(null);
@@ -134,42 +245,55 @@ export default function MapView() {
 
   const toggleCategory = (cat) => setVisible((v) => ({ ...v, [cat]: !v[cat] }));
 
+  // desktop marker list → fly close enough for the marker to leave its cluster
+  const handleFocusMarker = (m) =>
+    setMapTarget({
+      center: [parseFloat(m.latitude), parseFloat(m.longitude)],
+      zoom: 17,
+    });
+
   if (isLocationLoading) return <PageLoadingComponent />;
 
   return (
-    <div className="flex flex-col bg-background">
+    <div className="flex flex-col bg-background lg:bg-transparent">
       <BackNavigation title={translate("Map View")} rightAction={<TourHelpButton id="MapView" />} />
       <PageTour id="MapView" />
-      <div className="relative z-[1000] flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border bg-background dark:bg-slate-900">
+      {/* lg+: toolbar + map (+ marker list on xl) framed as one card filling the viewport height
+          (152px = main's lg top/bottom padding + the title row). display:contents below lg. */}
+      <div className="contents lg:flex lg:flex-col lg:h-[calc(100dvh-152px)] lg:min-h-[520px] lg:rounded-2xl lg:border lg:border-slate-200 lg:dark:border-slate-700 lg:bg-white lg:dark:bg-slate-800 lg:shadow-sm lg:overflow-hidden">
+      <div className="relative z-[1000] flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border bg-background dark:bg-slate-900 lg:shrink-0 lg:px-5 lg:bg-white lg:border-slate-200 lg:dark:bg-slate-800 lg:dark:border-slate-700">
         <div className="flex items-center gap-2 flex-wrap" data-tour="map-filters">
           <button
             onClick={() => toggleCategory("mosque")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all lg:px-3.5 lg:py-2 lg:text-sm lg:hover:shadow-sm ${
               visible.mosque
                 ? "bg-green-100 dark:bg-green-900/30 border-green-400 dark:border-green-700 text-green-800 dark:text-green-400"
                 : "bg-slate-100 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400"
             }`}
           >
+            <span className={`hidden lg:inline-block w-2.5 h-2.5 rounded-full bg-green-500 ${visible.mosque ? "" : "opacity-40"}`} />
             {translate("Mosque")} ({visibleMosques.length})
           </button>
           <button
             onClick={() => toggleCategory("grave")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all lg:px-3.5 lg:py-2 lg:text-sm lg:hover:shadow-sm ${
               visible.grave
                 ? "bg-slate-200 dark:bg-slate-700 border-slate-400 dark:border-slate-500 text-slate-800 dark:text-slate-200"
                 : "bg-slate-100 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400"
             }`}
           >
+            <span className={`hidden lg:inline-block w-2.5 h-2.5 rounded-full bg-slate-400 ${visible.grave ? "" : "opacity-40"}`} />
             {translate("Grave")} ({visibleGraves.length})
           </button>
           <button
             onClick={() => toggleCategory("tahfiz")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all lg:px-3.5 lg:py-2 lg:text-sm lg:hover:shadow-sm ${
               visible.tahfiz
                 ? "bg-blue-100 dark:bg-blue-900/30 border-blue-400 dark:border-blue-700 text-blue-800 dark:text-blue-400"
                 : "bg-slate-100 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400"
             }`}
           >
+            <span className={`hidden lg:inline-block w-2.5 h-2.5 rounded-full bg-blue-500 ${visible.tahfiz ? "" : "opacity-40"}`} />
             {translate("Tahfiz")} ({visibleTahfiz.length})
           </button>
         </div>
@@ -179,7 +303,7 @@ export default function MapView() {
             value={selectedState ?? activeState}
             onValueChange={handleStateChange}
           >
-            <SelectTrigger className="w-36 h-7 text-xs dark:bg-slate-800 dark:border-slate-600 dark:text-slate-200">
+            <SelectTrigger className="w-36 h-7 text-xs dark:bg-slate-800 dark:border-slate-600 dark:text-slate-200 lg:w-48 lg:h-9 lg:text-sm lg:dark:bg-slate-900">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="z-[2000]">
@@ -191,16 +315,17 @@ export default function MapView() {
             </SelectContent>
           </Select>
           {loading && (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground lg:w-4 lg:h-4" />
           )}
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground lg:text-sm lg:whitespace-nowrap">
             {totalVisible} {translate("markers")}
           </span>
         </div>
       </div>
 
+      <div className="contents lg:flex lg:flex-1 lg:min-h-0">
       <div
-        className="relative"
+        className="relative lg:!h-auto lg:flex-1 lg:min-w-0 lg:dark:[&_.leaflet-bar_a]:bg-slate-800 lg:dark:[&_.leaflet-bar_a]:text-slate-100 lg:dark:[&_.leaflet-bar_a]:border-slate-600 lg:dark:[&_.leaflet-bar_a:hover]:bg-slate-700 lg:dark:[&_.leaflet-control-attribution]:bg-slate-900/80 lg:dark:[&_.leaflet-control-attribution]:text-slate-400 lg:dark:[&_.leaflet-control-attribution_a]:text-emerald-400"
         data-tour="map-area"
         style={{ height: "calc(100dvh - 230px)", overflow: "hidden" }}
       >
@@ -403,11 +528,24 @@ export default function MapView() {
             onClick={handleLocateMe}
             title={translate("Get Current Location")}
             aria-label={translate("Get Current Location")}
-            className="absolute bottom-4 right-4 z-[1000] w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-600 flex items-center justify-center active:scale-90 transition-transform"
+            className="absolute bottom-4 right-4 z-[1000] w-11 h-11 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-600 flex items-center justify-center active:scale-90 transition-transform lg:bottom-6 lg:right-5 lg:hover:bg-emerald-50 lg:dark:hover:bg-slate-700"
           >
             <LocateFixed className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
           </button>
         )}
+      </div>
+      {!hideMarkerPanel && !locationDenied && (
+        <MarkerListPanel
+          groups={{
+            mosque: visibleMosques,
+            grave: visibleGraves,
+            tahfiz: visibleTahfiz,
+          }}
+          loading={loading}
+          onFocus={handleFocusMarker}
+        />
+      )}
+      </div>
       </div>
     </div>
   );

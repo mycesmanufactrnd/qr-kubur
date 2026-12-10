@@ -219,7 +219,7 @@ export default function SimulationPlayer({ title, badge, steps }) {
               aria-label={translate("Play")}
               className="absolute inset-0 flex items-center justify-center rounded-xl bg-white/30 dark:bg-slate-900/30"
             >
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg lg:transition-transform lg:hover:scale-105">
                 <Play className="h-6 w-6 translate-x-[2px]" />
               </span>
             </button>

@@ -25,6 +25,10 @@ Add a new public page to sitemap, `seoConfig.js` and, if it matters, `llms.txt` 
 - **A `<style>` block in `index.html` breaks `vite build` on Windows** when the shell's drive letter is
   lower-case (`c:`), with the error "vite:html-inline-proxy … No matching HTML proxy module".
   Use inline `style=""` attributes instead.
+- **The static block doubles as the loading splash** (2026-12-09): a full-height `<header>` with the
+  logo inside a spinning ring (inline SVG animated with SMIL `<animateTransform>`, since `<style>`
+  and CSS keyframes are off-limits here), matching `PageLoadingComponent`; the crawlable h1/text
+  sits below it. `<body style="margin:0">` keeps the ring at the same spot as the React loader.
 - **robots.txt:** a bot with its own named `User-agent` group ignores the `*` group. List all agents
   in one group so the Disallow rules apply to every bot.
 - SEO titles are deliberately **not** passed through `translate()`. They are crawler metadata, so

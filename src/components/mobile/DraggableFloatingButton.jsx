@@ -42,7 +42,6 @@ export function DraggableFloatingButton() {
       page: "SearchMosque",
       isFavorited: true,
     },
-    // { icon: Repeat, label: "Digital Tasbih", color: "bg-emerald-500", page: 'Tasbih' },
   ];
 
   const start = (e) => {

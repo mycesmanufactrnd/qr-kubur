@@ -46,11 +46,12 @@ export default function SearchWaqf() {
     }, [hasMore, isLoading]);
 
     return (
-        <div className="space-y-3 pb-2">
+        <div className="space-y-3 pb-2 lg:max-w-6xl lg:mx-auto lg:px-0 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:gap-y-5 lg:space-y-0 lg:[&>*]:col-span-full lg:[&>hr]:hidden">
         <BackNavigation title="Search Waqf Project" />
-        <ShowNearLocation />
+        <div aria-hidden="true" className="hidden lg:block lg:row-start-2 lg:self-stretch rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm dark:border-slate-700 dark:bg-slate-800/70" />
+        <ShowNearLocation className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />
 
-        <div className="flex items-center gap-2 rounded-xl">
+        <div className="flex items-center gap-2 rounded-xl lg:row-start-2 lg:!col-start-3 lg:!col-end-auto lg:py-2 lg:pr-2">
             <AdvancedFilters
                 parameter={[
                     { label: "Waqf Name", type: "text", searchColumn: "waqfname" },
@@ -74,13 +75,13 @@ export default function SearchWaqf() {
         ) : waqfList.length === 0 ? (
             <NoDataCardComponent isPage/>
         ) : (
-            <div className="space-y-3">
+            <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-5 dark:[&_.text-slate-600]:text-slate-300 dark:[&_.text-slate-700]:text-slate-200 dark:[&_.bg-slate-50]:bg-slate-700/40">
             {waqfList.map((waqf, index) => (
                 <WaqfCard key={waqf.id} project={waqf} isView={true}/>
             ))}
 
             {hasMore && (
-              <div ref={sentinelRef} className="flex justify-center py-6">
+              <div ref={sentinelRef} className="flex justify-center py-6 lg:col-span-full">
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
               </div>
             )}

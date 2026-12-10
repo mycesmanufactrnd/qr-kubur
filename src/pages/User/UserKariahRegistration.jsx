@@ -635,7 +635,16 @@ export default function UserKariahRegistration() {
         />
       )}
 
-      <div className="flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-6">
+      <div
+        className={`flex-1 max-w-2xl mx-auto w-full px-4 py-4 space-y-6 lg:px-0 ${
+          // xl: once registering, the check summary sits left and the form right
+          isRegistering
+            ? "xl:max-w-5xl xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-6 xl:items-start xl:space-y-0"
+            : ""
+        }`}
+      >
+        {/* contents: no box on phones; a column on xl */}
+        <div className="contents space-y-6 xl:block xl:sticky xl:top-6">
         {!isQrView && (
           <p className="text-xs text-slate-500 dark:text-slate-400 -mb-2">
             {isFamilyMode
@@ -695,8 +704,14 @@ export default function UserKariahRegistration() {
           )}
 
           {/* kept mounted (only hidden) after a search so the form keeps state/mosque/IC */}
-          <div className={hasSearched ? "hidden" : "space-y-4"}>
-          <p className="text-xs text-slate-400 -mt-2">
+          <div
+            className={
+              hasSearched
+                ? "hidden"
+                : "space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0"
+            }
+          >
+          <p className="text-xs text-slate-400 -mt-2 lg:col-span-2">
             {isFamilyMode
               ? translate(
                   "Select the family member's state and mosque, then enter their IC number to check if they're already registered.",
@@ -761,7 +776,7 @@ export default function UserKariahRegistration() {
             type="button"
             onClick={handleSearch}
             disabled={searchQuery.isFetching}
-            className="w-full h-11 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-semibold text-sm"
+            className="w-full h-11 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-semibold text-sm lg:self-end lg:h-9"
           >
             {searchQuery.isFetching ? (
               <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -828,6 +843,7 @@ export default function UserKariahRegistration() {
             </Button>
           </div>
         )}
+        </div>
 
         {isRegistering && (
           <form
@@ -874,6 +890,8 @@ export default function UserKariahRegistration() {
                 placeholder={translate("As per IC")}
               />
 
+              {/* lg: phone | email side by side; contents + mt-4 keeps phones identical */}
+              <div className="contents [&>*]:mt-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:[&>*]:mt-0">
               <TextInputForm
                 name="phone"
                 control={control}
@@ -892,6 +910,7 @@ export default function UserKariahRegistration() {
                 isEmail
                 placeholder="email@example.com"
               />
+              </div>
 
               <TextInputForm
                 name="address"

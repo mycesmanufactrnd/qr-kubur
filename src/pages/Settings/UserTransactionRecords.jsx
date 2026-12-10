@@ -424,37 +424,43 @@ export default function UserTransactionRecords() {
   };
 
   return (
-    <div className="min-h-screen pb-12 dark:bg-slate-900">
+    <div className="min-h-screen pb-12 dark:bg-slate-900 lg:dark:bg-transparent">
       <BackNavigation title={translate("Transaction Record")} />
 
-      <div className="max-w-2xl mx-auto px-2 space-y-4">
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+      {/* lg+: account card becomes a toolbar row (label | name + email | count), records below as a card grid */}
+      <div className="max-w-2xl mx-auto px-2 space-y-4 lg:max-w-6xl lg:px-0 lg:pt-2 lg:space-y-6">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden lg:flex lg:items-center">
+          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 lg:border-b-0 lg:border-r lg:px-5 lg:py-4 lg:self-stretch lg:flex lg:items-center">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
               {translate("Account")}
             </p>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-4 py-3 lg:flex-1 lg:min-w-0 lg:px-5 lg:flex lg:items-baseline lg:gap-3">
             <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">
               {googleUser?.name || "-"}
             </p>
-            <p className="text-xs text-slate-400 dark:text-slate-500 truncate">
+            <p className="text-xs text-slate-400 dark:text-slate-500 truncate lg:text-sm">
               {email || translate("Google account not found")}
             </p>
           </div>
+          {!isLoading && !error && !!email && (
+            <p className="hidden lg:block shrink-0 px-5 text-sm text-slate-500 dark:text-slate-400">
+              {records.length} {translate("Found")}
+            </p>
+          )}
         </div>
 
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
+          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 lg:px-5">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
               {translate("Transaction Record")}
             </p>
           </div>
 
           {isLoading && (
-            <div className="divide-y divide-slate-100 dark:divide-slate-700">
+            <div className="divide-y divide-slate-100 dark:divide-slate-700 lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-4 lg:p-5">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="px-4 py-3 flex items-center gap-3 animate-pulse">
+                <div key={i} className="px-4 py-3 flex items-center gap-3 animate-pulse lg:rounded-xl lg:border lg:border-slate-100 lg:dark:border-slate-700">
                   <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 shrink-0" />
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-1.5">
@@ -507,7 +513,7 @@ export default function UserTransactionRecords() {
           )}
 
           {!isLoading && !error && records.length > 0 && (
-            <div className="divide-y divide-slate-100 dark:divide-slate-700">
+            <div className="divide-y divide-slate-100 dark:divide-slate-700 lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-4 lg:p-5">
               {records.map((record) => {
                 const key = record.entityname?.toLowerCase()?.trim();
                 const colorClass = ENTITY_COLOR[key] || "text-slate-600 bg-slate-50 border-slate-100 dark:text-slate-400 dark:bg-slate-700 dark:border-slate-600";
@@ -515,7 +521,7 @@ export default function UserTransactionRecords() {
                   <button
                     key={record.id}
                     onClick={() => setSelectedRecord(record)}
-                    className="w-full px-4 py-3 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-left"
+                    className="w-full px-4 py-3 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-left lg:rounded-xl lg:border lg:border-slate-100 lg:dark:border-slate-700 lg:bg-slate-50/40 lg:dark:bg-slate-800 lg:hover:border-emerald-200 lg:hover:shadow-sm lg:dark:hover:border-emerald-700 lg:dark:hover:bg-slate-700/60"
                   >
                     <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-100 dark:border-slate-600 flex items-center justify-center shrink-0">
                       <FileText className="w-4 h-4 text-slate-400 dark:text-slate-500" />

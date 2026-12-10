@@ -87,7 +87,7 @@ export default function DeadPersonDetails() {
   };
 
   return (
-    <div className="space-y-3 pb-2 p-1">
+    <div className="space-y-3 pb-2 p-1 lg:max-w-6xl lg:mx-auto lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-6 lg:items-start lg:[&>*:nth-child(-n+2)]:col-span-2">
       <BackNavigation
         title={deadPersonDetails.name}
         rightAction={
@@ -114,8 +114,8 @@ export default function DeadPersonDetails() {
         }}
       />
 
-      <Card className="border-0 shadow-sm dark:bg-gray-800">
-        <CardContent className="p-4 space-y-4">
+      <Card className="border-0 shadow-sm dark:bg-gray-800 lg:col-start-1 lg:row-start-3 lg:row-span-2 lg:sticky lg:top-6">
+        <CardContent className="p-4 space-y-4 lg:p-6">
           <div className="flex justify-center">
             <InitialAvatarImage
               src={resolveFileUrl(deadPersonDetails.photourl, "bucket-dead-person")}
@@ -204,7 +204,7 @@ export default function DeadPersonDetails() {
             <Button
               type="button"
               variant="outline"
-              className="w-full"
+              className="w-full dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-600"
               onClick={() =>
                 navigate(
                   `${createPageUrl("ChooseTahfizForTahlil")}?deadpersonId=${deadPersonDetails.id}`,
@@ -219,8 +219,8 @@ export default function DeadPersonDetails() {
       </Card>
 
       {graveDetails && (
-        <Card className="border-0 shadow-sm dark:bg-gray-800">
-          <CardContent className="p-3">
+        <Card className="border-0 shadow-sm dark:bg-gray-800 lg:col-start-2 lg:row-start-3">
+          <CardContent className="p-3 lg:p-4">
             <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
               {translate("Grave Location")}
             </h2>
@@ -263,8 +263,8 @@ export default function DeadPersonDetails() {
       )}
 
       {graveDetails && (
-        <Card className="border-0 shadow-sm dark:bg-gray-800">
-          <CardContent className="p-3 space-y-3">
+        <Card className="border-0 shadow-sm dark:bg-gray-800 lg:col-start-2 lg:row-start-4">
+          <CardContent className="p-3 space-y-3 lg:p-4">
             <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
               {translate("Grave Services")}
             </h2>
@@ -280,14 +280,14 @@ export default function DeadPersonDetails() {
                 )}
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2 xl:space-y-0 xl:grid xl:grid-cols-2 xl:gap-2">
                 {graveServiceOrganisations.map((organisation) => (
                   <Link
                     key={organisation.id}
                     to={`${createPageUrl("OrganisationDetails")}?id=${organisation.id}&deadpersonId=${personId}`}
                     className="block"
                   >
-                    <Card className="border border-gray-100 dark:border-gray-700 shadow-none hover:border-violet-300 dark:hover:border-violet-500 transition-colors">
+                    <Card className="border border-gray-100 dark:border-gray-700 shadow-none hover:border-violet-300 dark:hover:border-violet-500 transition-colors dark:bg-gray-700/40 lg:h-full">
                       <CardContent className="p-3">
                         <div className="flex items-start gap-3">
                           <div className="w-10 h-10 rounded-lg overflow-hidden bg-violet-100 dark:bg-violet-900 flex items-center justify-center shrink-0">

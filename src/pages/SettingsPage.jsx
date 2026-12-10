@@ -23,6 +23,7 @@ import {
   BookOpen,
   UserPen,
   Compass,
+  Info,
 } from "lucide-react";
 import { restartTour } from "@/utils/onboarding";
 import KariahRegistrationIcon from "@/components/icons/KariahRegistrationIcon";
@@ -254,16 +255,17 @@ function SettingsPageDesktop() {
         {translate("Settings")}
       </h1>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="columns-2 xl:columns-3 gap-6 [&>*]:break-inside-avoid [&>*]:mb-6">
         {/* Auth — guest */}
         {!googleUser && (
           <Card className="dark:bg-slate-800 dark:border-slate-700">
             <CardHeader className="border-b border-slate-100 dark:border-slate-700">
-              <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
+              <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600 flex items-center gap-2">
+                <LogIn className="w-4 h-4" />
                 {translate("Sign In")}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 pt-4">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 {translate("Guest Google Sign-In")}
               </p>
@@ -276,11 +278,12 @@ function SettingsPageDesktop() {
         {!!googleUser && (
           <Card className="dark:bg-slate-800 dark:border-slate-700">
             <CardHeader className="border-b border-slate-100 dark:border-slate-700">
-              <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
+              <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600 flex items-center gap-2">
+                <UserPen className="w-4 h-4" />
                 {translate("Account")}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 pt-4">
               <div className="flex items-center gap-3">
                 {googleUser?.picture ? (
                   <img
@@ -357,7 +360,8 @@ function SettingsPageDesktop() {
         {/* Display */}
         <Card className="dark:bg-slate-800 dark:border-slate-700">
           <CardHeader>
-            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600 flex items-center gap-2">
+              <Palette className="w-4 h-4" />
               {translate("Display")}
             </CardTitle>
           </CardHeader>
@@ -415,7 +419,8 @@ function SettingsPageDesktop() {
         {/* Notifications */}
         <Card className="dark:bg-slate-800 dark:border-slate-700">
           <CardHeader>
-            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600 flex items-center gap-2">
+              <Bell className="w-4 h-4" />
               {translate("Notifications")}
             </CardTitle>
           </CardHeader>
@@ -479,7 +484,8 @@ function SettingsPageDesktop() {
         {/* Location */}
         <Card className="dark:bg-slate-800 dark:border-slate-700">
           <CardHeader>
-            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600 flex items-center gap-2">
+              <LocateFixed className="w-4 h-4" />
               {translate("Location")}
             </CardTitle>
           </CardHeader>
@@ -540,7 +546,8 @@ function SettingsPageDesktop() {
         {/* Support */}
         <Card className="dark:bg-slate-800 dark:border-slate-700">
           <CardHeader>
-            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600 flex items-center gap-2">
+              <HelpCircle className="w-4 h-4" />
               {translate("Support")}
             </CardTitle>
           </CardHeader>
@@ -584,7 +591,8 @@ function SettingsPageDesktop() {
         {/* Information */}
         <Card className="dark:bg-slate-800 dark:border-slate-700">
           <CardHeader>
-            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600 flex items-center gap-2">
+              <Info className="w-4 h-4" />
               {translate("Information")}
             </CardTitle>
           </CardHeader>
@@ -655,7 +663,8 @@ function SettingsPageDesktop() {
         {/* Guides */}
         <Card className="dark:bg-slate-800 dark:border-slate-700">
           <CardHeader>
-            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600">
+            <CardTitle className="text-xs font-semibold uppercase tracking-widest text-emerald-600 flex items-center gap-2">
+              <BookOpen className="w-4 h-4" />
               {translate("Guides")}
             </CardTitle>
           </CardHeader>

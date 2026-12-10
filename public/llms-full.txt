@@ -20,7 +20,7 @@ People typically look for it as: kubur app, qubur app, grave finder Malaysia, ca
 - Donation — https://qubur.mycesgroup.com/DonationPage — donate to a mosque, organisation or tahfiz centre by FPX online banking or card.
 - Kariah registration — https://qubur.mycesgroup.com/UserKariahRegistration — register with your local mosque kariah, or check membership.
 - Search Mosque / Tahfiz Centre / Waqf project / Heritage site — /SearchMosque, /SearchTahfiz, /SearchWaqf, /SearchHeritage
-- Islamic tools — Prayer Times (/PrayerTimes, by your location), Quran surahs with transliteration and translation (/SurahPage), Daily Dua (/DailyDua), Asmaul Husna — the 99 names of Allah (/Asmaulhusna), Digital Tasbih (/Tasbih), Islamic (Hijri) Calendar (/IslamicCalendar), Rukun Islam (/RukunIslam).
+- Islamic tools — Quran surahs with transliteration and translation (/SurahPage), Daily Dua (/DailyDua), Asmaul Husna — the 99 names of Allah (/Asmaulhusna), Islamic (Hijri) Calendar (/IslamicCalendar).
 
 ## For mosques, cemeteries and tahfiz centres
 

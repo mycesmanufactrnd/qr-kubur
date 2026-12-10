@@ -261,9 +261,10 @@ export default function SubmitSuggestion() {
     <div className="min-h-screen pb-10">
       <BackNavigation title={translate("Suggestion")} />
 
-      <form onSubmit={handleFormSubmit(onSubmit)}>
-        <Card className="border-0 shadow-sm dark:bg-gray-800">
-          <CardContent className="p-4 space-y-4">
+      {/* lg+: centred card, fields in two columns; textareas + submit span both */}
+      <form onSubmit={handleFormSubmit(onSubmit)} className="lg:max-w-4xl lg:mx-auto lg:pt-2">
+        <Card className="border-0 shadow-sm dark:bg-gray-800 lg:border lg:border-slate-100 lg:dark:border-slate-700 lg:rounded-2xl">
+          <CardContent className="p-4 space-y-4 lg:p-8 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-5 lg:items-start lg:[&>*:has(textarea)]:col-span-2 lg:[&>*>label+*]:!mt-2">
             <TextInputForm
               name="name"
               control={control}
@@ -418,9 +419,10 @@ export default function SubmitSuggestion() {
               errors={errors}
             />
 
-            <div className="flex justify-end">
+            <div className="flex justify-end lg:col-span-2 lg:pt-1">
               <Button
                 type="submit"
+                className="lg:h-11 lg:px-8 lg:rounded-xl"
                 disabled={
                   !watch("type") ||
                   !watch("entityId") ||

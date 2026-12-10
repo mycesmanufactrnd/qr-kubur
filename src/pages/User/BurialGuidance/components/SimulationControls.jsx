@@ -16,8 +16,8 @@ function IconButton({ label, onClick, disabled, primary, children }) {
       disabled={disabled}
       className={`flex items-center justify-center rounded-full transition active:scale-95 disabled:opacity-35 ${
         primary
-          ? "h-11 w-11 bg-emerald-700 text-white shadow-sm"
-          : "h-9 w-9 border border-emerald-100 dark:border-slate-600 bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300"
+          ? "h-11 w-11 bg-emerald-700 text-white shadow-sm lg:enabled:hover:bg-emerald-800"
+          : "h-9 w-9 border border-emerald-100 dark:border-slate-600 bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 lg:enabled:hover:bg-emerald-50 lg:dark:enabled:hover:bg-slate-700"
       }`}
     >
       {children}
@@ -105,7 +105,7 @@ export default function SimulationControls({
           <select
             value={speed}
             onChange={(e) => onSpeed(Number(e.target.value))}
-            className="h-9 rounded-full border border-emerald-100 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300"
+            className="h-9 rounded-full border border-emerald-100 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 lg:cursor-pointer lg:hover:bg-emerald-50 lg:dark:hover:bg-slate-700"
           >
             {TIMING.speeds.map((s) => (
               <option key={s} value={s}>

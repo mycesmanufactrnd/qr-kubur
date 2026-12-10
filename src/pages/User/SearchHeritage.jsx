@@ -48,10 +48,11 @@ export default function SearchGrave() {
   }, [displayedCount, heritageSiteList.length]);
 
   return (
-    <div className="space-y-3 pb-2">
+    <div className="space-y-3 pb-2 lg:max-w-6xl lg:mx-auto lg:px-0 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:gap-y-5 lg:space-y-0 lg:[&>*]:col-span-full lg:[&>hr]:hidden">
       <BackNavigation title="Search Heritage Site" />
-      <ShowNearLocation />
-      <div className="flex items-center gap-2 rounded-xl">
+      <div aria-hidden="true" className="hidden lg:block lg:row-start-2 lg:self-stretch rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm dark:border-slate-700 dark:bg-slate-800/70" />
+      <ShowNearLocation className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />
+      <div className="flex items-center gap-2 rounded-xl lg:row-start-2 lg:!col-start-3 lg:!col-end-auto lg:py-2 lg:pr-2">
         <AdvancedFilters
           parameter={[
             { label: "Name", type: "text", searchColumn: "name" },
@@ -77,7 +78,7 @@ export default function SearchGrave() {
       ) : heritageSiteList.length === 0 ? (
         <NoDataCardComponent isPage/>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-5">
           {heritageSiteList.slice(0, displayedCount).map((heritage, index) => (
             <HeritageCardList
               key={heritage.id}
@@ -89,7 +90,7 @@ export default function SearchGrave() {
           ))}
 
           {displayedCount < heritageSiteList.length && (
-            <div ref={sentinelRef} className="flex justify-center py-6">
+            <div ref={sentinelRef} className="flex justify-center py-6 lg:col-span-full">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
             </div>
           )}

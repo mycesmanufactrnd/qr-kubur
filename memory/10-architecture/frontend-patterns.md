@@ -111,6 +111,12 @@ New `src/pages/Management/ManageX.jsx` pages are expected to ship a
 See [[../20-knowledge/frontend-conventions/admin-mobile-pattern|20-knowledge/frontend-conventions/admin-mobile-pattern.md]]
 for the exact shape, confirmed examples, and the current coverage gap.
 
+## User pages need a web (lg) look — without touching phones
+
+User pages are phone-first; ≥ 1024px they sit beside `DesktopSidebar` and get `lg:`-only styling in
+the same file, with the phone layout kept pixel-identical. See
+[[../20-knowledge/frontend-conventions/desktop-web-layout|20-knowledge/frontend-conventions/desktop-web-layout.md]].
+
 ## i18n — mandatory, enforced by root `CLAUDE.md`
 
 All user-facing text goes through `translate("...")` from `@/utils/translations`. Every new key must

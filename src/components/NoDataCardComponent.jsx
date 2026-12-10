@@ -31,8 +31,8 @@ function GPSIllustration() {
 
 function NoDataIllustration() {
   return (
-    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-6">
-      <FileSearch className="w-8 h-8 text-slate-400 dark:text-slate-500" strokeWidth={1.8} />
+    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-6 lg:w-14 lg:h-14 lg:rounded-2xl lg:mb-5 lg:bg-emerald-50 dark:lg:bg-emerald-900/30">
+      <FileSearch className="w-8 h-8 text-slate-400 dark:text-slate-500 lg:w-7 lg:h-7 lg:text-emerald-600 dark:lg:text-emerald-400" strokeWidth={1.8} />
     </div>
   );
 }
@@ -73,9 +73,12 @@ export default function NoDataCardComponent({
   const displayDesc = isNoGPS ? gpsDescription : description;
 
   return (
+    // lg+: a compact centred card with one main action. No Back/Home buttons there: the sidebar and the
+    // header's back button already cover navigation.
     <div
       className={`
         flex flex-col items-center justify-center min-h-[65vh] px-6 py-10 text-center
+        lg:min-h-0 lg:w-full lg:max-w-lg lg:mx-auto lg:my-12 lg:py-12 lg:px-10 lg:rounded-3xl lg:border lg:border-slate-200/80 dark:lg:border-slate-700/80 lg:bg-white dark:lg:bg-slate-900 lg:shadow-sm
         transition-all duration-500
         ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}
       `}
@@ -83,12 +86,12 @@ export default function NoDataCardComponent({
       {isNoGPS ? <GPSIllustration /> : <NoDataIllustration />}
 
       <h3
-        className="text-xl font-bold tracking-tight mb-2 text-slate-800 dark:text-slate-100"
+        className="text-xl font-bold tracking-tight mb-2 text-slate-800 dark:text-slate-100 lg:text-lg"
         style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
       >
         {displayTitle}
       </h3>
-      <p className="text-sm leading-relaxed mb-6 max-w-xs text-slate-500 dark:text-slate-400">
+      <p className="text-sm leading-relaxed mb-6 max-w-xs text-slate-500 dark:text-slate-400 lg:max-w-sm">
         {displayDesc}
       </p>
 
@@ -106,7 +109,7 @@ export default function NoDataCardComponent({
       )}
 
       {isPage && (
-        <div className="flex gap-3 w-full max-w-xs mb-3">
+        <div className="flex gap-3 w-full max-w-xs mb-3 lg:hidden">
           <Button
             variant="outline"
             onClick={() => navigate(-1)}
@@ -131,7 +134,7 @@ export default function NoDataCardComponent({
           {redirectTo ? (
             <Button
               onClick={() => navigate(createPageUrl(redirectTo))}
-              className="w-full max-w-xs h-12 rounded-full gap-2 text-sm font-semibold border-0 bg-teal-800 hover:bg-teal-700 dark:bg-teal-700 dark:hover:bg-teal-600 text-white"
+              className="w-full max-w-xs h-12 rounded-full gap-2 text-sm font-semibold border-0 bg-teal-800 hover:bg-teal-700 dark:bg-teal-700 dark:hover:bg-teal-600 text-white lg:w-auto lg:h-11 lg:px-8 lg:rounded-xl"
             >
               <Search className="w-4 h-4" />
               {redirectLabel || translate("Browse")}
@@ -139,7 +142,7 @@ export default function NoDataCardComponent({
           ) : (
             <Button
               onClick={() => window.location.reload()}
-              className="w-full max-w-xs h-12 rounded-full gap-2 text-sm font-semibold border-0 bg-teal-800 hover:bg-teal-700 dark:bg-teal-700 dark:hover:bg-teal-600 text-white"
+              className="w-full max-w-xs h-12 rounded-full gap-2 text-sm font-semibold border-0 bg-teal-800 hover:bg-teal-700 dark:bg-teal-700 dark:hover:bg-teal-600 text-white lg:w-auto lg:h-11 lg:px-8 lg:rounded-xl"
             >
               <RefreshCw className="w-4 h-4" />
               {translate("Refresh")}
