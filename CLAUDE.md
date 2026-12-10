@@ -12,6 +12,7 @@ lengthy elaboration.
 > actual code (`src/`, `backend/`) plus the existing `markdown_files/FULL_ARCHITECTURE.md`. Say
 > **"generate knowledge graph"** to reconcile it against the code after it drifts — see section 14.
 
+
 ---
 
 # QubuR Architecture Memory
