@@ -1,0 +1,49 @@
+
+name: OWASP ZAP Security Scan
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+      timezone: 'Asia/Kuala_Lumpur'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap-scan:
+    name: ZAP Baseline Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.4.4
+        with:
+          persist-credentials: false
+
+      - name: Create report directory
+        run: mkdir -p reports
+
+      - name: Run OWASP ZAP Baseline Scan
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}/reports:/zap/wrk/:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t https://qubur.mycesgroup.com/ \
+            -m 2 \
+            -r zap-report.html \
+            -J zap-report.json \
+            -I
+
+      - name: Upload ZAP Reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zap-security-report
+          path: |
+            reports/zap-report.html
+            reports/zap-report.json
+          if-no-files-found: warn
+          retention-days: 30
