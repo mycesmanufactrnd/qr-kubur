@@ -114,7 +114,7 @@ export default function DeadPersonDetails() {
         }}
       />
 
-      <Card className="border-0 shadow-sm dark:bg-gray-800 lg:col-start-1 lg:row-start-3 lg:row-span-2 lg:sticky lg:top-6">
+      <Card className="border-0 shadow-sm dark:bg-gray-800 lg:col-start-1 lg:row-start-3 lg:row-span-2 lg:sticky lg:top-6 lg:last:col-span-2 lg:last:w-full lg:last:max-w-xl lg:last:justify-self-center">
         <CardContent className="p-4 space-y-4 lg:p-6">
           <div className="flex justify-center">
             <InitialAvatarImage

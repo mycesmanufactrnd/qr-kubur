@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/react';
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
+import { showSuccess } from '@/components/ToastrNotification';
 
 let cachedGeo: any = null;
 
@@ -136,12 +137,12 @@ export async function shareLink({
     } catch (error) {
       if (error.name !== 'AbortError') {
         await navigator.clipboard.writeText(shareUrl);
-        alert('Pautan telah disalin!');
+        showSuccess('Link copied');
       }
     }
   } else {
     await navigator.clipboard.writeText(shareUrl);
-    alert('Pautan telah disalin!');
+    showSuccess('Link copied');
   }
 }
 

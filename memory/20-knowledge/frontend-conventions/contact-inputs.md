@@ -11,5 +11,13 @@
   `GoogleUser.phone` and, on submit, blocks an invalid phone, then offers to save a typed one
   (sign-in first if needed; sign-in not finished → "Try again" / "Continue to payment"). Saving
   never blocks the payment. See [[../../60-compliance/pdpa-malaysia|pdpa-malaysia.md]].
+- **"Signed in" ≠ a Google token on web**: the app's signed-in state is the stored Google user in
+  localStorage; `getGoogleIdToken()` needs the browser's Firebase session too. They can drift (seen
+  on live 2026-12-18: signed in, but every save said "sign in with Google again"). On web,
+  `SavePhonePrompt` and `GoogleProfileDialog` now open `GoogleSignInDialog` in place and retry once
+  (`signInOnExpiry` option on the hooks; native keeps the toast — `isNativeGoogleSignIn()`). The
+  profile retry is skipped if a different Google account was chosen (never write IC/address to it).
+- **Donation donor info is required** (2026-12-18, user request): email or phone, at least one, on
+  `DonationPage` and `QuickDonation`, because they pay through Billplz. No fake phone is sent any more.
 
 Parent: [[index|frontend-conventions/]].

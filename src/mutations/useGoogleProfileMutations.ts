@@ -35,7 +35,9 @@ export function useMyGoogleProfile(options?: { enabled?: boolean }) {
   });
 }
 
-export function useUpdateMyGoogleProfile() {
+// signInOnExpiry: the caller opens the Google sign-in itself when the session
+// is gone (web), so the "please sign in" toast is not shown.
+export function useUpdateMyGoogleProfile(options?: { signInOnExpiry?: boolean }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: GoogleProfileInput) => {
@@ -53,12 +55,11 @@ export function useUpdateMyGoogleProfile() {
       // payment forms read it back with useMyGoogleProfile. No copy on the device.
       showSuccess('Profile updated.');
     },
-    onError: (err: any) =>
-      showError(
-        err?.message === GOOGLE_SESSION_EXPIRED
-          ? 'Please sign in with Google to continue.'
-          : err?.message || 'Operation failed',
-      ),
+    onError: (err: any) => {
+      const expired = err?.message === GOOGLE_SESSION_EXPIRED;
+      if (expired && options?.signInOnExpiry) return;
+      showError(expired ? 'Please sign in with Google to continue.' : err?.message || 'Operation failed');
+    },
   });
 }
 
@@ -76,7 +77,7 @@ const readableError = (message?: string) => {
 // Save just the phone number to the signed-in account (the payment forms'
 // "save phone" prompt). The server needs the name on every update, so the
 // current name is read first; address and IC are left unchanged.
-export function useSaveMyPhone() {
+export function useSaveMyPhone(options?: { signInOnExpiry?: boolean }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (phone: string) => {
@@ -92,11 +93,14 @@ export function useSaveMyPhone() {
       showSuccess('Phone number saved to your account.');
     },
     // the payment still goes ahead (SavePhonePrompt), so say only what wasn't saved
-    onError: (err: any) =>
+    onError: (err: any) => {
+      const expired = err?.message === GOOGLE_SESSION_EXPIRED;
+      if (expired && options?.signInOnExpiry) return;
       showError(
-        err?.message === GOOGLE_SESSION_EXPIRED
+        expired
           ? translate('Your phone number was not saved. Please sign in with Google again.')
           : `${translate(readableError(err?.message))} ${translate('Your phone number was not saved.')}`,
-      ),
+      );
+    },
   });
 }

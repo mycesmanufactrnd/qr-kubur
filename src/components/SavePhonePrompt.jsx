@@ -9,13 +9,15 @@
 //   - signed in, new number → "Save to your account?"           → save, then onGo(payload)
 //   - not signed in         → "Sign in with Google to save it?" → sign in, save, onGo(payload)
 //       sign-in not finished → "Try again" or "Continue to payment"
+//   - signed in, but the web Google session is gone → same sign-in step, once
 //   - "No", or a failed save → onGo(payload) anyway (saving never blocks the payment)
 import { useRef, useState } from "react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import GoogleSignInDialog from "@/components/GoogleSignInDialog";
 import { showError } from "@/components/ToastrNotification";
 import { translate } from "@/utils/translations";
-import { getStoredGoogleUser } from "@/utils/auth";
+import { getStoredGoogleUser, isNativeGoogleSignIn } from "@/utils/auth";
+import { GOOGLE_SESSION_EXPIRED } from "@/mutations/useDeathCharityMemberMutations";
 import { isValidPhone } from "@/utils/contactFormat";
 import { useMyGoogleProfile, useSaveMyPhone } from "@/mutations/useGoogleProfileMutations";
 
@@ -30,7 +32,8 @@ export function useAccountPhone() {
 
 export function useSavePhonePrompt(onContinue) {
   const { phone: accountPhone, signedIn } = useAccountPhone();
-  const savePhone = useSaveMyPhone();
+  const canSignInHere = !isNativeGoogleSignIn();
+  const savePhone = useSaveMyPhone({ signInOnExpiry: canSignInHere });
   const [askOpen, setAskOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [retryOpen, setRetryOpen] = useState(false);
@@ -39,6 +42,7 @@ export function useSavePhonePrompt(onContinue) {
   const pending = useRef(null); // { phone, payload }
   const choseYes = useRef(false);
   const loggedIn = useRef(false);
+  const reauthTried = useRef(false);
   const continueRef = useRef(onContinue);
   continueRef.current = onContinue;
 
@@ -52,7 +56,17 @@ export function useSavePhonePrompt(onContinue) {
   const saveThenFinish = () => {
     const p = pending.current;
     if (!p) return;
-    savePhone.mutateAsync(p.phone).catch(() => {}).finally(finish);
+    savePhone.mutateAsync(p.phone).then(finish, (err) => {
+      if (err?.message === GOOGLE_SESSION_EXPIRED && canSignInHere) {
+        if (!reauthTried.current) {
+          reauthTried.current = true;
+          openSignIn(); // keeps pending: signs in, saves, then continues
+          return;
+        }
+        showError(translate("Your phone number was not saved. Please sign in with Google again."));
+      }
+      finish();
+    });
   };
 
   const openSignIn = () => {
@@ -71,6 +85,7 @@ export function useSavePhonePrompt(onContinue) {
     if (signedIn && samePhone(p, accountPhone)) return false;
     pending.current = { phone: p, payload };
     choseYes.current = false;
+    reauthTried.current = false;
     setPhone(p);
     setAskOpen(true);
     return true;

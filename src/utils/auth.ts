@@ -58,10 +58,7 @@ export function getStoredGoogleUser(): any | null {
 export async function getGoogleIdToken(): Promise<string | null> {
   if (!getStoredGoogleUser()) return null;
   try {
-    // same native check as the sign-in flow (Mobile/SettingsPage)
-    const isNative =
-      Capacitor.isNativePlatform() || /wv/i.test(navigator.userAgent);
-    if (isNative) {
+    if (isNativeGoogleSignIn()) {
       const plugin = (window as any).Capacitor?.Plugins?.FirebaseAuthentication;
       const result = await plugin?.getIdToken();
       return result?.token ?? null;
@@ -72,6 +69,16 @@ export async function getGoogleIdToken(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * True in the Android app (Capacitor or its WebView), which signs in to Google
+ * through the native plugin (Mobile/SettingsPage). False on the web, where
+ * GoogleSignInDialog's Firebase popup works — so a page can offer to sign in
+ * again in place when the web Firebase session is gone.
+ */
+export function isNativeGoogleSignIn(): boolean {
+  return Capacitor.isNativePlatform() || /wv/i.test(navigator.userAgent);
 }
 
 export function setStoredGoogleAuth(user: any, token?: string | null) {

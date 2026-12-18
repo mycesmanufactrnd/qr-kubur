@@ -85,7 +85,7 @@ export default function TahfizDetails() {
 
         <Button
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full shadow-lg text-white transition-all active:scale-95"
+          className="absolute top-4 left-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full shadow-lg text-white transition-all active:scale-95 lg:hover:bg-black/50"
         >
           <ArrowLeft className="w-4 h-4" />
         </Button>
@@ -95,7 +95,7 @@ export default function TahfizDetails() {
             e.stopPropagation();
             shareLink({ title: tahfizDetails?.name, text: `Visit ${tahfizDetails?.name}`, url: window.location.href });
           }}
-          className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full shadow-lg text-white transition-all active:scale-95"
+          className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full shadow-lg text-white transition-all active:scale-95 lg:hover:bg-black/50"
         >
           <Share2 className="w-4 h-4" />
         </Button>

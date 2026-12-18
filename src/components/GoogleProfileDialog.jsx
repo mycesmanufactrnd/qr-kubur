@@ -23,6 +23,9 @@ import { formatICNumber } from "@/utils/helpers";
 import { translate } from "@/utils/translations";
 import { formatMyPhone, isValidPhone } from "@/utils/contactFormat";
 import { PhoneValidityHint } from "@/components/forms/ContactInputs";
+import GoogleSignInDialog from "@/components/GoogleSignInDialog";
+import { getStoredGoogleUser, isNativeGoogleSignIn } from "@/utils/auth";
+import { showError } from "@/components/ToastrNotification";
 
 // Same limits as google.updateMyProfile's zod schema.
 const NAME_MAX = 100;
@@ -79,7 +82,14 @@ function Field({ id, label, error, hint, children }) {
 // what it shows (name, the "Phone Number" card).
 export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
   const profileQuery = useMyGoogleProfile({ enabled: open });
-  const updateProfile = useUpdateMyGoogleProfile();
+  // Web: the page can still show a stored Google user after the browser's Firebase session is gone
+  // (getGoogleIdToken -> null), so offer to sign in again right here instead of a dead end.
+  // Native signs in through its own plugin flow (Mobile/SettingsPage), not this popup dialog.
+  const canSignInHere = !isNativeGoogleSignIn();
+  const updateProfile = useUpdateMyGoogleProfile({ signInOnExpiry: canSignInHere });
+  const [signInOpen, setSignInOpen] = useState(false);
+  // a save that found the session gone: re-sent once after signing in, only to the same account
+  const pendingSave = useRef(null); // { input, userId }
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
 
@@ -130,12 +140,32 @@ export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
       address: form.address.trim(),
       ...(icLocked ? {} : { icnumber: form.icnumber.replace(/-/g, "") }),
     };
+    saveProfile(input, true);
+  };
+
+  const saveProfile = (input, mayReauth) =>
     updateProfile.mutate(input, {
       onSuccess: (saved) => {
         onSaved?.(saved);
         onOpenChange(false);
       },
+      onError: (err) => {
+        if (err?.message !== GOOGLE_SESSION_EXPIRED || !canSignInHere) return;
+        if (!mayReauth) {
+          showError(translate("Please sign in with Google to continue."));
+          return;
+        }
+        pendingSave.current = { input, userId: getStoredGoogleUser()?.id ?? null };
+        setSignInOpen(true);
+      },
     });
+
+  const handleSignedIn = (user) => {
+    const pending = pendingSave.current;
+    pendingSave.current = null;
+    // Another Google account was chosen: never write this form (IC, address) to it.
+    if (pending && String(user?.id) === String(pending.userId)) saveProfile(pending.input, false);
+    else profileQuery.refetch();
   };
 
   const fieldProps = (key) => ({
@@ -172,6 +202,11 @@ export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
                 : "Could not load your profile.",
             )}
           </p>
+          {expired && canSignInHere && (
+            <Button type="button" variant="outline" onClick={() => setSignInOpen(true)}>
+              {translate("Sign in with Google")}
+            </Button>
+          )}
           {!expired && (
             <Button
               type="button"
@@ -310,6 +345,15 @@ export default function GoogleProfileDialog({ open, onOpenChange, onSaved }) {
           </Button>
         </DialogFooter>
       </DialogContent>
+      <GoogleSignInDialog
+        open={signInOpen}
+        onOpenChange={(next) => {
+          setSignInOpen(next);
+          if (!next) setTimeout(() => { pendingSave.current = null; }, 0);
+        }}
+        message={translate("Please sign in with Google to continue.")}
+        onLoginSuccess={handleSignedIn}
+      />
     </Dialog>
   );
 }

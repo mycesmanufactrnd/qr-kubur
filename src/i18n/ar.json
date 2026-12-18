@@ -2715,5 +2715,8 @@
   "Location permission unknown": "إذن الموقع غير معروف",
   "Unknown": "غير معروف",
   "Tahfiz Details": "تفاصيل مركز التحفيظ",
-  "Submit an emergency funeral request to the mosque in a few steps.": "أرسل طلب تجهيز جنازة عاجل إلى المسجد في بضع خطوات."
+  "Submit an emergency funeral request to the mosque in a few steps.": "أرسل طلب تجهيز جنازة عاجل إلى المسجد في بضع خطوات.",
+  "Donor Information": "معلومات المتبرع",
+  "Please enter your email or phone number.": "يرجى إدخال بريدك الإلكتروني أو رقم هاتفك.",
+  "Email or phone number is required for online payment. The receipt is sent to your email if you give one.": "البريد الإلكتروني أو رقم الهاتف مطلوب للدفع عبر الإنترنت. يُرسل الإيصال إلى بريدك الإلكتروني إن أدخلته."
 }

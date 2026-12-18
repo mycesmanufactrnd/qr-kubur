@@ -90,7 +90,7 @@ export default function MosqueDetailsPage() {
 
         <button
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity"
+          className="absolute top-4 left-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity lg:hover:bg-black/50 lg:transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
@@ -103,7 +103,7 @@ export default function MosqueDetailsPage() {
               url: window.location.href,
             })
           }
-          className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity"
+          className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white active:opacity-70 transition-opacity lg:hover:bg-black/50 lg:transition-colors"
         >
           <Share2 className="w-4 h-4" />
         </button>
