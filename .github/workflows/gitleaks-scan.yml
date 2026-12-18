@@ -1,28 +1,3 @@
-
-name: Gitleaks Security Scan
-
-on:
-  schedule:
-    - cron: '0 2 * * 0'
-      timezone: 'Asia/Kuala_Lumpur'
-
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  gitleaks:
-    name: Scan for Exposed Secrets
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
       - name: Run Gitleaks Scan
         run: |
           docker run --rm \
@@ -32,4 +7,10 @@ jobs:
             -e GIT_CONFIG_KEY_0=safe.directory \
             -e GIT_CONFIG_VALUE_0=/repo \
             ghcr.io/gitleaks/gitleaks:latest \
-            git --redact --exit-code 0 --log-opts="--all" .
+            git \
+            --redact \
+            --exit-code=0 \
+            --report-format=json \
+            --report-path=/repo/gitleaks-report.json \
+            --log-opts="--all" \
+            .
