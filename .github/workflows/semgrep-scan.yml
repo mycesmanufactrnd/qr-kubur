@@ -1,0 +1,45 @@
+
+name: Semgrep Security Scan
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+      timezone: 'Asia/Kuala_Lumpur'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Scan Source Code
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep Scan
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src" \
+            -w /src \
+            semgrep/semgrep:latest \
+            semgrep scan \
+              --config p/javascript \
+              --config p/typescript \
+              --metrics=off \
+              --error \
+              --json \
+              --output semgrep-report.json \
+              .
+
+      - name: Upload Semgrep Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-security-report
+          path: semgrep-report.json
+          if-no-files-found: ignore
+          retention-days: 30
