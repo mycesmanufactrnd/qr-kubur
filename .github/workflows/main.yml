@@ -4,6 +4,8 @@ on:
   push:
     branches: [ "live" ]
 
+  workflow_dispatch:
+
 jobs:
   deploy:
     runs-on: self-hosted
