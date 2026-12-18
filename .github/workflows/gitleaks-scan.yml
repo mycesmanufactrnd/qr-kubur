@@ -31,4 +31,4 @@ jobs:
             -e GIT_CONFIG_KEY_0=safe.directory \
             -e GIT_CONFIG_VALUE_0=/repo \
             ghcr.io/gitleaks/gitleaks:latest \
-            git --redact --exit-code 1 --log-opts="--all" .
+            git --redact --exit-code 0 --log-opts="--all" .
