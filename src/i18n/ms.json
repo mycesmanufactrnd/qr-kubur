@@ -2718,7 +2718,8 @@
   "Email: hello@mycesgroup.com": "E-mel: hello@mycesgroup.com",
   "Tahfiz Details": "Butiran Tahfiz",
   "Submit an emergency funeral request to the mosque in a few steps.": "Hantar permohonan pengurusan jenazah kecemasan kepada masjid dalam beberapa langkah.",
-  "Donor Information": "Maklumat Penderma",
-  "Please enter your email or phone number.": "Sila masukkan e-mel atau nombor telefon anda.",
-  "Email or phone number is required for online payment. The receipt is sent to your email if you give one.": "E-mel atau nombor telefon diperlukan untuk pembayaran dalam talian. Resit akan dihantar ke e-mel anda jika diberikan."
+  "Location off · showing {state}": "Lokasi tidak aktif · memaparkan {state}",
+  "Choose who to donate to": "Pilih penerima derma",
+  "Warning": "Amaran",
+  "Info": "Makluman"
 }

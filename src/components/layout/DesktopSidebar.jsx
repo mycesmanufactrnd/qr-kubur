@@ -59,7 +59,7 @@ export default function DesktopSidebar({
       label: translate("Quick Actions"),
       items: [
         { name: translate("Request Tahlil"), icon: TahlilIcon, page: "SearchTahlil" },
-        { name: translate("Grave Service"), icon: GraveServiceIcon, page: "GraveService" },
+        { name: translate("Services"), icon: GraveServiceIcon, page: "GraveService" },
         { name: translate("Map"), icon: FoldedMapIcon, page: "MapView" },
         { name: translate("Status Check"), icon: BadgeCheck, page: "StatusCheck" },
         { name: translate("Favorites"), icon: Star, page: "Favorites" },

@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { useState, useEffect, useMemo, useRef } from "react";
 import { translate } from "@/utils/translations";
-import { showWarning } from "@/components/ToastrNotification.jsx";
 import { STATES_MY } from "@/utils/enums";
 import { useGetTahfizCoordinates } from "@/mutations/useTahfizMutations";
 import { useLocationContext } from "@/providers/LocationProvider";
@@ -20,7 +19,7 @@ export default function SearchTahfiz() {
   const [displayedCount, setDisplayedCount] = useState(10);
   const {
     userLocation,
-    locationDenied,
+    isLocationLoading,
     userState: currentUserLocationState,
   } = useLocationContext();
 
@@ -38,11 +37,6 @@ export default function SearchTahfiz() {
     return null;
   });
 
-  useEffect(() => {
-    if (locationDenied) {
-      showWarning(translate("Location not available"));
-    }
-  }, [locationDenied]);
 
   useEffect(() => {
     if (defaultFilter.isFavorited) {
@@ -56,8 +50,8 @@ export default function SearchTahfiz() {
 
   const filterState = useMemo(() => {
     if (filters === null) return currentUserLocationState;
-    return filters.state || "";
-  }, [filters, currentUserLocationState]);
+    return filters.state || (!userLocation && !filters.name ? currentUserLocationState : "");
+  }, [filters, currentUserLocationState, userLocation]);
 
   const filterName = useMemo(() => {
     return filters?.name || "";
@@ -151,10 +145,8 @@ export default function SearchTahfiz() {
         />
       </div>
       <br className="lg:hidden" />
-      {isLoading ? (
+      {isLoading || isLocationLoading ? (
         <ListCardSkeletonComponent />
-      ) : locationDenied ? (
-        <NoDataCardComponent isNoGPS isPage/>
       ) : !tahfizList || tahfizList.length === 0 ? (
         <NoDataCardComponent isPage />
       ) : (

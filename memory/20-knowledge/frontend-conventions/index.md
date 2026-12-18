@@ -28,4 +28,7 @@
   (`contactFormat.js`, `ContactInputs.jsx`, TextInputForm isPhone/isEmail) and the account-phone save
   prompt.
 
+- **[[location-default|location-default.md]]** -> No GPS = Selangor: `DEFAULT_STATE`,
+  `listFilters`, no distance, map on the state.
+
 Parent: [[../index|20-knowledge/]].

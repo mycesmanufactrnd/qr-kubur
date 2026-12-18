@@ -8,6 +8,23 @@ import { Capacitor } from '@capacitor/core';
 
 const LocationContext = createContext(null);
 
+// No GPS (denied, unavailable, or never asked yet): the app still works, for Selangor.
+// Pages list by state without distances, maps centre here. (User decision 2026-12-18.)
+export const DEFAULT_STATE = 'Selangor';
+export const DEFAULT_STATE_CENTER = { lat: 3.2, lng: 101.55 }; // middle of Selangor (incl. KL)
+
+/**
+ * Filters for a "near me" list. With a GPS position the list is sorted by distance as
+ * before. Without one it lists a single state — the one picked in the filter, else the
+ * user's / default state — in plain order with no distances. A name search or a list of
+ * ids is left alone, so it still finds matches in every state.
+ */
+export function listFilters(filters, userLocation, userState) {
+  const f = filters ?? {};
+  if (userLocation || f.state || f.name || f.ids?.length) return f;
+  return { ...f, state: userState };
+}
+
 // A single fast, high-accuracy fix often fails: cold GPS chips can take well
 // over 8s to lock, and on native the OS permission dialog can still be
 // unanswered when this first fires. Retry with looser accuracy/timeout
@@ -147,11 +164,16 @@ export function LocationProvider({ children }) {
       .catch(() => resolveUserLocation());
   }, [resolveUserLocation]);
 
+  // Once the GPS attempt is over with no position, fall back to Selangor. A position
+  // outside every state polygon (abroad) keeps state null: those pages use the coordinates.
+  const usingDefaultState = !isLocationLoading && !userLocation && !userState;
+
   return (
     <LocationContext.Provider
       value={{
         userLocation,
-        userState,
+        userState: usingDefaultState ? DEFAULT_STATE : userState,
+        isDefaultState: usingDefaultState,
         locationDenied,
         isLocationLoading,
         requestLocation: resolveUserLocation,

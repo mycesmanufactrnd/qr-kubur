@@ -1,0 +1,143 @@
+/* QubuR look for toastr (loaded after toastr.min.css by ToastrNotification.jsx).
+   A white card (slate in dark mode) with a coloured icon and accent bar per type,
+   readable text and a thin progress bar — instead of toastr's solid coloured boxes. */
+
+#toast-container {
+  z-index: 100000;
+}
+#toast-container.toast-top-right {
+  top: 16px;
+  right: 16px;
+}
+
+#toast-container > div {
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  margin: 0 0 10px;
+  padding: 14px 40px 16px 60px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  border-left-width: 4px;
+  background-color: #ffffff;
+  background-position: 16px 14px;
+  background-size: 28px 28px;
+  background-repeat: no-repeat;
+  color: #475569;
+  opacity: 1;
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.25), 0 2px 6px rgba(15, 23, 42, 0.06);
+  font-family: inherit;
+}
+#toast-container > div:hover {
+  box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.32), 0 2px 6px rgba(15, 23, 42, 0.08);
+  opacity: 1;
+  cursor: default;
+}
+
+#toast-container .toast-title {
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+}
+#toast-container .toast-message {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #475569;
+  word-wrap: break-word;
+}
+
+#toast-container .toast-close-button {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 22px;
+  text-align: center;
+  color: #94a3b8;
+  text-shadow: none;
+  opacity: 1;
+  transition: background-color 0.15s, color 0.15s;
+}
+#toast-container .toast-close-button:hover,
+#toast-container .toast-close-button:focus {
+  background-color: #f1f5f9;
+  color: #334155;
+  opacity: 1;
+}
+
+#toast-container .toast-progress {
+  height: 3px;
+  opacity: 1;
+  border-radius: 0 3px 3px 0;
+}
+
+/* per type: accent bar, progress colour, icon (round badge with a white symbol) */
+#toast-container > .toast-success {
+  border-left-color: #10b981;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%2310b981'/%3E%3Cpath d='M8.5 14.5l3.5 3.5 7.5-8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; /* toastr sets its icons !important */
+}
+#toast-container > .toast-success .toast-progress {
+  background-color: #10b981;
+}
+
+#toast-container > .toast-error {
+  border-left-color: #ef4444;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23ef4444'/%3E%3Cpath d='M10 10l8 8M18 10l-8 8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") !important; /* toastr sets its icons !important */
+}
+#toast-container > .toast-error .toast-progress {
+  background-color: #ef4444;
+}
+
+#toast-container > .toast-warning {
+  border-left-color: #f59e0b;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23f59e0b'/%3E%3Cpath d='M14 8.5v6.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='19.2' r='1.6' fill='white'/%3E%3C/svg%3E") !important; /* toastr sets its icons !important */
+}
+#toast-container > .toast-warning .toast-progress {
+  background-color: #f59e0b;
+}
+
+#toast-container > .toast-info {
+  border-left-color: #3b82f6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%233b82f6'/%3E%3Ccircle cx='14' cy='8.8' r='1.6' fill='white'/%3E%3Cpath d='M14 12.5v7' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") !important; /* toastr sets its icons !important */
+}
+#toast-container > .toast-info .toast-progress {
+  background-color: #3b82f6;
+}
+
+/* dark mode */
+.dark #toast-container > div {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.6);
+}
+.dark #toast-container > .toast-success { border-left-color: #10b981; }
+.dark #toast-container > .toast-error { border-left-color: #ef4444; }
+.dark #toast-container > .toast-warning { border-left-color: #f59e0b; }
+.dark #toast-container > .toast-info { border-left-color: #3b82f6; }
+.dark #toast-container .toast-title { color: #f8fafc; }
+.dark #toast-container .toast-message { color: #cbd5e1; }
+.dark #toast-container .toast-close-button { color: #64748b; }
+.dark #toast-container .toast-close-button:hover,
+.dark #toast-container .toast-close-button:focus {
+  background-color: #334155;
+  color: #e2e8f0;
+}
+
+/* phones: full width at the top, clear of the status bar */
+@media (max-width: 640px) {
+  #toast-container.toast-top-right {
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    right: 12px;
+    left: 12px;
+  }
+  #toast-container > div {
+    width: 100%;
+    max-width: none;
+  }
+}

@@ -2,6 +2,7 @@ import { ACTION_FAILURE_MAPS, ACTION_MAPS } from '@/utils/enums';
 import { translate } from '@/utils/translations';
 import toastr from 'toastr';
 import 'toastr/build/toastr.min.css';
+import './toastr-theme.css';
 
 toastr.options = {
   closeButton: true,
@@ -11,9 +12,9 @@ toastr.options = {
   positionClass: 'toast-top-right',
   preventDuplicates: false,
   onclick: null,
-  showDuration: 300,
-  hideDuration: 1000,
-  timeOut: 3000,
+  showDuration: 200,
+  hideDuration: 300,
+  timeOut: 4000,
   extendedTimeOut: 1000,
   showEasing: 'swing',
   hideEasing: 'linear',
@@ -46,11 +47,11 @@ export const showError = (message = '', errorType) => {
 };
 
 export const showInfo = (message, title = 'Info') => {
-  toastr.info(message, title);
+  toastr.info(translate(message), translate(title));
 };
 
-export const showWarning = (message, title = 'Amaran') => {
-  toastr.warning(message, title);
+export const showWarning = (message, title = 'Warning') => {
+  toastr.warning(translate(message), translate(title));
 };
 
 export const showRequiredError = (field) => {

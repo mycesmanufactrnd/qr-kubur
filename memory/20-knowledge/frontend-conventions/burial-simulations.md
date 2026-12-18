@@ -48,6 +48,12 @@ Folder `src/pages/User/BurialGuidance/`:
   generate.py now re-lists clips found on disk). Rejected: MMS-TTS (CC-BY-NC), Piper (no Malay, mostly non-commercial
   voices), Mesolitica models (no stated licence), cloud TTS (user wanted free/open source).
   Changing any caption → re-run both steps; stale clips are pruned.
+  **2026-12-18:** the user still heard noise after ~50 clips that passed trim.py (tails
+  -40…-56 dB inside its 0.2 s pad). `clean_tails.py` now ends every clip on a fade +
+  digital silence (268/270 done; `ar/5dccabcd`, `ar/92ee1205` refused). `en/01d5c479`
+  (male mandi step 5) had 8 s of made-up words *at full volume* after the sentence — no
+  trim can catch that; found by clip length vs text length, fixed by regenerating.
+  Symbols are read badly ("(1.8 m × 0.6 m)" in `en/8abf13ae`).
 - Testing: seed `onboardingPermissionsDone=1` (see [[onboarding-tour]] headless pitfall).
 
 Parent: [[index|frontend-conventions/]].

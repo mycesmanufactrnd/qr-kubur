@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState, useEffect } from "react";
+import { googlePopupSignIn } from "@/utils/googlePopupSignIn";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { createPageUrl } from "@/utils/index";
@@ -201,11 +202,8 @@ export default function SettingsPageMobile() {
         firebaseIdToken = tokenResult?.token;
         if (!firebaseIdToken) throw new Error('No Firebase ID token from getIdToken()');
       } else {
-        const { signInWithPopup, GoogleAuthProvider } = await import("firebase/auth");
-        const { auth } = await import("@/firebase/firebase");
-        const provider = new GoogleAuthProvider();
-        const result = await signInWithPopup(auth, provider);
-        firebaseIdToken = await result.user.getIdToken();
+        firebaseIdToken = await googlePopupSignIn({ onLateToken: login });
+        if (!firebaseIdToken) return; // popup closed without signing in
       }
       login(firebaseIdToken);
     } catch (e) {

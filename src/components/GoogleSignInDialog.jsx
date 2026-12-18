@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { translate } from "@/utils/translations";
 import { useLoginGoogle } from "@/utils/auth";
+import { googlePopupSignIn } from "@/utils/googlePopupSignIn";
 
 function GoogleIcon({ className }) {
   return (
@@ -58,12 +59,11 @@ export default function GoogleSignInDialog({
     setSignInError("");
     setIsSigningIn(true);
     try {
-      const { signInWithPopup, GoogleAuthProvider } =
-        await import("firebase/auth");
-      const { auth } = await import("@/firebase/firebase");
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const firebaseIdToken = await result.user.getIdToken();
+      const firebaseIdToken = await googlePopupSignIn({ onLateToken: login });
+      if (!firebaseIdToken) {
+        onOpenChange(false); // popup closed without signing in
+        return;
+      }
       login(firebaseIdToken);
     } catch (e) {
       const cancelled =

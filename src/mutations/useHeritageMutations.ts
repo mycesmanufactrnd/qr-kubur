@@ -80,7 +80,7 @@ export function useGetHeritageSitesCoordinates(
       filters: filters ?? {},
     },
     {
-      enabled: !!coordinates,
+      enabled: !!coordinates || !!filters?.state || !!filters?.name,
       ...coordinatesQueryOptions,
     }
   );

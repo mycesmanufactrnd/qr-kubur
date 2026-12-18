@@ -180,9 +180,8 @@ export default function QuickDonation() {
         amount: payableAmount,
         referenceNo: runningNo,
         name: formData?.donorname ?? "ANONYMOUS",
-        // backend fills a placeholder email only when none is given; never a fake phone
-        email: formData?.donoremail?.trim() || null,
-        phone: formData?.donorphoneno?.trim() || null,
+        email: formData?.donoremail ?? "noreply@gmail.com",
+        phone: formData?.donorphoneno ?? "0123456789",
         returnTo: "donation",
         googleUserId: getStoredGoogleUser()?.id ?? null,
       });
@@ -239,11 +238,6 @@ export default function QuickDonation() {
       return;
     }
     const phone = (formData.donorphoneno || "").trim();
-    // Online payment (Billplz) needs a way to reach the payer: email or phone, at least one.
-    if (!phone && !(formData.donoremail || "").trim()) {
-      showError(translate("Please enter your email or phone number."));
-      return;
-    }
     if (!isValidEmail(formData.donoremail)) {
       showError(translate("Please enter a valid email."));
       return;
@@ -437,7 +431,7 @@ export default function QuickDonation() {
           )}
 
           <Section
-            title={translate("Donor Information")}
+            title={translate("Donor Information (Optional)")}
             icon={User}
             accent="blue"
             headerAction={
@@ -481,7 +475,7 @@ export default function QuickDonation() {
                 <span className="text-base leading-none mt-0.5">📩</span>
                 <span>
                   {translate(
-                    "Email or phone number is required for online payment. The receipt is sent to your email if you give one.",
+                    "Payment receipt will be sent to the provided email if available.",
                   )}
                 </span>
               </div>

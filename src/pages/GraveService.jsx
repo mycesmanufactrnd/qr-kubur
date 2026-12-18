@@ -11,7 +11,6 @@ import SelectForm from "@/components/forms/SelectForm";
 import Select2Form from "@/components/forms/Select2Form";
 import { STATES_MY } from "@/utils/enums";
 import { translate } from "@/utils/translations";
-import { showWarning } from "@/components/ToastrNotification";
 import { useLocationContext } from "@/providers/LocationProvider";
 import { useGetGravesCoordinates } from "@/mutations/useGraveMutations";
 import { trpc } from "@/utils/trpc";
@@ -27,7 +26,7 @@ const SectionTitle = ({ children }) => (
 );
 
 export default function GraveService() {
-  const { userLocation, userState, locationDenied } = useLocationContext();
+  const { userLocation, userState } = useLocationContext();
   const [hasAutoSelectedGrave, setHasAutoSelectedGrave] = useState(false);
 
   const { control, watch, setValue } = useForm({
@@ -43,9 +42,6 @@ export default function GraveService() {
     }
   }, [userState, setValue]);
 
-  useEffect(() => {
-    if (locationDenied) showWarning(translate("Location not available"));
-  }, [locationDenied]);
 
   const coordinates = userLocation
     ? { latitude: userLocation.lat, longitude: userLocation.lng }
@@ -152,8 +148,6 @@ export default function GraveService() {
               {translate("Select state")}
             </p>
           </div>
-        ) : locationDenied ? (
-          <NoDataCardComponent isNoGPS isPage />
         ) : isGravesLoading ? (
           <ListCardSkeletonComponent />
         ) : graves.length === 0 ? (

@@ -2,10 +2,9 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { translate } from "@/utils/translations";
-import { showWarning } from "@/components/ToastrNotification.jsx";
 import { STATES_MY } from "@/utils/enums";
 import { useGetGravesCoordinates } from "@/mutations/useGraveMutations";
-import { useLocationContext } from "@/providers/LocationProvider";
+import { useLocationContext, listFilters } from "@/providers/LocationProvider";
 import BackKeyNavigation from "@/components/BackKeyNavigation";
 import AdvancedFilters from "@/components/mobile/AdvancedFilters.jsx";
 import ListCardSkeletonComponent from "@/components/ListCardSkeletonComponent";
@@ -26,7 +25,7 @@ export default function SearchGrave() {
     return JSON.parse(localStorage.getItem("favoritedgrave") || "[]");
   }, [favoriteVersion]);
 
-  const { userLocation, locationDenied, userState, requestLocation } =
+  const { userLocation, userState, requestLocation, isLocationLoading } =
     useLocationContext();
 
   useEffect(() => {
@@ -42,11 +41,6 @@ export default function SearchGrave() {
     return { state: userState };
   });
 
-  useEffect(() => {
-    if (locationDenied) {
-      showWarning(translate("Location not available"));
-    }
-  }, [locationDenied]);
 
   const {
     data: gravesList = [],
@@ -56,7 +50,7 @@ export default function SearchGrave() {
     userLocation
       ? { latitude: userLocation.lat, longitude: userLocation.lng }
       : null,
-    filters,
+    listFilters(filters, userLocation, userState),
   );
 
   const sentinelRef = useRef(null);
@@ -122,7 +116,7 @@ export default function SearchGrave() {
       <PageTour id="SearchGrave" />
 
       <div aria-hidden="true" className="hidden lg:block lg:row-start-2 lg:self-stretch rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm dark:border-slate-700 dark:bg-slate-800/70" />
-      {!defaultFilter.isFavorited && <ShowNearLocation className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />}
+      {!defaultFilter.isFavorited && <ShowNearLocation state={filters?.state} className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />}
       {!isLoading && (
         <FoundDataLength
           dataList={gravesList}
@@ -165,10 +159,8 @@ export default function SearchGrave() {
           </div>
         )}
 
-        {isLoading ? (
+        {isLoading || isLocationLoading ? (
           <ListCardSkeletonComponent />
-        ) : locationDenied ? (
-          <NoDataCardComponent isNoGPS isPage />
         ) : gravesList.length === 0 ? (
           <NoDataCardComponent isPage />
         ) : (

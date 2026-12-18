@@ -85,26 +85,30 @@ export const heritageRouter = router({
     )
     .query(async ({ input }) => {
       const heritageSiteRepo = AppDataSource.getRepository(HeritageSite);
+      // only real columns: the key goes into the SQL text, and this endpoint is public
+      const columns = Object.keys(heritageSiteRepo.metadata.propertiesMap);
 
-      if (!input.coordinates) return [];
-
-      const { latitude, longitude } = input.coordinates;
-
-      const query = heritageSiteRepo
-        .createQueryBuilder("heritage")
-        .where(
-          "heritage.latitude IS NOT NULL AND heritage.longitude IS NOT NULL",
-        );
+      const query = heritageSiteRepo.createQueryBuilder("heritage");
 
       if (input.filters) {
         for (const [key, value] of Object.entries(input.filters)) {
-          if (value) {
+          if (value && typeof value === "string" && columns.includes(key)) {
             query.andWhere(`heritage.${key} ILIKE :${key}`, {
               [key]: `%${value}%`,
             });
           }
         }
       }
+
+      // No GPS position: the filtered list (the page sends a state), by name, no distance.
+      if (!input.coordinates) {
+        return query.orderBy("heritage.name", "ASC").getMany();
+      }
+
+      const { latitude, longitude } = input.coordinates;
+      query.andWhere(
+        "heritage.latitude IS NOT NULL AND heritage.longitude IS NOT NULL",
+      );
 
       query
         .addSelect(

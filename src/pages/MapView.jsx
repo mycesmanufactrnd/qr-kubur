@@ -4,9 +4,6 @@ import { Link } from "react-router-dom";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import {
-  Building2,
-  Cross,
-  BookOpen,
   Loader2,
   Search,
   LocateFixed,
@@ -21,7 +18,6 @@ import { useGetGravesCoordinates } from "@/mutations/useGraveMutations";
 import { useGetMosqueCoordinates } from "@/mutations/useMosqueMutations";
 import { categoryIcon } from "@/components/map/categoryIcon";
 import { useLocationContext } from "@/providers/LocationProvider";
-import NoDataCardComponent from "@/components/NoDataCardComponent";
 import PageLoadingComponent from "@/components/PageLoadingComponent";
 import { STATES_MY } from "@/utils/enums";
 import {
@@ -189,7 +185,7 @@ function MarkerListPanel({ groups, loading, onFocus }) {
 }
 
 export default function MapView() {
-  const { userLocation, userState, locationDenied, isLocationLoading } =
+  const { userLocation, userState, isLocationLoading } =
     useLocationContext();
   // true below 1280px: phones/tablets (and small laptops) never render the marker list panel
   const hideMarkerPanel = useIsNarrow(1280);
@@ -329,11 +325,10 @@ export default function MapView() {
         data-tour="map-area"
         style={{ height: "calc(100dvh - 230px)", overflow: "hidden" }}
       >
-        {locationDenied ? (
-          <NoDataCardComponent isNoGPS isPage/>
-        ) : <MapContainer
+        {/* no GPS: the user's / default state (Selangor), zoomed to the whole state */}
+        <MapContainer
           center={center}
-          zoom={DEFAULT_ZOOM}
+          zoom={userLocation ? DEFAULT_ZOOM : STATE_ZOOM}
           style={{ height: "100%", width: "100%" }}
         >
           <TileLayer
@@ -520,9 +515,9 @@ export default function MapView() {
                 ))}
             </MarkerClusterGroup>
           )}
-        </MapContainer>}
+        </MapContainer>
 
-        {!locationDenied && userLocation && (
+        {userLocation && (
           <button
             type="button"
             onClick={handleLocateMe}
@@ -534,7 +529,7 @@ export default function MapView() {
           </button>
         )}
       </div>
-      {!hideMarkerPanel && !locationDenied && (
+      {!hideMarkerPanel && (
         <MarkerListPanel
           groups={{
             mosque: visibleMosques,

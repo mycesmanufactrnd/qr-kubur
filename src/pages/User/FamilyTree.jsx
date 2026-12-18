@@ -25,6 +25,7 @@ import {
 } from "@/mutations/useFamilyTreeMutations";
 import { showSuccess } from "@/components/ToastrNotification";
 import { getStoredGoogleUser, useLoginGoogle } from "@/utils/auth";
+import { googlePopupSignIn } from "@/utils/googlePopupSignIn";
 
 function GoogleIcon({ className }) {
   return (
@@ -245,13 +246,8 @@ export default function FamilyTree() {
     setSignInError("");
     setIsSigningIn(true);
     try {
-      const { signInWithPopup, GoogleAuthProvider } =
-        await import("firebase/auth");
-      const { auth } = await import("@/firebase/firebase");
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const firebaseIdToken = await result.user.getIdToken();
-      login(firebaseIdToken);
+      const firebaseIdToken = await googlePopupSignIn({ onLateToken: login });
+      if (firebaseIdToken) login(firebaseIdToken);
     } catch (e) {
       const cancelled =
         e?.code === "auth/popup-closed-by-user" ||

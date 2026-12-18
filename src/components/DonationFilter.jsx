@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { translate } from "@/utils/translations";
 import { STATES_MY } from "@/utils/enums";
+import { useLocationContext } from "@/providers/LocationProvider";
 
 function TypeToggle({ value, onChange }) {
   const options = [
@@ -63,6 +64,7 @@ export default function DonationFilter({
   selectedRecipientId,
   onSelectRecipient,
 }) {
+  const { userLocation, userState } = useLocationContext();
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
@@ -142,7 +144,8 @@ export default function DonationFilter({
                   <SelectValue placeholder={translate("State")} />
                 </SelectTrigger>
                 <SelectContent className="z-[1010]">
-                  <SelectItem value="nearby">{translate("Nearby")}</SelectItem>
+                  {/* without GPS "nearby" lists the user's / default state */}
+                  <SelectItem value="nearby">{userLocation || !userState ? translate("Nearby") : userState}</SelectItem>
                   {STATES_MY.map((state) => (
                     <SelectItem key={state} value={state}>
                       {state}

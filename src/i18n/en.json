@@ -2819,7 +2819,8 @@
   "On this page": "On this page",
   "Email: hello@mycesgroup.com": "Email: hello@mycesgroup.com",
   "Submit an emergency funeral request to the mosque in a few steps.": "Submit an emergency funeral request to the mosque in a few steps.",
-  "Donor Information": "Donor Information",
-  "Please enter your email or phone number.": "Please enter your email or phone number.",
-  "Email or phone number is required for online payment. The receipt is sent to your email if you give one.": "Email or phone number is required for online payment. The receipt is sent to your email if you give one."
+  "Location off · showing {state}": "Location off · showing {state}",
+  "Choose who to donate to": "Choose who to donate to",
+  "Warning": "Warning",
+  "Info": "Info"
 }

@@ -59,6 +59,23 @@ python scripts/burial-narration/trim.py --dry-run   # list what would be cut
 python scripts/burial-narration/trim.py             # cut it
 ```
 
+**Finally, end every clip on silence.** trim.py keeps 0.2 s after the speech and only
+cuts sound above -50 dB, so quiet babble or hum (-40…-56 dB) can stay, and it is clearly
+audible on a phone. `clean_tails.py` rebuilds each clip as: speech, a 0.1 s fade-out,
+0.3 s of digital silence (one re-encode, same settings), and keeps it only if the last
+word is still heard. Already-cleaned clips are listed under `cleaned` in manifest.json
+and skipped.
+
+```bash
+python scripts/burial-narration/clean_tails.py --dry-run
+python scripts/burial-narration/clean_tails.py              # or --only en/01d5c479
+```
+
+Babble *inside* the speech (made-up words after the sentence, at full volume) can't be
+cut — compare each clip's length with its text (a clip far longer than its characters ÷
+the language's median rate) and remake it: delete the mp3 and its manifest entry, then run
+`generate.py --lang <lang>` (it only makes missing clips).
+
 Run only one generator at a time: two runs at once overwrite each other's `manifest.json`.
 
 Output goes to `public/burial-narration/<lang>/<key>.mp3` + `manifest.json` — commit

@@ -1,5 +1,6 @@
 //@ts-nocheck
 import { useState, useEffect } from "react";
+import { googlePopupSignIn } from "@/utils/googlePopupSignIn";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { createPageUrl } from "@/utils/index";
@@ -135,13 +136,8 @@ function SettingsPageDesktop() {
     setSignInError("");
     setIsSigningIn(true);
     try {
-      const { signInWithPopup, GoogleAuthProvider } =
-        await import("firebase/auth");
-      const { auth } = await import("@/firebase/firebase");
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const firebaseIdToken = await result.user.getIdToken();
-      login(firebaseIdToken);
+      const firebaseIdToken = await googlePopupSignIn({ onLateToken: login });
+      if (firebaseIdToken) login(firebaseIdToken);
     } catch (e) {
       const cancelled = e?.code === 'auth/popup-closed-by-user' || e?.code === 'auth/cancelled-popup-request';
       if (!cancelled) setSignInError(e?.message || String(e));

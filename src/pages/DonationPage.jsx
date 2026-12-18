@@ -8,7 +8,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   showError,
   showSuccess,
-  showWarning,
 } from "@/components/ToastrNotification";
 import BackNavigation from "@/components/BackNavigation";
 import DonationFilter from "@/components/DonationFilter";
@@ -108,7 +107,7 @@ export default function DonationPage() {
       donorname: "HAMBA ALLAH",
     },
   });
-  const { userLocation, userState, locationDenied } = useLocationContext();
+  const { userLocation, userState } = useLocationContext();
 
   const recipientType = watch("recipientType");
   const selectedRecipient = watch("selectedRecipient");
@@ -146,10 +145,6 @@ export default function DonationPage() {
   useEffect(() => {
     if (accountPhone && !watch("donorphoneno")) setValue("donorphoneno", accountPhone);
   }, [accountPhone]);
-
-  useEffect(() => {
-    if (locationDenied) showWarning(translate("Location not available"));
-  }, [locationDenied]);
 
   const baseAmount = useMemo(
     () => Number(customAmount || amount) || 0,
@@ -265,11 +260,12 @@ export default function DonationPage() {
 
   const hasSpecificState = selectedState !== "nearby" && !!selectedState;
 
+  // "nearby" without GPS lists the user's / default state (Selangor), with no distances
   const shouldFetchOrganisation =
-    recipientType === "organisation" && (!!userLocation || hasSpecificState);
+    recipientType === "organisation" && (!!userLocation || hasSpecificState || !!userState);
 
   const shouldFetchTahfiz =
-    recipientType === "tahfiz" && (!!userLocation || hasSpecificState);
+    recipientType === "tahfiz" && (!!userLocation || hasSpecificState || !!userState);
 
   const { organisations = [], isLoading: isOrgLoading } =
     useGetOrganisationCoordinates(
@@ -313,11 +309,12 @@ export default function DonationPage() {
   // the backend) once, on first load — after that the user is in control via
   // the DonationFilter sheet.
   useEffect(() => {
-    if (isPreselected || hasAutoSelectedNearest.current) return;
+    // only a real nearest one: without GPS the list is just one state, the user picks
+    if (isPreselected || hasAutoSelectedNearest.current || !userLocation) return;
     if (isListLoading || recipientList.length === 0) return;
     setValue("selectedRecipient", String(recipientList[0].id));
     hasAutoSelectedNearest.current = true;
-  }, [isPreselected, isListLoading, recipientList, setValue]);
+  }, [isPreselected, isListLoading, recipientList, setValue, userLocation]);
 
   useEffect(() => {
     if (hasAppliedUrlRecipient.current || !urlParamId || !urlParamType) return;
@@ -417,9 +414,8 @@ export default function DonationPage() {
         amount: payableAmount,
         referenceNo: runningNo,
         name: formData?.donorname ?? "ANONYMOUS",
-        // backend fills a placeholder email only when none is given; never a fake phone
-        email: formData?.donoremail?.trim() || null,
-        phone: formData?.donorphoneno?.trim() || null,
+        email: formData?.donoremail ?? "noreply@gmail.com",
+        phone: formData?.donorphoneno ?? "0123456789",
         returnTo: "donation",
         googleUserId: getStoredGoogleUser()?.id ?? null,
       });
@@ -457,11 +453,6 @@ export default function DonationPage() {
       return;
     }
     const phone = (formData.donorphoneno || "").trim();
-    // Online payment (Billplz) needs a way to reach the payer: email or phone, at least one.
-    if (!phone && !(formData.donoremail || "").trim()) {
-      showError(translate("Please enter your email or phone number."));
-      return;
-    }
     if (!isValidEmail(formData.donoremail)) {
       showError(translate("Please enter a valid email."));
       return;
@@ -557,7 +548,9 @@ export default function DonationPage() {
                 <p className="text-xs text-slate-400">
                   {isListLoading
                     ? translate("Searching...")
-                    : translate("No recipient found nearby")}
+                    : recipientList.length > 0
+                      ? translate("Choose who to donate to")
+                      : translate("No recipient found nearby")}
                 </p>
                 <button
                   type="button"
@@ -721,7 +714,7 @@ export default function DonationPage() {
           </Section>
 
           <Section
-            title={translate("Donor Information")}
+            title={translate("Donor Information (Optional)")}
             icon={User}
             accent="blue"
             headerAction={
@@ -767,7 +760,7 @@ export default function DonationPage() {
                 <span className="text-base leading-none mt-0.5">📩</span>
                 <span>
                   {translate(
-                    "Email or phone number is required for online payment. The receipt is sent to your email if you give one.",
+                    "Payment receipt will be sent to the provided email if available.",
                   )}
                 </span>
               </div>

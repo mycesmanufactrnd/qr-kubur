@@ -4,7 +4,7 @@ import { useGetMosqueCoordinates } from "@/mutations/useMosqueMutations";
 import { translate } from "@/utils/translations";
 import BackNavigation from "@/components/BackNavigation";
 import { STATES_MY } from "@/utils/enums";
-import { useLocationContext } from "@/providers/LocationProvider";
+import { useLocationContext, listFilters } from "@/providers/LocationProvider";
 import ListCardSkeletonComponent from "@/components/ListCardSkeletonComponent";
 import NoDataCardComponent from "@/components/NoDataCardComponent";
 import MosqueCardList from "@/components/MosqueCardList";
@@ -12,21 +12,15 @@ import AdvancedFilters from "@/components/mobile/AdvancedFilters";
 import FoundDataLength from "@/components/FoundDataLength";
 import { useLocation } from "react-router-dom";
 import ShowNearLocation from "@/components/ShowNearLocation";
-import { showWarning } from "@/components/ToastrNotification";
 
 export default function SearchMosque() {
   const location = useLocation();
   const defaultFilter = location.state || {};
   const [displayedCount, setDisplayedCount] = useState(10);
-  const { userLocation, userState, locationDenied } = useLocationContext();
+  const { userLocation, userState, isLocationLoading } = useLocationContext();
 
   const [favoriteVersion, setFavoriteVersion] = useState(0);
 
-  useEffect(() => {
-    if (locationDenied) {
-      showWarning(translate("Location not available"));
-    }
-  }, [locationDenied]);
 
   const favoritedMosqueIds = useMemo(() => {
     return JSON.parse(localStorage.getItem("favoritedmosque") || "[]");
@@ -50,7 +44,7 @@ export default function SearchMosque() {
     userLocation
       ? { latitude: userLocation.lat, longitude: userLocation.lng }
       : null,
-    filters,
+    listFilters(filters, userLocation, userState),
   );
 
   const sentinelRef = useRef(null);
@@ -72,7 +66,7 @@ export default function SearchMosque() {
       <div className="space-y-3 pb-2 lg:max-w-6xl lg:mx-auto lg:px-0 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:gap-y-5 lg:space-y-0 lg:[&>*]:col-span-full lg:[&>hr]:hidden">
         <BackNavigation title={translate("Search Mosque") || "Cari Masjid"} />
         <div aria-hidden="true" className="hidden lg:block lg:row-start-2 lg:self-stretch rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm dark:border-slate-700 dark:bg-slate-800/70" />
-        <ShowNearLocation className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />
+        <ShowNearLocation state={filters?.state} className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />
         <div className="flex items-center gap-2 rounded-xl lg:row-start-2 lg:!col-start-3 lg:!col-end-auto lg:py-2 lg:pr-2">
           <AdvancedFilters
             parameter={[
@@ -110,7 +104,7 @@ export default function SearchMosque() {
     <div className="space-y-3 pb-2 lg:max-w-6xl lg:mx-auto lg:px-0 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:gap-y-5 lg:space-y-0 lg:[&>*]:col-span-full lg:[&>hr]:hidden">
       <BackNavigation title={translate("Search Mosque") || "Cari Masjid"} />
       <div aria-hidden="true" className="hidden lg:block lg:row-start-2 lg:self-stretch rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm dark:border-slate-700 dark:bg-slate-800/70" />
-      <ShowNearLocation className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />
+      <ShowNearLocation state={filters?.state} className="lg:my-0 lg:py-3 lg:pl-4 lg:row-start-2 lg:!col-start-1 lg:!col-end-auto" />
       <div className="flex items-center gap-2 rounded-xl lg:row-start-2 lg:!col-start-3 lg:!col-end-auto lg:py-2 lg:pr-2">
         <AdvancedFilters
           parameter={[
@@ -150,10 +144,8 @@ export default function SearchMosque() {
         />
       )}
 
-      {isLoading ? (
+      {isLoading || isLocationLoading ? (
         <ListCardSkeletonComponent />
-      ) : locationDenied ? (
-        <NoDataCardComponent isNoGPS isPage />
       ) : mosques.length === 0 ? (
         <NoDataCardComponent isPage title={translate("No Mosque Found")} />
       ) : (
