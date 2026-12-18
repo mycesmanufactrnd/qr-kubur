@@ -147,7 +147,8 @@ export default function ScanQR() {
     if (!type || !id || isNaN(id)) return;
     if (type === "grave") setScannedGraveId(id);
     else if (type === "deadperson") setScannedDeadPersonId(id);
-  }, []);
+    // re-run when a new QR link opens the app while this page is already showing (useDeepLinks)
+  }, [searchParams]);
 
   useEffect(() => {
     if (selectedGrave)

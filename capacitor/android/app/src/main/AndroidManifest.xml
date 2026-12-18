@@ -18,6 +18,26 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- App Links: links to these qubur.mycesgroup.com pages (shared links, tombstone QR codes)
+                 open in the app when it is installed, otherwise in the browser. Android verifies the
+                 claim against https://qubur.mycesgroup.com/.well-known/assetlinks.json
+                 (public/.well-known/assetlinks.json); src/hooks/useDeepLinks.js routes to the page.
+                 Paths are lower-case: shareLink()/toPublicUrl() lower-case them, QR codes use /scanqr. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="qubur.mycesgroup.com" />
+                <data android:pathPrefix="/scanqr" />
+                <data android:pathPrefix="/gravedetails" />
+                <data android:pathPrefix="/deadpersondetails" />
+                <data android:pathPrefix="/mosquedetailspage" />
+                <data android:pathPrefix="/tahfizdetails" />
+                <data android:pathPrefix="/heritagedetails" />
+                <data android:pathPrefix="/waqfdetail" />
+                <data android:pathPrefix="/organisationdetails" />
+            </intent-filter>
         </activity>
 
         <provider

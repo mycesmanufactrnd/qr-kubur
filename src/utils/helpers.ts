@@ -1,4 +1,6 @@
 import * as Sentry from '@sentry/react';
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 
 let cachedGeo: any = null;
 
@@ -78,13 +80,52 @@ export function openDirections(latitude, longitude) {
   }
 }
 
+// Public address of the deployed web app. Shared links must point here: inside the Android app the
+// page runs at https://localhost (Capacitor serves the bundled dist/), which means nothing to whoever
+// receives the link. The app's App Links (AndroidManifest.xml + public/.well-known/assetlinks.json)
+// open these URLs straight in the app when it's installed; otherwise they open in the browser.
+export const PUBLIC_SITE_URL = (import.meta.env.VITE_APP_URL || "https://qubur.mycesgroup.com").replace(/\/$/, "");
+
+/**
+ * Turns a link to one of this app's own pages into its public qubur.mycesgroup.com address (path,
+ * query and hash kept; the path lower-cased like createPageUrl, since the router ignores case but
+ * Android App Link matching doesn't). Links to other sites are returned unchanged.
+ */
+export function toPublicUrl(url: string): string {
+  try {
+    const parsed = new URL(url, window.location.href);
+    const isOwnPage =
+      parsed.origin === window.location.origin || parsed.origin === PUBLIC_SITE_URL;
+    if (!isOwnPage) return parsed.href;
+    return `${PUBLIC_SITE_URL}${parsed.pathname.toLowerCase()}${parsed.search}${parsed.hash}`;
+  } catch {
+    return url;
+  }
+}
+
 export async function shareLink({
   title, text, url,
 }: {
   title?: string; text?: string; url?: string;
 }) {
-  const shareUrl = url || window.location.href;
-  
+  const shareUrl = toPublicUrl(url || window.location.href);
+
+  // Android app: the WebView has no navigator.share, so use the native share sheet
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await Share.share({
+        title: title || document.title,
+        text: text || undefined,
+        url: shareUrl,
+        dialogTitle: title || document.title,
+      });
+      return;
+    } catch (error) {
+      // the user closing the sheet also rejects; only fall back to copying on a real failure
+      if (/cancel/i.test(String((error as Error)?.message ?? error))) return;
+    }
+  }
+
   if (navigator.share) {
     try {
       await navigator.share({

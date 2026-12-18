@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.myces.qubur",
+      "sha256_cert_fingerprints": [
+        "D9:8F:F4:F6:88:50:E2:2D:ED:81:66:9B:B2:13:EA:50:41:94:1C:AE:F6:DD:EB:69:3D:CC:05:51:25:9E:3F:DA"
+      ]
+    }
+  }
+]

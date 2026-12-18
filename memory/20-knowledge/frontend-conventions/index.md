@@ -21,6 +21,9 @@
 - **[[desktop-web-layout|desktop-web-layout.md]]** -> Web/desktop (lg ≥ 1024px) look for user
   pages in the same files: phones must stay pixel-identical, `DesktopSidebar` shell, page widths,
   dark-mode primary/button fixes, Scan QR image upload (zxing pitfall), how to verify.
+- **[[app-links-sharing|app-links-sharing.md]]** -> Shared links use the public
+  qubur.mycesgroup.com URL (not the app's `https://localhost`), and Android App Links open them in
+  the installed app: `toPublicUrl`, `useDeepLinks`, manifest paths, `assetlinks.json` fingerprints.
 - **[[contact-inputs|contact-inputs.md]]** -> Phone/email masks + live validity on user pages
   (`contactFormat.js`, `ContactInputs.jsx`, TextInputForm isPhone/isEmail) and the account-phone save
   prompt.

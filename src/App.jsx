@@ -19,6 +19,7 @@ import SeoMeta from "./components/SeoMeta";
 import { useFCM } from "./firebase/useFCM";
 import { useLoginGoogle } from "./utils/auth";
 import { useNativeBackButton } from "./hooks/useNativeBackButton";
+import { useDeepLinks } from "./hooks/useDeepLinks";
 import { checkForMandatoryUpdate } from "./utils/appUpdate";
 
 const ScrollToTop = () => {
@@ -43,6 +44,7 @@ const LayoutWrapper = ({ children, currentPageName }) =>
 const AuthenticatedApp = () => {
   const { login } = useLoginGoogle();
   useNativeBackButton();
+  useDeepLinks();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
