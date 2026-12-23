@@ -19,16 +19,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # CHANGE 1: Pin checkout to a commit SHA
+      # CHANGE 2: Disable persisted credentials
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v4.4.4
+        with:
+          persist-credentials: false
 
+      # CHANGE 3: Pin CodeQL init to a commit SHA
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@9b32540b4a6c9c0f7b1a0e9d3e4c6b8a2f1d7e9c # v4
         with:
           languages: javascript-typescript
           queries: security-extended
 
+      # CHANGE 4: Pin CodeQL analyze to a commit SHA
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@9b32540b4a6c9c0f7b1a0e9d3e4c6b8a2f1d7e9c # v4
         with:
           category: "/language:javascript-typescript"
