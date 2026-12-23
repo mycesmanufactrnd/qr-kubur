@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# CHANGE 1: Prevent overlapping Dependency-Check runs
+concurrency:
+  group: dependency-check-scan
+  cancel-in-progress: false
+
 jobs:
   dependency-check:
     name: Scan Project Dependencies
@@ -23,7 +28,8 @@ jobs:
           persist-credentials: false
 
       - name: Prepare report directory
-        run: mkdir -p reports dependency-check-data
+        # CHANGE 2: Removed dependency-check-data folder
+        run: mkdir -p reports
 
       - name: Pull OWASP Dependency-Check
         run: |
@@ -49,7 +55,6 @@ jobs:
           docker run --rm \
             -v "${GITHUB_WORKSPACE}:/src" \
             -v "${GITHUB_WORKSPACE}/reports:/report" \
-            -v "${GITHUB_WORKSPACE}/dependency-check-data:/usr/share/dependency-check/data" \
             owasp/dependency-check@sha256:7b11ea0e9f693df5f1659ed2cc55efcced4febcf577f019aa0d43ccd89204a85 \
             "${args[@]}"
 
@@ -77,7 +82,7 @@ jobs:
 
           for dep in dependencies:
               for vuln in dep.get("vulnerabilities", []):
-                  cvss = vuln.get("cvssv3") or vuln.get("cvssv2") or {}
+                  cvss = vuln.get("cvssv3") or dep.get("cvssv2") or {}
                   findings.append({
                       "file": dep.get("filePath", dep.get("fileName", "Unknown")),
                       "cve": vuln.get("name", "Unknown"),
